@@ -1216,7 +1216,7 @@
       deathShown = !player.alive; if (deathPanel) deathPanel.hidden = !deathShown; cameraInitialized = false; updateCamera(true); renderInventory(); renderHud();
       refreshMenuButtons();
       if (showMessage) setStatus("بازی بارگذاری شد"); return true;
-    } catch (error) { console.warn("Load failed", error); if (showMessage) setStatus("فایل ذخیره خراب یا ناسازگار است"); return false; }
+    } catch (error) { console.warn("بارگذاری ناموفق بود", error); if (showMessage) setStatus("فایل ذخیره خراب یا ناسازگار است"); return false; }
   }
   let visibleBlocksForLighting = [];
   function applyDarkness(width, height) {
@@ -1819,7 +1819,7 @@
   }
   function closeWelcomeGuide(disableForever = false, startGame = false) {
     if (disableForever) {
-      try { localStorage.setItem("minecraft2d-guide-disabled-v2", "yes"); } catch (_) {}
+      try { localStorage.setItem("minecraft2d-guide-disabled-v40", "yes"); } catch (_) {}
     }
     if (welcomeGuide) welcomeGuide.hidden = true;
     if (startGame && mainMenuPanel) {
@@ -1829,7 +1829,7 @@
     }
   }
   let guideDisabled = false;
-  try { guideDisabled = localStorage.getItem("minecraft2d-guide-disabled-v2") === "yes"; } catch (_) {}
+  try { guideDisabled = localStorage.getItem("minecraft2d-guide-disabled-v40") === "yes"; } catch (_) {}
   if (welcomeGuide && !guideDisabled) { welcomeGuide.hidden = false; renderWelcomeGuide(); }
   if (guideBack) guideBack.addEventListener("click", () => { guideIndex = Math.max(0, guideIndex - 1); renderWelcomeGuide(); });
   if (guideNext) guideNext.addEventListener("click", () => {
@@ -1845,7 +1845,7 @@
   updateCamera(true);
   renderHud();
   worldReady = true;
-  console.log("[INIT] Minecraft2D Web survival systems loaded", {
+  console.log("[INIT] سامانه‌های بقا بارگذاری شدند", {
     blocks: world.blocks.length, chunks: world.loadedChunks.size, blockSize: BLOCK_SIZE
   });
   requestAnimationFrame(loop);

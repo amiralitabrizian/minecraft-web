@@ -64,7 +64,7 @@
       if (m < 1020) return 1;
       return 1 - ((m - 1020) / 180) * .84;
     }
-    get text() { return `${String(this.hour).padStart(2, "0")}:${String(this.minute).padStart(2, "0")}`; }
+    get text() { return `${String(this.hour).padStart(2, "0")}:${String(this.minute).padStart(2, "0")}`.replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]); }
   }
 
   function rectsOverlap(a, b) {
