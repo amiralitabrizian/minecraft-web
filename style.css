@@ -969,3 +969,9 @@ body.needs-landscape #rotate-screen { display:flex; }
 #guide-done-forever { color:#d9f4c9; border-color:#83bd6a66; }
 .guide-footnote { margin:10px 0 0; color:#91a8b9; font-size:10px; }
 @media(max-height:520px) and (orientation:landscape) { .guide-card { padding:10px 16px; max-height:96dvh; } .guide-illustration { min-height:58px; margin:6px 0; } .guide-illustration span { font-size:38px; } .guide-step-content { min-height:88px; } .guide-card h2 { margin:5px 0; } .guide-intro { margin-bottom:5px; } .guide-progress { margin:8px 0; } }
+
+/* v39 — illustrated Persian onboarding guide */
+.guide-illustration { min-height:0 !important; aspect-ratio:640 / 260; overflow:hidden; padding:0; }
+.guide-illustration img { display:block; width:100%; height:100%; object-fit:cover; border-radius:12px; }
+.guide-step-content { min-height:132px; }
+@media(max-height:520px) and (orientation:landscape) { .guide-step-content { min-height:82px; } }

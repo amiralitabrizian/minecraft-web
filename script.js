@@ -1705,6 +1705,7 @@
   const menuContinueButton = document.getElementById("menu-continue-button");
   const menuLoadButton = document.getElementById("menu-load-button");
   const menuNewButton = document.getElementById("menu-new-button");
+  const menuGuideButton = document.getElementById("menu-guide-button");
   if (deathExitButton) deathExitButton.addEventListener("click", () => {
     saveGame(false);
     if (deathPanel) deathPanel.hidden = true;
@@ -1723,6 +1724,12 @@
   });
   if (menuNewButton) menuNewButton.addEventListener("click", () => {
     if (window.confirm("جهان ذخیره‌شده جایگزین شود و یک جهان تازه ساخته شود؟")) startNewWorld();
+  });
+  if (menuGuideButton) menuGuideButton.addEventListener("click", () => {
+    guideIndex = 0;
+    if (mainMenuPanel) mainMenuPanel.hidden = true;
+    if (welcomeGuide) welcomeGuide.hidden = false;
+    renderWelcomeGuide();
   });
   if (menuSaveButton) menuSaveButton.addEventListener("click", () => { Sound.unlock(); saveGame(true); });
   if (soundToggleButton) soundToggleButton.addEventListener("click", () => { Sound.toggle(); });
@@ -1783,18 +1790,19 @@
   const guideTitle = document.getElementById("guide-step-title");
   const guideText = document.getElementById("guide-step-text");
   const guideHint = document.getElementById("guide-step-hint");
-  const guideIllustration = document.getElementById("guide-illustration");
+  const guideImage = document.getElementById("guide-step-image");
   const guideProgress = document.getElementById("guide-progress-bar");
   const guideBack = document.getElementById("guide-back");
   const guideNext = document.getElementById("guide-next");
   const guideSkip = document.getElementById("guide-skip");
   const guideDoneForever = document.getElementById("guide-done-forever");
   const guideSteps = [
-    { icon:"🕹️", title:"حرکت و گشت‌وگذار", text:"در رایانه با A و D یا کلیدهای جهت‌دار حرکت کن و با Space بپر. در گوشی از دکمه‌های چپ، راست و پرش استفاده کن.", hint:"هدف: محیط را بگرد و منابع پیدا کن." },
-    { icon:"⛏️", title:"شکستن و جمع‌آوری", text:"در رایانه روی بلاک کلیک چپ کن و در گوشی انگشتت را روی بلاک نگه دار تا آن را بشکنی. منابع جمع‌شده وارد کیف ابزار می‌شوند.", hint:"برای ساخت‌وساز به منابعی که جمع می‌کنی نیاز داری." },
-    { icon:"🎒", title:"کیف ابزار و نوار ابزار", text:"از خانه‌های پایین صفحه وسیلهٔ موردنظرت را انتخاب کن. برای دیدن همهٔ وسایل، کلید E یا دکمهٔ کیف ابزار را بزن.", hint:"در گوشی روی خانهٔ وسیله یا دکمهٔ کیف ابزار بزن." },
-    { icon:"🛠️", title:"ساخت وسیله و استفاده از کوره", text:"برای دستورهای ساخت، کلید C یا دکمهٔ ساخت‌وساز را باز کن. برای پختن مواد و ذوب سنگ معدن از کوره استفاده کن.", hint:"بعضی دستورها به میز کار یا مواد اولیهٔ مشخص نیاز دارند." },
-    { icon:"🌙", title:"زنده بمان و جهان را ذخیره کن", text:"مراقب سلامتی و گرسنگی باش و هنگام شب حواست به موجودات خطرناک باشد. از منوی بازی می‌توانی جهان را ذخیره یا بارگذاری کنی.", hint:"هر زمان کمک خواستی، دکمهٔ ؟ راهنمای کنترل‌ها را باز می‌کند." }
+    { image:"step-1.svg", title:"حرکت و پرش", text:"در رایانه با A و D یا کلیدهای چپ و راست حرکت کن. برای پرش از Space، فلش بالا یا W استفاده کن. در گوشی دکمه‌های چپ، راست و پرش را لمس کن.", hint:"برای دویدن، هنگام حرکت کلید Shift را نگه دار یا سریع دوبار جهت را فشار بده." },
+    { image:"step-2.svg", title:"شکستن بلاک‌ها و جمع‌آوری", text:"در رایانه نشانگر را روی بلاک نزدیک ببر و کلیک چپ را نگه دار. در گوشی انگشتت را روی بلاک نگه دار. منابع شکسته‌شده به کیف ابزار اضافه می‌شوند.", hint:"برای حمله به موجودات، روی آن‌ها کلیک کن یا در گوشی روی آن‌ها ضربه بزن." },
+    { image:"step-3.svg", title:"نوار ابزار و کیف ابزار", text:"برای انتخاب وسیله، روی خانهٔ آن در نوار پایین بزن یا در رایانه کلیدهای ۱ تا ۹ را فشار بده. برای دیدن همهٔ وسایل، E یا دکمهٔ کیف ابزار را بزن.", hint:"در کیف ابزار می‌توانی وسایل را جابه‌جا کنی و خانه‌های نوار ابزار را مرتب کنی." },
+    { image:"step-4.svg", title:"ساخت میز کار", text:"ابتدا چوب جمع کن. از بخش ساخت‌وساز با کلید C یا دکمهٔ چکش، دستور «میز کار» را انتخاب کن؛ برای ساخت آن به ۴ چوب نیاز داری.", hint:"میز کار را در یکی از خانه‌های نوار ابزار انتخاب کن و در یک جای خالی کنار بازیکن قرار بده." },
+    { image:"step-5.svg", title:"ساخت ابزار با میز کار", text:"به میز کاری که گذاشتی نزدیک شو و روی آن کلیک راست کن؛ در گوشی روی میز کار ضربه بزن. حالا می‌توانی تخته‌چوب، چوب‌دستی، کوره و ابزارهایی را که به میز کار نیاز دارند بسازی.", hint:"مواد لازم هر دستور کنار نام آن نوشته شده است. اگر مواد کافی نباشد یا میز کار نزدیک نباشد، دکمهٔ ساخت غیرفعال می‌ماند." },
+    { image:"step-6.svg", title:"کوره، غذا و ذخیرهٔ جهان", text:"کوره را بساز و در جهان قرار بده؛ سپس روی آن کلیک راست کن یا در گوشی لمسش کن تا مواد را بپزی یا سنگ معدن را ذوب کنی. غذا بخور و مراقب سلامتی و گرسنگی باش.", hint:"از منوی بازی می‌توانی جهان را ذخیره یا بارگذاری کنی. دشمنان خطرناک بیشتر در شب ظاهر می‌شوند." }
   ];
   let guideIndex = 0;
   function renderWelcomeGuide() {
@@ -1804,24 +1812,29 @@
     if (guideTitle) guideTitle.textContent = step.title;
     if (guideText) guideText.textContent = step.text;
     if (guideHint) guideHint.textContent = step.hint;
-    if (guideIllustration) guideIllustration.innerHTML = `<span>${step.icon}</span>`;
+    if (guideImage) { guideImage.src = `./guide/${step.image}`; guideImage.alt = `تصویر آموزشی: ${step.title}`; }
     if (guideProgress) guideProgress.style.width = `${((guideIndex + 1) / guideSteps.length) * 100}%`;
     if (guideBack) guideBack.disabled = guideIndex === 0;
-    if (guideNext) guideNext.textContent = guideIndex === guideSteps.length - 1 ? "شروع بازی" : "بعدی";
+    if (guideNext) guideNext.textContent = guideIndex === guideSteps.length - 1 ? "شروع بازی" : "مرحلهٔ بعد";
   }
-  function closeWelcomeGuide(disableForever = false) {
+  function closeWelcomeGuide(disableForever = false, startGame = false) {
     if (disableForever) {
-      try { localStorage.setItem("minecraft2d-guide-disabled", "yes"); } catch (_) {}
+      try { localStorage.setItem("minecraft2d-guide-disabled-v2", "yes"); } catch (_) {}
     }
     if (welcomeGuide) welcomeGuide.hidden = true;
+    if (startGame && mainMenuPanel) {
+      Sound.unlock();
+      mainMenuPanel.hidden = true;
+      if (!player.alive && deathPanel) deathPanel.hidden = false;
+    }
   }
   let guideDisabled = false;
-  try { guideDisabled = localStorage.getItem("minecraft2d-guide-disabled") === "yes"; } catch (_) {}
+  try { guideDisabled = localStorage.getItem("minecraft2d-guide-disabled-v2") === "yes"; } catch (_) {}
   if (welcomeGuide && !guideDisabled) { welcomeGuide.hidden = false; renderWelcomeGuide(); }
   if (guideBack) guideBack.addEventListener("click", () => { guideIndex = Math.max(0, guideIndex - 1); renderWelcomeGuide(); });
   if (guideNext) guideNext.addEventListener("click", () => {
     if (guideIndex < guideSteps.length - 1) { guideIndex++; renderWelcomeGuide(); }
-    else closeWelcomeGuide(false);
+    else closeWelcomeGuide(false, true);
   });
   if (guideSkip) guideSkip.addEventListener("click", () => closeWelcomeGuide(false));
   if (guideDoneForever) guideDoneForever.addEventListener("click", () => closeWelcomeGuide(true));

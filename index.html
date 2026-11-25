@@ -7,14 +7,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-192.png?v=38">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=38">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=38">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-192.png?v=39">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=39">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=39">
   <meta name="description" content="ماینکرفت دوبعدی؛ بازی ساخت‌وساز و ماجراجویی در دنیای بلوکی">
   <meta name="google-site-verification" content="zb-4Wvr7DXLQzDY0GIVp4xlPROYqOCzNad2AIF42dX8" />
   <title>ماینکرفت دوبعدی | Minecraft2D</title>
-  <link rel="manifest" href="./manifest.json?v=38">
-  <link rel="stylesheet" href="./style.css?v=38">
+  <link rel="manifest" href="./manifest.json?v=39">
+  <link rel="stylesheet" href="./style.css?v=39">
 </head>
 <body>
   <section id="rotate-screen" aria-live="polite">
@@ -71,10 +71,10 @@
     </section>
     <section id="welcome-guide" hidden aria-label="راهنمای شروع بازی">
       <div class="guide-card" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-        <div class="guide-topline"><span>راهنمای شروع</span><span id="guide-step-count">۱ از ۵</span></div>
+        <div class="guide-topline"><span>راهنمای شروع</span><span id="guide-step-count">۱ از ۶</span></div>
         <h2 id="guide-title">به دنیای Minecraft2D خوش آمدی!</h2>
-        <p class="guide-intro">در چند قدم کوتاه، روش بازی را یاد بگیر. هر وقت خواستی می‌توانی از دکمهٔ «؟» هم راهنما را باز کنی.</p>
-        <div class="guide-illustration" id="guide-illustration" aria-hidden="true"><span>🎮</span></div>
+        <p class="guide-intro">در چند قدم کوتاه، روش بازی را یاد بگیر. اگر بعداً خواستی دوباره آموزش را ببینی، از منوی بازی گزینهٔ «راهنمای کامل بازی» را انتخاب کن.</p>
+        <div class="guide-illustration" id="guide-illustration"><img id="guide-step-image" src="./guide/step-1.svg" alt="تصویر آموزشی مرحلهٔ اول"></div>
         <div class="guide-step-content" aria-live="polite">
           <h3 id="guide-step-title">حرکت و گشت‌وگذار</h3>
           <p id="guide-step-text">در رایانه با A و D یا کلیدهای جهت‌دار حرکت کن و با Space بپر. در گوشی از دکمه‌های چپ، راست و پرش استفاده کن.</p>
@@ -103,6 +103,7 @@
           <button id="menu-continue-button" type="button">ادامهٔ بازی</button>
           <button id="menu-load-button" type="button">بارگذاری بازی</button>
           <button id="menu-new-button" type="button">جهان جدید</button>
+          <button id="menu-guide-button" type="button">راهنمای کامل بازی</button>
           <button id="menu-save-button" type="button">ذخیرهٔ جهان</button>
         </div>
         <p id="menu-save-status" class="menu-save-status" role="status" aria-live="polite"></p>
@@ -150,13 +151,13 @@
       <div class="action-controls"><button id="jump-button" type="button" aria-label="پرش" title="پرش">▲</button></div>
     </nav>
   </main>
-  <script src="./world.js?v=38"></script>
-  <script src="./survival.js?v=38"></script>
-  <script src="./script.js?v=38"></script>
-  <script src="./feedback.js?v=38" defer></script>
+  <script src="./world.js?v=39"></script>
+  <script src="./survival.js?v=39"></script>
+  <script src="./script.js?v=39"></script>
+  <script src="./feedback.js?v=39" defer></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=38', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=39', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
     }
   </script>
 </body>
