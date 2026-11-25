@@ -18,33 +18,33 @@
   };
 
   const RECIPES = [
-    { id: "crafting_table", name: "Crafting Table", output: "crafting_table", count: 1, ingredients: { wood: 4 }, requiresTable: false },
-    { id: "planks", name: "Oak Planks", output: "planks", count: 4, ingredients: { wood: 1 }, requiresTable: true },
-    { id: "sticks", name: "Stick", output: "stick", count: 4, ingredients: { planks: 2 }, requiresTable: true },
-    { id: "furnace", name: "Furnace", output: "furnace", count: 1, ingredients: { stone: 8 }, requiresTable: true },
-    { id: "wooden_pickaxe", name: "Wooden Pickaxe", output: "wooden_pickaxe", count: 1, ingredients: { planks: 3, stick: 2 }, requiresTable: true, unique: true },
-    { id: "wooden_axe", name: "Wooden Axe", output: "wooden_axe", count: 1, ingredients: { planks: 3, stick: 2 }, requiresTable: true, unique: true },
-    { id: "wooden_sword", name: "Wooden Sword", output: "wooden_sword", count: 1, ingredients: { planks: 2, stick: 1 }, requiresTable: true, unique: true },
-    { id: "iron_pickaxe", name: "Iron Pickaxe", output: "iron_pickaxe", count: 1, ingredients: { iron_ingot: 3, stick: 2 }, requiresTable: true, unique: true },
-    { id: "iron_axe", name: "Iron Axe", output: "iron_axe", count: 1, ingredients: { iron_ingot: 3, stick: 2 }, requiresTable: true, unique: true },
-    { id: "iron_sword", name: "Iron Sword", output: "iron_sword", count: 1, ingredients: { iron_ingot: 2, stick: 1 }, requiresTable: true, unique: true },
-    { id: "golden_pickaxe", name: "Golden Pickaxe", output: "golden_pickaxe", count: 1, ingredients: { gold_ingot: 3, stick: 2 }, requiresTable: true, unique: true },
-    { id: "golden_axe", name: "Golden Axe", output: "golden_axe", count: 1, ingredients: { gold_ingot: 3, stick: 2 }, requiresTable: true, unique: true },
-    { id: "golden_sword", name: "Golden Sword", output: "golden_sword", count: 1, ingredients: { gold_ingot: 2, stick: 1 }, requiresTable: true, unique: true },
-    { id: "diamond_pickaxe", name: "Diamond Pickaxe", output: "diamond_pickaxe", count: 1, ingredients: { diamond: 3, stick: 2 }, requiresTable: true, unique: true },
-    { id: "diamond_axe", name: "Diamond Axe", output: "diamond_axe", count: 1, ingredients: { diamond: 3, stick: 2 }, requiresTable: true, unique: true },
-    { id: "diamond_sword", name: "Diamond Sword", output: "diamond_sword", count: 1, ingredients: { diamond: 2, stick: 1 }, requiresTable: true, unique: true }
+    { id: "crafting_table", name: "میز کار", output: "crafting_table", count: 1, ingredients: { wood: 4 }, requiresTable: false },
+    { id: "planks", name: "تختهٔ چوب", output: "planks", count: 4, ingredients: { wood: 1 }, requiresTable: true },
+    { id: "sticks", name: "چوب‌دستی", output: "stick", count: 4, ingredients: { planks: 2 }, requiresTable: true },
+    { id: "furnace", name: "کوره", output: "furnace", count: 1, ingredients: { stone: 8 }, requiresTable: true },
+    { id: "wooden_pickaxe", name: "کلنگ چوبی", output: "wooden_pickaxe", count: 1, ingredients: { planks: 3, stick: 2 }, requiresTable: true, unique: true },
+    { id: "wooden_axe", name: "تبر چوبی", output: "wooden_axe", count: 1, ingredients: { planks: 3, stick: 2 }, requiresTable: true, unique: true },
+    { id: "wooden_sword", name: "شمشیر چوبی", output: "wooden_sword", count: 1, ingredients: { planks: 2, stick: 1 }, requiresTable: true, unique: true },
+    { id: "iron_pickaxe", name: "کلنگ آهنی", output: "iron_pickaxe", count: 1, ingredients: { iron_ingot: 3, stick: 2 }, requiresTable: true, unique: true },
+    { id: "iron_axe", name: "تبر آهنی", output: "iron_axe", count: 1, ingredients: { iron_ingot: 3, stick: 2 }, requiresTable: true, unique: true },
+    { id: "iron_sword", name: "شمشیر آهنی", output: "iron_sword", count: 1, ingredients: { iron_ingot: 2, stick: 1 }, requiresTable: true, unique: true },
+    { id: "golden_pickaxe", name: "کلنگ طلایی", output: "golden_pickaxe", count: 1, ingredients: { gold_ingot: 3, stick: 2 }, requiresTable: true, unique: true },
+    { id: "golden_axe", name: "تبر طلایی", output: "golden_axe", count: 1, ingredients: { gold_ingot: 3, stick: 2 }, requiresTable: true, unique: true },
+    { id: "golden_sword", name: "شمشیر طلایی", output: "golden_sword", count: 1, ingredients: { gold_ingot: 2, stick: 1 }, requiresTable: true, unique: true },
+    { id: "diamond_pickaxe", name: "کلنگ الماسی", output: "diamond_pickaxe", count: 1, ingredients: { diamond: 3, stick: 2 }, requiresTable: true, unique: true },
+    { id: "diamond_axe", name: "تبر الماسی", output: "diamond_axe", count: 1, ingredients: { diamond: 3, stick: 2 }, requiresTable: true, unique: true },
+    { id: "diamond_sword", name: "شمشیر الماسی", output: "diamond_sword", count: 1, ingredients: { diamond: 2, stick: 1 }, requiresTable: true, unique: true }
   ];
 
   const ITEM_NAMES = {
-    grass: "Grass Block", dirt: "Dirt", stone: "Stone", wood: "Wood", leaves: "Leaves", leaf: "Leaves",
-    bedrock: "Bedrock", bone: "Bone", coal: "Coal", iron: "Iron Ore", gold: "Gold Ore", diamond: "Diamond",
-    torch: "Torch", crafting_table: "Crafting Table", furnace: "Furnace", planks: "Oak Planks", stick: "Stick",
-    iron_ingot: "Iron Ingot", gold_ingot: "Gold Ingot", meat: "Raw Beef", mutton: "Raw Mutton",
-    cooked_beef: "Cooked Beef", cooked_mutton: "Cooked Mutton", wool: "Wool", apple: "Apple", zombie_meat: "Rotten Flesh",
-    wooden_pickaxe: "Wooden Pickaxe", iron_pickaxe: "Iron Pickaxe", golden_pickaxe: "Golden Pickaxe", diamond_pickaxe: "Diamond Pickaxe",
-    wooden_axe: "Wooden Axe", iron_axe: "Iron Axe", golden_axe: "Golden Axe", diamond_axe: "Diamond Axe",
-    wooden_sword: "Wooden Sword", iron_sword: "Iron Sword", golden_sword: "Golden Sword", diamond_sword: "Diamond Sword"
+    grass: "بلوک چمن", dirt: "خاک", stone: "سنگ", wood: "چوب", leaves: "برگ", leaf: "برگ",
+    bedrock: "سنگ‌بستر", bone: "استخوان", coal: "زغال‌سنگ", iron: "سنگ‌آهن", gold: "سنگ طلا", diamond: "الماس",
+    torch: "مشعل", crafting_table: "میز کار", furnace: "کوره", planks: "تختهٔ چوب", stick: "چوب‌دستی",
+    iron_ingot: "شمش آهن", gold_ingot: "شمش طلا", meat: "گوشت خام گاو", mutton: "گوشت خام گوسفند",
+    cooked_beef: "گوشت پخته", cooked_mutton: "گوشت پختهٔ گوسفند", wool: "پشم", apple: "سیب", zombie_meat: "گوشت فاسد",
+    wooden_pickaxe: "کلنگ چوبی", iron_pickaxe: "کلنگ آهنی", golden_pickaxe: "کلنگ طلایی", diamond_pickaxe: "کلنگ الماسی",
+    wooden_axe: "تبر چوبی", iron_axe: "تبر آهنی", golden_axe: "تبر طلایی", diamond_axe: "تبر الماسی",
+    wooden_sword: "شمشیر چوبی", iron_sword: "شمشیر آهنی", golden_sword: "شمشیر طلایی", diamond_sword: "شمشیر الماسی"
   };
   const FOOD_VALUES = { meat: 18, mutton: 16, cooked_beef: 20, cooked_mutton: 20 };
   const SMELT_RECIPES = { iron: "iron_ingot", gold: "gold_ingot", meat: "cooked_beef", mutton: "cooked_mutton" };

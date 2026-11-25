@@ -405,7 +405,7 @@
         const mobHere = mobs.entities.some(m => m.alive && pointerWorld.x >= m.x && pointerWorld.x <= m.x + m.width && pointerWorld.y >= m.y && pointerWorld.y <= m.y + m.height);
         if (mobHere) attackAtPointer();
         else if (block && isInReach(block)) { selectedBlock = block; startBreaking(block); }
-        else setStatus("روی یک بلاک نزدیک نگه دار یا برای حمله روی موجود کلیک کن");
+        else setStatus("روی یک بلوک نزدیک نگه دار یا برای حمله روی موجود کلیک کن");
       } else if (event.button === 2) {
         const held = selectedStack();
         if (held && FOOD_VALUES[held.type]) eatSelectedFood();
@@ -445,13 +445,23 @@
   }
 
   function typeName(type) {
-    const english = ITEM_NAMES[type] || String(type || "Unknown").replace(/_/g, " ");
-    const persian = ({ grass: "چمن", dirt: "خاک", stone: "سنگ", wood: "چوب", leaves: "برگ", leaf: "برگ", bedrock: "سنگ‌بستر", coal: "زغال‌سنگ", iron: "سنگ‌آهن", gold: "طلا", diamond: "الماس", torch: "مشعل", crafting_table: "میزکار", furnace: "کوره", planks: "تخته چوب", stick: "چوب‌دستی", bone: "استخوان", iron_ingot: "شمش آهن", gold_ingot: "شمش طلا", meat: "گوشت خام", mutton: "گوشت گوسفند", cooked_beef: "گوشت پخته", cooked_mutton: "گوشت گوسفند پخته", wool: "پشم", apple: "سیب", zombie_meat: "گوشت زامبی" })[type];
-    return persian ? `${english} / ${persian}` : english;
+    const names = {
+      grass: "بلوک چمن", dirt: "خاک", stone: "سنگ", wood: "چوب", leaves: "برگ",
+      leaf: "برگ", bedrock: "سنگ‌بستر", coal: "زغال‌سنگ", iron: "سنگ‌آهن",
+      gold: "سنگ طلا", diamond: "الماس", torch: "مشعل", crafting_table: "میز کار",
+      furnace: "کوره", planks: "تختهٔ چوب", stick: "چوب‌دستی", bone: "استخوان",
+      iron_ingot: "شمش آهن", gold_ingot: "شمش طلا", meat: "گوشت خام گاو",
+      mutton: "گوشت خام گوسفند", cooked_beef: "گوشت پخته", cooked_mutton: "گوشت پختهٔ گوسفند",
+      wool: "پشم", apple: "سیب", zombie_meat: "گوشت فاسد",
+      wooden_pickaxe: "کلنگ چوبی", iron_pickaxe: "کلنگ آهنی", golden_pickaxe: "کلنگ طلایی", diamond_pickaxe: "کلنگ الماسی",
+      wooden_axe: "تبر چوبی", iron_axe: "تبر آهنی", golden_axe: "تبر طلایی", diamond_axe: "تبر الماسی",
+      wooden_sword: "شمشیر چوبی", iron_sword: "شمشیر آهنی", golden_sword: "شمشیر طلایی", diamond_sword: "شمشیر الماسی"
+    };
+    return names[type] || ITEM_NAMES[type] || String(type || "وسیله").replace(/_/g, " ");
   }
 
   function slotMarkup(index, stack, selected = false) {
-    const name = stack ? typeName(stack.type) : "Empty / خالی";
+    const name = stack ? typeName(stack.type) : "خالی";
     const durability = stack && Number.isFinite(stack.durability) ? `<span class="slot-durability"><i style="width:${100 * Math.max(0, stack.durability) / Math.max(1, stack.maxDurability || 1)}%"></i></span>` : "";
     return `<span class="slot-number">${index + 1}</span>${stack ? `<span class="slot-icon ${stack.type}"></span>${stack.count > 1 ? `<span class="slot-count">${stack.count}</span>` : ""}${durability}` : ""}<span class="slot-tooltip">${name}${stack && Number.isFinite(stack.durability) ? ` (${stack.durability}/${stack.maxDurability})` : ""}</span>`;
   }
@@ -462,7 +472,7 @@
     if (a < 9) selectedSlot = a;
     else if (b < 9) selectedSlot = b;
     renderInventory();
-    setStatus(inventory[selectedSlot] ? `Selected: ${typeName(inventory[selectedSlot].type)}` : "Inventory slots swapped");
+    setStatus(inventory[selectedSlot] ? `انتخاب شد: ${typeName(inventory[selectedSlot].type)}` : "جای خانه‌های کیف ابزار عوض شد");
   }
 
   function attachSlotInteractions(slot, index) {
@@ -486,14 +496,14 @@
         const source = pendingTouchMoveIndex;
         pendingTouchMoveIndex = null;
         swapSlots(source, index);
-        setStatus("Inventory items moved");
+        setStatus("وسایل جابه‌جا شدند");
         return;
       }
       if (index >= 9 && inventory[index]) {
         // On touch screens, tap an item and then its destination to move it reliably.
         if (matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0) {
           pendingTouchMoveIndex = index;
-          setStatus(`Selected ${typeName(inventory[index].type)}. Tap a destination slot.`);
+          setStatus(`وسیلهٔ ${typeName(inventory[index].type)} انتخاب شد؛ خانهٔ مقصد را لمس کن.`);
         } else {
           swapSlots(index, selectedSlot);
         }
@@ -509,10 +519,10 @@
         selectedSlot = index;
         lastFoodTap = { index, time: now };
         renderInventory();
-        setStatus(inventory[index] ? `Selected: ${typeName(inventory[index].type)} ×${inventory[index].count}` : "Empty hotbar slot");
+        setStatus(inventory[index] ? `انتخاب شد: ${typeName(inventory[index].type)} ×${inventory[index].count}` : "خانهٔ خالی نوار ابزار");
       } else {
         pendingTouchMoveIndex = index;
-        setStatus("Empty inventory slot selected. Tap another slot to move here.");
+        setStatus("خانهٔ خالی انتخاب شد؛ خانهٔ دیگری را برای جابه‌جایی لمس کن.");
       }
     });
   }
@@ -535,7 +545,7 @@
       suppressSlotClick = true;
       pendingTouchMoveIndex = null;
       swapSlots(source, target);
-      setStatus("Inventory items moved");
+      setStatus("وسایل جابه‌جا شدند");
       setTimeout(() => { suppressSlotClick = false; }, 80);
     }
   }, true);
@@ -617,8 +627,8 @@
       const slot = document.createElement("button");
       slot.type = "button";
       slot.className = "inventory-slot" + (selectedSlot === i ? " selected" : "");
-      slot.setAttribute("aria-label", `Slot ${i + 1}: ${inventory[i] ? `${typeName(inventory[i].type)}, ${inventory[i].count}` : "empty"}`);
-      slot.title = inventory[i] ? `${typeName(inventory[i].type)} ×${inventory[i].count}` : "Empty slot";
+      slot.setAttribute("aria-label", `خانهٔ ${i + 1}: ${inventory[i] ? `${typeName(inventory[i].type)}، ${inventory[i].count}` : "خالی"}`);
+      slot.title = inventory[i] ? `${typeName(inventory[i].type)} ×${inventory[i].count}` : "خانهٔ خالی";
       slot.innerHTML = slotMarkup(i, inventory[i], selectedSlot === i);
       attachSlotInteractions(slot, i);
       hotbarElement.appendChild(slot);
@@ -626,15 +636,15 @@
     if (!inventoryElement) return;
     inventoryElement.hidden = !inventoryOpen;
     if (!inventoryOpen) return;
-    inventoryElement.innerHTML = '<div class="inventory-heading"><div class="inventory-title">Inventory <span>Drag or tap an item, then its destination</span></div><button type="button" id="inventory-close">✕</button></div><div class="inventory-grid-scroll"><div class="inventory-grid"></div></div>';
+    inventoryElement.innerHTML = '<div class="inventory-heading"><div class="inventory-title">کیف ابزار <span>وسیله را بکش یا لمس کن، سپس خانهٔ مقصد را انتخاب کن</span></div><button type="button" id="inventory-close">✕</button></div><div class="inventory-grid-scroll"><div class="inventory-grid"></div></div>';
     inventoryElement.querySelector("#inventory-close").addEventListener("click", () => { inventoryOpen = false; renderInventory(); });
     const grid = inventoryElement.querySelector(".inventory-grid");
     for (let i = 9; i < 36; i++) {
       const slot = document.createElement("button");
       slot.type = "button";
       slot.className = "inventory-slot";
-      slot.setAttribute("aria-label", `Inventory slot ${i + 1}: ${inventory[i] ? `${typeName(inventory[i].type)}, ${inventory[i].count}` : "empty"}`);
-      slot.title = inventory[i] ? `${typeName(inventory[i].type)} ×${inventory[i].count}` : "Empty slot";
+      slot.setAttribute("aria-label", `خانهٔ کیف ابزار ${i + 1}: ${inventory[i] ? `${typeName(inventory[i].type)}، ${inventory[i].count}` : "خالی"}`);
+      slot.title = inventory[i] ? `${typeName(inventory[i].type)} ×${inventory[i].count}` : "خانهٔ خالی";
       slot.innerHTML = slotMarkup(i, inventory[i]);
       attachSlotInteractions(slot, i);
       grid.appendChild(slot);
@@ -669,8 +679,8 @@
         drop.count = Math.max(0, (drop.count || 1) - added);
         if (drop.count <= 0) {
           drops.splice(i, 1);
-          setStatus(`${typeName(drop.type)} جمع شد و وارد Inventory شد`);
-        } else if (added > 0) setStatus("Inventory جا ندارد؛ بخشی از آیتم جمع شد");
+          setStatus(`${typeName(drop.type)} جمع شد و وارد کیف ابزار شد`);
+        } else if (added > 0) setStatus("کیف ابزار جا ندارد؛ بخشی از وسیله جمع شد");
       }
       // Remove abandoned drops after five minutes to keep long sessions light.
       if (drop.age > 300) drops.splice(i, 1);
@@ -881,7 +891,7 @@
   function placeBlockAtPointer(block, point) {
     if (!player.alive || anyPanelOpen()) return;
     if (!block || !world.blocks.includes(block)) { setStatus("اول روی یک بلاک کلیک کن"); return; }
-    if (!isWithinPlaceReach(block)) { setStatus("برای ساختن باید نزدیک‌تر باشی"); return; }
+    if (!isWithinPlaceReach(block)) { setStatus("برای ساختن باید نزدیک‌تر شوی"); return; }
 
     // Place on the face nearest to the cursor, like a simple Minecraft block interaction.
     const localX = point.x - block.x;
@@ -903,7 +913,7 @@
     const type = selectedItemType();
     const placeAt = type === "torch" ? findTorchPlacement(block.x, block.y - BLOCK_SIZE) : world.canPlace(x, y, playerRect());
     if (!placeAt) { setStatus(type === "torch" ? "مشعل را روی سطح خالیِ بالای یک بلاک و کنار بازیکن قرار بده" : "این محل پر است، به بلاک دیگری وصل نیست یا داخل بازیکن قرار می‌گیرد"); return; }
-    if (!type) { setStatus("اول Hotbar را انتخاب کن؛ خانهٔ انتخاب‌شده بلاک ندارد"); return; }
+    if (!type) { setStatus("اول یک خانه از نوار ابزار را انتخاب کن؛ خانهٔ انتخاب‌شده بلوکی ندارد"); return; }
     const newBlock = world.addBlock(placeAt.x, placeAt.y, type);
     if (newBlock) {
       consumeSelectedItem();
@@ -937,7 +947,7 @@
     const type = selectedItemType();
     const placeAt = type === "torch" ? findTorchPlacement(gx, gy) : world.canPlace(gx, gy, playerRect());
     if (!placeAt) { setStatus(type === "torch" ? "مشعل باید روی یک بلاک قرار بگیرد؛ خانهٔ خالیِ بالای زمین را لمس کن" : "این محل پر است یا داخل بازیکن قرار می‌گیرد"); return; }
-    if (!type) { setStatus("اول Hotbar را انتخاب کن؛ خانهٔ انتخاب‌شده بلاک ندارد"); return; }
+    if (!type) { setStatus("اول یک خانه از نوار ابزار را انتخاب کن؛ خانهٔ انتخاب‌شده بلوکی ندارد"); return; }
     const newBlock = world.addBlock(placeAt.x, placeAt.y, type);
     if (newBlock) {
       consumeSelectedItem();
@@ -973,10 +983,10 @@
     if (vitalsElement) {
       const hearts = Array.from({ length: 10 }, (_, i) => `<span class="stat-heart ${player.health >= (i + 1) * 2 ? "full" : player.health > i * 2 ? "half" : "empty"}">♥</span>`).join("");
       const food = Array.from({ length: 10 }, (_, i) => `<span class="stat-food ${player.hunger >= (i + 1) * 2 ? "full" : player.hunger > i * 2 ? "half" : "empty"}">◆</span>`).join("");
-      vitalsElement.innerHTML = `<div class="health-row" aria-label="Health ${player.health} of 20">${hearts}</div><div class="hunger-row" aria-label="Hunger ${player.hunger} of 20">${food}</div>`;
+      vitalsElement.innerHTML = `<div class="health-row" aria-label="سلامتی ${player.health} از ۲۰">${hearts}</div><div class="hunger-row" aria-label="گرسنگی ${player.hunger} از ۲۰">${food}</div>`;
     }
     if (clockElement) {
-      const phase = clock.phase === "night" ? "NIGHT" : clock.phase === "sunrise" ? "DAWN" : clock.phase === "sunset" ? "DUSK" : "DAY";
+      const phase = ({ night: "شب", sunrise: "سپیده‌دم", sunset: "غروب", day: "روز" })[clock.phase] || "روز";
       clockElement.innerHTML = `<span class="clock-icon">${clock.phase === "night" ? "☾" : "☀"}</span><span>${clock.text}</span><small>${phase}</small>`;
     }
   }
@@ -984,7 +994,7 @@
     if (!player.alive || amount <= 0) return;
     player.health = Math.max(0, player.health - amount); player.damageTimer = .3;
     Sound.play("hurt");
-    if (source) setStatus(`${source}: ${amount} damage`);
+    if (source) setStatus(`${source}: ${amount} آسیب`);
     if (player.health <= 0) onPlayerDeath();
     renderHud();
   }
@@ -1022,7 +1032,7 @@
     if (!fromTable) { activeStationKey = null; activeStationType = null; }
     else activeStationType = "crafting_table";
     craftingPanel.hidden = false; activeCraftingRecipe = Math.min(activeCraftingRecipe, RECIPES.length - 1);
-    renderCraftingPanel(); setStatus(fromTable ? "Crafting Table باز شد" : "Crafting باز شد — بدون میز فقط میزکار قابل ساخت است");
+    renderCraftingPanel(); setStatus(fromTable ? "میز کار باز شد" : "بخش ساخت‌وساز باز شد — بدون میز فقط میز کار قابل ساخت است");
   }
   function openCraftingTable() { openCraftingMenu(true); }
   function hasNearbyCraftingTable() {
@@ -1041,17 +1051,17 @@
     }).join("");
     const ingredients = Object.entries(recipe.ingredients).map(([type, n]) => `<span class="recipe-ingredient ${itemCount(type) >= n ? "ready" : "missing"}">${ITEM_NAMES[type] || type}<b>${itemCount(type)}/${n}</b></span>`).join("");
     const allowed = (!recipe.requiresTable || hasNearbyCraftingTable()) && Object.entries(recipe.ingredients).every(([type,n]) => itemCount(type) >= n) && (!recipe.unique || itemCount(recipe.output) === 0) && canFitItem(recipe.output, recipe.count);
-    craftingPanel.innerHTML = `<div class="system-panel-head"><strong>CRAFTING</strong><button type="button" data-close="crafting">✕</button></div><div class="system-panel-body"><div class="recipe-list">${recipeRows}</div><div class="recipe-detail"><h3>${recipe.name}</h3><p>Required materials</p><div class="recipe-ingredients">${ingredients}</div><div class="recipe-output"><span class="slot-icon ${recipe.output}"></span><span>${ITEM_NAMES[recipe.output] || recipe.output} ×${recipe.count}</span></div><button type="button" id="craft-confirm" ${allowed ? "" : "disabled"}>CRAFT</button><small>${recipe.requiresTable ? "Requires a placed Crafting Table" : "Can be crafted anywhere"}</small></div></div>`;
+    craftingPanel.innerHTML = `<div class="system-panel-head"><strong>ساخت‌وساز</strong><button type="button" data-close="crafting">✕</button></div><div class="system-panel-body"><div class="recipe-list">${recipeRows}</div><div class="recipe-detail"><h3>${recipe.name}</h3><p>مواد اولیهٔ موردنیاز</p><div class="recipe-ingredients">${ingredients}</div><div class="recipe-output"><span class="slot-icon ${recipe.output}"></span><span>${ITEM_NAMES[recipe.output] || recipe.output} ×${recipe.count}</span></div><button type="button" id="craft-confirm" ${allowed ? "" : "disabled"}>بساز</button><small>${recipe.requiresTable ? "نیازمند میز کارِ قرارگرفته در جهان" : "در هر جایی قابل ساخت است"}</small></div></div>`;
     craftingPanel.querySelectorAll("[data-recipe]").forEach(button => button.addEventListener("click", () => { activeCraftingRecipe = Number(button.dataset.recipe); renderCraftingPanel(); }));
     craftingPanel.querySelector("[data-close]").addEventListener("click", closeAllPanels);
     craftingPanel.querySelector("#craft-confirm").addEventListener("click", craftSelectedRecipe);
   }
   function craftSelectedRecipe() {
     const recipe = RECIPES[activeCraftingRecipe]; if (!recipe) return;
-    if (recipe.requiresTable && !hasNearbyCraftingTable()) { setStatus("برای این دستور باید نزدیک میزکار باشی"); return; }
-    if (recipe.unique && itemCount(recipe.output) > 0) { setStatus("این ابزار را از قبل داری"); return; }
+    if (recipe.requiresTable && !hasNearbyCraftingTable()) { setStatus("برای ساخت این وسیله باید نزدیک میز کار باشی"); return; }
+    if (recipe.unique && itemCount(recipe.output) > 0) { setStatus("این ابزار را از قبل ساخته‌ای"); return; }
     if (!Object.entries(recipe.ingredients).every(([type,n]) => itemCount(type) >= n)) { setStatus("مواد اولیه کافی نیست"); return; }
-    if (!canFitItem(recipe.output, recipe.count)) { setStatus("فضای Inventory کافی نیست"); return; }
+    if (!canFitItem(recipe.output, recipe.count)) { setStatus("فضای کیف ابزار کافی نیست"); return; }
     for (const [type, n] of Object.entries(recipe.ingredients)) consumeItems(type, n);
     addItem(recipe.output, recipe.count); renderInventory(); renderCraftingPanel(); setStatus(`${recipe.name} ساخته شد`);
   }
@@ -1061,17 +1071,17 @@
     inventoryOpen = false; if (inventoryElement) inventoryElement.hidden = true;
     if (craftingPanel) craftingPanel.hidden = true;
     activeStationKey = furnaceKey(block); activeStationType = "furnace"; if (!furnaces.has(activeStationKey)) furnaces.set(activeStationKey, furnaceState());
-    furnacePanel.hidden = false; renderFurnacePanel(); setStatus("Furnace باز شد");
+    furnacePanel.hidden = false; renderFurnacePanel(); setStatus("کوره باز شد");
   }
   function renderFurnacePanel() {
     if (!furnacePanel || !activeStationKey) return;
     const state = furnaces.get(activeStationKey) || furnaceState();
-    const slot = (name, item) => `<div class="furnace-slot"><strong>${name}</strong><span class="slot-icon ${item ? item.type : ""}"></span><b>${item ? `${ITEM_NAMES[item.type] || item.type} ×${item.count}` : "Empty"}</b></div>`;
+    const slot = (name, item) => `<div class="furnace-slot"><strong>${name}</strong><span class="slot-icon ${item ? item.type : ""}"></span><b>${item ? `${ITEM_NAMES[item.type] || item.type} ×${item.count}` : "خالی"}</b></div>`;
     const fuelPct = Math.max(0, Math.min(100, state.burnTime / 8 * 100)); const cookPct = Math.max(0, Math.min(100, state.cookTime / 4 * 100));
-    furnacePanel.innerHTML = `<div class="system-panel-head"><strong>FURNACE</strong><button type="button" data-close="furnace">✕</button></div><div class="furnace-content"><div class="furnace-slots">${slot("INPUT", state.input)}<div class="furnace-meter"><span style="height:${cookPct}%"></span></div>${slot("FUEL", state.fuel)}<div class="furnace-meter fuel"><span style="height:${fuelPct}%"></span></div>${slot("OUTPUT", state.output)}</div><div class="furnace-actions"><button id="furnace-put-input" type="button">Use selected item as input</button><button id="furnace-put-fuel" type="button">Use selected item as fuel</button><button id="furnace-take-output" type="button" ${state.output ? "" : "disabled"}>Collect output</button></div><p>1 Coal = 8 seconds fuel · 1 item = 4 seconds cooking</p></div>`;
+    furnacePanel.innerHTML = `<div class="system-panel-head"><strong>کوره</strong><button type="button" data-close="furnace">✕</button></div><div class="furnace-content"><div class="furnace-slots">${slot("ورودی", state.input)}<div class="furnace-meter"><span style="height:${cookPct}%"></span></div>${slot("سوخت", state.fuel)}<div class="furnace-meter fuel"><span style="height:${fuelPct}%"></span></div>${slot("خروجی", state.output)}</div><div class="furnace-actions"><button id="furnace-put-input" type="button">استفاده از وسیلهٔ انتخاب‌شده به‌عنوان ورودی</button><button id="furnace-put-fuel" type="button">استفاده از وسیلهٔ انتخاب‌شده به‌عنوان سوخت</button><button id="furnace-take-output" type="button" ${state.output ? "" : "disabled"}>برداشتن محصول</button></div><p>هر زغال‌سنگ: ۸ ثانیه سوخت · زمان پخت هر وسیله: ۴ ثانیه</p></div>`;
     furnacePanel.querySelector("[data-close]").addEventListener("click", closeAllPanels);
     furnacePanel.querySelector("#furnace-put-input").addEventListener("click", () => {
-      const stack = selectedStack(); if (!stack || !SMELT_RECIPES[stack.type]) { setStatus("برای ورودی، سنگ‌آهن، طلا یا گوشت خام انتخاب کن"); return; }
+      const stack = selectedStack(); if (!stack || !SMELT_RECIPES[stack.type]) { setStatus("برای ورودی، سنگ‌آهن، سنگ طلا یا گوشت خام انتخاب کن"); return; }
       if (state.input && state.input.type !== stack.type) { setStatus("ابتدا ورودی قبلی را خالی کن"); return; }
       state.input = state.input || { type: stack.type, count: 0 }; state.input.count += stack.count; inventory[selectedSlot] = null; renderInventory(); renderFurnacePanel();
     });
@@ -1081,7 +1091,7 @@
     });
     furnacePanel.querySelector("#furnace-take-output").addEventListener("click", () => {
       if (!state.output) return; const added = addItemPartial(state.output.type, state.output.count);
-      state.output.count -= added; if (state.output.count <= 0) state.output = null; renderFurnacePanel(); setStatus(added ? "محصول کوره جمع شد" : "Inventory جا ندارد");
+      state.output.count -= added; if (state.output.count <= 0) state.output = null; renderFurnacePanel(); setStatus(added ? "محصول کوره برداشته شد" : "کیف ابزار جا ندارد");
     });
   }
   function interactAtWorldPoint(point = pointerWorld) {
@@ -1112,12 +1122,12 @@
     else if (mob.kind === "cow") { Sound.play("cow"); drops.push({ type: "meat", count: 3, x: mob.x + 15, y: mob.y + 18, vx: 0, vy: -80, age: 0 }); }
     else if (mob.kind === "zombie") { Sound.play("zombie"); drops.push({ type: "zombie_meat", count: 1, x: mob.x + 12, y: mob.y + 18, vx: 0, vy: -80, age: 0 }); }
     else drops.push({ type: "bone", count: 1, x: mob.x + 12, y: mob.y + 18, vx: 0, vy: -80, age: 0 });
-    setStatus(`${mob.kind} شکست خورد`);
+    setStatus(`${({ sheep: "گوسفند", cow: "گاو", zombie: "زامبی", skeleton: "اسکلت" })[mob.kind] || "موجود"} شکست خورد`);
   }
   function onPlayerDeath() {
     if (deathShown) return; deathShown = true; player.alive = false;
     for (const stack of inventory) if (stack && stack.count > 0) drops.push({ type: stack.type, count: stack.count, durability: stack.durability, maxDurability: stack.maxDurability, x: player.x + player.width / 2, y: player.y + player.height - 18, vx: (Math.random() - .5) * 80, vy: -120, age: 0 });
-    inventory.fill(null); closeAllPanels(); if (deathPanel) deathPanel.hidden = false; releaseInputs(); setStatus("You died");
+    inventory.fill(null); closeAllPanels(); if (deathPanel) deathPanel.hidden = false; releaseInputs(); setStatus("شکست خوردی");
   }
   function findSafeSpawn(preferredX = 80) {
     const base = Math.round(preferredX / BLOCK_SIZE) * BLOCK_SIZE;
@@ -1138,7 +1148,7 @@
     player.x = spawn.x; player.y = spawn.y; player.vx = 0; player.vy = 0; player.onGround = false;
     player.health = 20; player.hunger = 20; player.hungerTimer = 0; player.starvationTimer = 0; player.regenTimer = 0; player.fallStartY = null; player.alive = true;
     deathShown = false; if (deathPanel) deathPanel.hidden = true; cameraInitialized = false; updateCamera(true); renderHud();
-    setStatus("Respawned — your dropped items are still in the world");
+    setStatus("دوباره به جهان برگشتی؛ وسایلت همچنان در جهان هستند");
   }
   function refreshMenuButtons() {
     let hasSave = false;
@@ -1662,7 +1672,7 @@
       selectedSlot = (selectedSlot + direction + 9) % 9;
       renderInventory();
       const stack = inventory[selectedSlot];
-      setStatus(stack ? `Selected: ${typeName(stack.type)} ×${stack.count}` : `Hotbar slot ${selectedSlot + 1} is empty`);
+      setStatus(stack ? `انتخاب شد: ${typeName(stack.type)} ×${stack.count}` : `خانهٔ ${selectedSlot + 1} نوار ابزار خالی است`);
     }
   }, { passive: false });
   window.addEventListener("keydown", event => {
@@ -1767,6 +1777,54 @@
   renderInventory();
   const resumed = loadGame(false);
   if (mainMenuPanel) mainMenuPanel.hidden = false;
+  // Show the getting-started guide on each visit until the player disables it on this device.
+  const welcomeGuide = document.getElementById("welcome-guide");
+  const guideStepCount = document.getElementById("guide-step-count");
+  const guideTitle = document.getElementById("guide-step-title");
+  const guideText = document.getElementById("guide-step-text");
+  const guideHint = document.getElementById("guide-step-hint");
+  const guideIllustration = document.getElementById("guide-illustration");
+  const guideProgress = document.getElementById("guide-progress-bar");
+  const guideBack = document.getElementById("guide-back");
+  const guideNext = document.getElementById("guide-next");
+  const guideSkip = document.getElementById("guide-skip");
+  const guideDoneForever = document.getElementById("guide-done-forever");
+  const guideSteps = [
+    { icon:"🕹️", title:"حرکت و گشت‌وگذار", text:"در رایانه با A و D یا کلیدهای جهت‌دار حرکت کن و با Space بپر. در گوشی از دکمه‌های چپ، راست و پرش استفاده کن.", hint:"هدف: محیط را بگرد و منابع پیدا کن." },
+    { icon:"⛏️", title:"شکستن و جمع‌آوری", text:"در رایانه روی بلاک کلیک چپ کن و در گوشی انگشتت را روی بلاک نگه دار تا آن را بشکنی. منابع جمع‌شده وارد کیف ابزار می‌شوند.", hint:"برای ساخت‌وساز به منابعی که جمع می‌کنی نیاز داری." },
+    { icon:"🎒", title:"کیف ابزار و نوار ابزار", text:"از خانه‌های پایین صفحه وسیلهٔ موردنظرت را انتخاب کن. برای دیدن همهٔ وسایل، کلید E یا دکمهٔ کیف ابزار را بزن.", hint:"در گوشی روی خانهٔ وسیله یا دکمهٔ کیف ابزار بزن." },
+    { icon:"🛠️", title:"ساخت وسیله و استفاده از کوره", text:"برای دستورهای ساخت، کلید C یا دکمهٔ ساخت‌وساز را باز کن. برای پختن مواد و ذوب سنگ معدن از کوره استفاده کن.", hint:"بعضی دستورها به میز کار یا مواد اولیهٔ مشخص نیاز دارند." },
+    { icon:"🌙", title:"زنده بمان و جهان را ذخیره کن", text:"مراقب سلامتی و گرسنگی باش و هنگام شب حواست به موجودات خطرناک باشد. از منوی بازی می‌توانی جهان را ذخیره یا بارگذاری کنی.", hint:"هر زمان کمک خواستی، دکمهٔ ؟ راهنمای کنترل‌ها را باز می‌کند." }
+  ];
+  let guideIndex = 0;
+  function renderWelcomeGuide() {
+    const step = guideSteps[guideIndex];
+    if (!step) return;
+    if (guideStepCount) guideStepCount.textContent = `${guideIndex + 1} از ${guideSteps.length}`;
+    if (guideTitle) guideTitle.textContent = step.title;
+    if (guideText) guideText.textContent = step.text;
+    if (guideHint) guideHint.textContent = step.hint;
+    if (guideIllustration) guideIllustration.innerHTML = `<span>${step.icon}</span>`;
+    if (guideProgress) guideProgress.style.width = `${((guideIndex + 1) / guideSteps.length) * 100}%`;
+    if (guideBack) guideBack.disabled = guideIndex === 0;
+    if (guideNext) guideNext.textContent = guideIndex === guideSteps.length - 1 ? "شروع بازی" : "بعدی";
+  }
+  function closeWelcomeGuide(disableForever = false) {
+    if (disableForever) {
+      try { localStorage.setItem("minecraft2d-guide-disabled", "yes"); } catch (_) {}
+    }
+    if (welcomeGuide) welcomeGuide.hidden = true;
+  }
+  let guideDisabled = false;
+  try { guideDisabled = localStorage.getItem("minecraft2d-guide-disabled") === "yes"; } catch (_) {}
+  if (welcomeGuide && !guideDisabled) { welcomeGuide.hidden = false; renderWelcomeGuide(); }
+  if (guideBack) guideBack.addEventListener("click", () => { guideIndex = Math.max(0, guideIndex - 1); renderWelcomeGuide(); });
+  if (guideNext) guideNext.addEventListener("click", () => {
+    if (guideIndex < guideSteps.length - 1) { guideIndex++; renderWelcomeGuide(); }
+    else closeWelcomeGuide(false);
+  });
+  if (guideSkip) guideSkip.addEventListener("click", () => closeWelcomeGuide(false));
+  if (guideDoneForever) guideDoneForever.addEventListener("click", () => closeWelcomeGuide(true));
   refreshMenuButtons();
   Sound.updateButton();
   updateDeviceMode();

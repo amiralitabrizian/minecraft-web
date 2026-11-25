@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Minecraft2D Web",
-  "short_name": "Minecraft2D",
-  "description": "A 2D block-based Minecraft-style browser game.",
+  "name": "ماینکرفت دوبعدی",
+  "short_name": "ماینکرفت ۲بعدی",
+  "description": "بازی دوبعدی ساخت‌وساز و ماجراجویی در دنیای بلوکی",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
