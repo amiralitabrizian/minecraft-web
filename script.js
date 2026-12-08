@@ -818,6 +818,7 @@
       if (stack.durability <= 0) { inventory[selectedSlot] = null; setStatus(`${typeName(stack.type)} شکست`); }
     }
     world.removeBlock(target);
+    if (window.MinecraftCommunity) window.MinecraftCommunity.record("blocksBroken");
     Sound.play("break");
     if (selectedBlock === target) selectedBlock = null;
     if (hoveredBlock === target) hoveredBlock = null;
@@ -917,6 +918,7 @@
     const newBlock = world.addBlock(placeAt.x, placeAt.y, type);
     if (newBlock) {
       consumeSelectedItem();
+      if (window.MinecraftCommunity) window.MinecraftCommunity.record("blocksPlaced");
       Sound.play("place");
       selectedBlock = newBlock;
       hoveredBlock = newBlock;
@@ -951,6 +953,7 @@
     const newBlock = world.addBlock(placeAt.x, placeAt.y, type);
     if (newBlock) {
       consumeSelectedItem();
+      if (window.MinecraftCommunity) window.MinecraftCommunity.record("blocksPlaced");
       Sound.play("place");
       selectedBlock = newBlock;
       hoveredBlock = newBlock;
@@ -1118,6 +1121,7 @@
     setStatus("موجودی در این نقطه نیست یا از دسترس دور است"); return false;
   }
   function onMobDeath(mob) {
+    if (window.MinecraftCommunity) window.MinecraftCommunity.record("enemiesKilled");
     if (mob.kind === "sheep") { Sound.play("sheep"); drops.push({ type: "mutton", count: 1, x: mob.x + 10, y: mob.y + 18, vx: 0, vy: -80, age: 0 }); drops.push({ type: "wool", count: 1, x: mob.x + 24, y: mob.y + 12, vx: 0, vy: -80, age: 0 }); }
     else if (mob.kind === "cow") { Sound.play("cow"); drops.push({ type: "meat", count: 3, x: mob.x + 15, y: mob.y + 18, vx: 0, vy: -80, age: 0 }); }
     else if (mob.kind === "zombie") { Sound.play("zombie"); drops.push({ type: "zombie_meat", count: 1, x: mob.x + 12, y: mob.y + 18, vx: 0, vy: -80, age: 0 }); }
@@ -1126,6 +1130,7 @@
   }
   function onPlayerDeath() {
     if (deathShown) return; deathShown = true; player.alive = false;
+    if (window.MinecraftCommunity) window.MinecraftCommunity.record("deathCount");
     for (const stack of inventory) if (stack && stack.count > 0) drops.push({ type: stack.type, count: stack.count, durability: stack.durability, maxDurability: stack.maxDurability, x: player.x + player.width / 2, y: player.y + player.height - 18, vx: (Math.random() - .5) * 80, vy: -120, age: 0 });
     inventory.fill(null); closeAllPanels(); if (deathPanel) deathPanel.hidden = false; releaseInputs(); setStatus("شکست خوردی");
   }
@@ -1259,6 +1264,7 @@
 
   function update(dt) {
     if (mainMenuPanel && !mainMenuPanel.hidden) return;
+    if (window.MinecraftCommunity) window.MinecraftCommunity.tick(dt);
     clock.update(dt);
     hudRefreshTimer += dt; if (hudRefreshTimer >= .2) { hudRefreshTimer = 0; renderHud(); }
     eatCooldown = Math.max(0, eatCooldown - dt);

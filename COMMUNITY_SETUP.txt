@@ -1,0 +1,19 @@
+Minecraft2D Community statistics
+=================================
+
+The game creates a local player ID and sends cumulative gameplay statistics
+to the configured Google Apps Script endpoint. Keep the Google Sheet Restricted
+and private to its owner.
+
+Tracked values:
+- Player ID and generated display name
+- First-seen date, last-seen date, login count (server-side)
+- Total play time and latest session duration
+- Blocks broken and placed
+- Enemies defeated and deaths
+
+Security note:
+The Apps Script URL is a public write endpoint because the game runs in visitors'
+browsers. Keep the spreadsheet private. Anyone who obtains the endpoint may submit
+fake statistics; client-side game statistics are not tamper-proof. Do not put
+administrator credentials or spreadsheet read access in community.js.
