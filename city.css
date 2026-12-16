@@ -1,0 +1,25 @@
+/* Stage 2 — «نفس شهر»: stand-alone city map layer. Does not touch the Minecraft world styles. */
+#city-canvas { position:absolute; inset:0; z-index:5; display:block; width:100%; height:100%; touch-action:none; }
+#city-canvas[hidden], #city-hud[hidden] { display:none; }
+
+#city-hud { position:absolute; z-index:34; top:max(10px,env(safe-area-inset-top,0px)); right:max(10px,env(safe-area-inset-right,0px)); display:flex; align-items:center; gap:8px; direction:rtl; }
+#city-hud .city-title { padding:7px 12px; border:1px solid rgba(255,255,255,.26); border-radius:8px; background:rgba(13,21,32,.78); color:#f8fafc; font:bold 13px Tahoma,Arial,sans-serif; box-shadow:0 3px 10px rgba(0,0,0,.2); }
+#city-exit-button { min-height:34px; padding:6px 12px; border:1px solid rgba(255,255,255,.3); border-radius:8px; background:linear-gradient(#b85a4a,#8e3b31); color:#fff; font:bold 13px Tahoma,Arial,sans-serif; box-shadow:0 3px 0 #5c231d; }
+#city-exit-button:hover { filter:brightness(1.1); }
+#city-exit-button:active { transform:translateY(1px); }
+
+/* While inside the city, hide only the Minecraft-specific HUD (it is hidden, not changed). */
+body.city-mode #hotbar,
+body.city-mode .hud-right,
+body.city-mode #help,
+body.city-mode #inventory-toggle,
+body.city-mode #crafting-toggle,
+body.city-mode #block-panel { display:none !important; }
+
+#menu-city-button { background:linear-gradient(#3f9aa8,#2a6877); box-shadow:0 3px 0 #173f49; }
+
+@media (max-height:480px) {
+  #city-hud { top:max(7px,env(safe-area-inset-top,0px)); gap:5px; }
+  #city-hud .city-title { padding:5px 8px; font-size:11px; }
+  #city-exit-button { min-height:30px; padding:4px 9px; font-size:11px; }
+}

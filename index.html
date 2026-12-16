@@ -14,7 +14,7 @@
   <meta name="google-site-verification" content="zb-4Wvr7DXLQzDY0GIVp4xlPROYqOCzNad2AIF42dX8" />
   <title>ماینکرفت دوبعدی | Minecraft2D</title>
   <link rel="manifest" href="./manifest.json?v=39">
-  <link rel="stylesheet" href="./style.css?v=39">
+  <link rel="stylesheet" href="./style.css?v=40">
 </head>
 <body>
   <section id="rotate-screen" aria-live="polite">
@@ -105,6 +105,7 @@
           <button id="menu-new-button" type="button">جهان جدید</button>
           <button id="menu-guide-button" type="button">راهنمای کامل بازی</button>
           <button id="menu-save-button" type="button">ذخیرهٔ جهان</button>
+          <button id="menu-city-button" type="button">نَفَسِ شهر · ورود به شهر</button>
         </div>
         <p id="menu-save-status" class="menu-save-status" role="status" aria-live="polite"></p>
         <button id="sound-toggle" class="sound-toggle" type="button">♫ صدا روشن</button>
@@ -155,10 +156,11 @@
   <script src="./survival.js?v=39"></script>
   <script src="./community.js?v=1"></script>
   <script src="./script.js?v=40"></script>
+  <script src="./city.js?v=1" defer></script>
   <script src="./feedback.js?v=39" defer></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=39', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=42', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
     }
   </script>
 </body>
