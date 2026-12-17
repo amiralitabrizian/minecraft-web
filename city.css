@@ -23,3 +23,19 @@ body.city-mode #block-panel { display:none !important; }
   #city-hud .city-title { padding:5px 8px; font-size:11px; }
   #city-exit-button { min-height:30px; padding:4px 9px; font-size:11px; }
 }
+
+
+/* City interface: readable and responsive over the independent city canvas. */
+#city-interface { font-family: Tahoma, Arial, sans-serif; }
+#city-interface .city-topbar { backdrop-filter: blur(5px); }
+#city-interface .city-metric i { min-width: 42px; }
+#city-interface .city-actions { z-index: 2; }
+#city-interface .city-actions .city-traffic-button {
+  background: linear-gradient(#b96d37, #8f4924);
+  box-shadow: 0 2px 0 #603019;
+}
+@media (max-width: 700px) {
+  #city-interface .city-metric { min-width: 0; }
+  #city-interface .city-metric strong { white-space: nowrap; }
+  #city-interface .city-actions { right: 6px; left: 6px; }
+}

@@ -1,7 +1,7 @@
 "use strict";
-const CACHE_NAME = "minecraft-web-v42";
+const CACHE_NAME = "minecraft-web-v44";
 const FILES_TO_CACHE = [
-  "./", "./index.html", "./style.css", "./feedback.js", "./world.js",
+  "./", "./index.html", "./style.css", "./city.css", "./feedback.js", "./world.js",
   "./script.js", "./survival.js", "./community.js", "./city.js", "./manifest.json",
   "./guide/step-1.svg", "./guide/step-2.svg", "./guide/step-3.svg",
   "./guide/step-4.svg", "./guide/step-5.svg", "./guide/step-6.svg",

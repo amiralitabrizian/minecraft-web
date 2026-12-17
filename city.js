@@ -11,6 +11,7 @@
     active: false, paused: false, x: 150, y: 0, vx: 0, vy: 0,
     onGround: false, camera: 0, air: 70, citizenHealth: 80,
     budget: 100, factoryOn: true, plantedTrees: 0,
+    cars: [], trafficAdded: 0, elapsed: 0, treeGrowth: [],
     keys: Object.create(null), last: 0, raf: 0, width: 0, height: 0,
     ground: 0, message: "به نفس شهر خوش آمدی؛ شهر را بگرد و برای بهبود آن تصمیم بگیر.",
     messageTime: 5
@@ -26,17 +27,34 @@
     <div class="city-topbar">
       <div class="city-brand"><strong>نَفَسِ شهر</strong><small>شهر سالم، زندگی بهتر</small></div>
       <div class="city-metrics" aria-live="polite">
-        <div class="city-metric"><span>کیفیت هوا</span><strong id="city-air">۷۰ / ۱۰۰</strong><i><b id="city-air-bar"></b></i></div>
-        <div class="city-metric"><span>سلامت شهروندان</span><strong id="city-health">۸۰ / ۱۰۰</strong><i><b id="city-health-bar"></b></i></div>
-        <div class="city-metric"><span>بودجه</span><strong id="city-budget">۱۰۰ سکه</strong></div>
+        <div class="city-metric"><span>🍃 کیفیت هوا</span><strong id="city-air">۷۰ / ۱۰۰</strong><i><b id="city-air-bar"></b></i></div>
+        <div class="city-metric"><span>♥ سلامت شهروندان</span><strong id="city-health">۸۰ / ۱۰۰</strong><i><b id="city-health-bar"></b></i></div>
+        <div class="city-metric"><span>🚗 ترافیک</span><strong id="city-traffic">۶ خودرو</strong></div>
+        <div class="city-metric"><span>🪙 بودجه</span><strong id="city-budget">۱۰۰ سکه</strong></div>
       </div>
       <button type="button" id="city-menu-button" class="city-ui-button">بازگشت به منو</button>
     </div>
     <div class="city-actions">
+      <button type="button" id="city-traffic-button" class="city-traffic-button">شروع رویداد افزایش ترافیک</button>
       <button type="button" id="city-factory-button">خاموش‌کردن کارخانه (۱۰ سکه)</button>
       <button type="button" id="city-tree-button">کاشت درخت (۱۵ سکه)</button>
+      <button type="button" id="city-report-button" class="city-report-button">گزارش وضعیت شهر</button>
       <span id="city-message" role="status">${city.message}</span>
     </div>
+    <section id="city-report" class="city-report" hidden aria-labelledby="city-report-title">
+      <div class="city-report-card">
+        <div class="city-report-heading"><h2 id="city-report-title">گزارش وضعیت شهر</h2><button type="button" id="city-report-close" aria-label="بستن گزارش">×</button></div>
+        <p id="city-report-summary"></p>
+        <div class="city-report-grid">
+          <div><span>🍃 کیفیت هوا</span><strong id="report-air"></strong></div>
+          <div><span>♥ سلامت شهروندان</span><strong id="report-health"></strong></div>
+          <div><span>تعداد خودروها</span><strong id="report-traffic"></strong></div>
+          <div><span>درخت‌های کاشته‌شده</span><strong id="report-trees"></strong></div>
+          <div><span>بودجهٔ باقی‌مانده</span><strong id="report-budget"></strong></div>
+        </div>
+        <h3>پیشنهاد برای بهترشدن شهر</h3><p id="city-report-advice"></p>
+      </div>
+    </section>
     <div class="city-touch" aria-label="کنترل حرکت شهر">
       <button type="button" data-city-key="ArrowLeft">◀</button>
       <button type="button" data-city-key="ArrowRight">▶</button>
@@ -53,8 +71,14 @@
     #city-interface button{pointer-events:auto;font-family:inherit;cursor:pointer}
     .city-topbar{position:absolute;top:max(9px,env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid #ffffff30;border-radius:14px;background:#102333eF;box-shadow:0 8px 24px #06111c55}
     .city-brand{min-width:105px;display:flex;flex-direction:column;gap:3px}.city-brand strong{font-size:19px;color:#c9f5a8}.city-brand small{font-size:10px;color:#b7cbd4}
-    .city-metrics{display:flex;align-items:center;gap:10px;flex:1}.city-metric{min-width:95px;display:flex;flex-direction:column;gap:4px}.city-metric span{font-size:10px;color:#c6d7df}.city-metric strong{font-size:14px;font-variant-numeric:tabular-nums}.city-metric i{height:5px;border-radius:8px;background:#ffffff25;overflow:hidden}.city-metric i b{display:block;height:100%;width:70%;background:#8ed66e;border-radius:8px}
-    .city-ui-button,.city-actions button{border:1px solid #ffffff35;border-radius:9px;background:#31566a;color:#fff;padding:9px 11px;font-size:12px;font-weight:bold}.city-actions{position:absolute;top:92px;right:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100% - 24px)}.city-actions button{background:#285f4b}.city-actions button:disabled{opacity:.45;cursor:not-allowed}.city-actions span{padding:7px 10px;border-radius:8px;background:#102333d9;color:#eff8ee;font-size:11px;max-width:340px}
+    .city-metrics{display:flex;align-items:center;gap:10px;flex:1}.city-metric{min-width:82px;display:flex;flex-direction:column;gap:4px}.city-metric span{font-size:10px;color:#c6d7df}.city-metric strong{font-size:14px;font-variant-numeric:tabular-nums}.city-metric i{height:5px;border-radius:8px;background:#ffffff25;overflow:hidden}.city-metric i b{display:block;height:100%;width:70%;background:#8ed66e;border-radius:8px}
+    .city-ui-button,.city-actions button{border:1px solid #ffffff35;border-radius:9px;background:#31566a;color:#fff;padding:9px 11px;font-size:12px;font-weight:bold}.city-actions{position:absolute;top:92px;right:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100% - 24px)}.city-actions button{background:#285f4b}.city-actions .city-traffic-button{background:#a45a2a}.city-actions .city-traffic-button:disabled{background:#59636a}.city-actions button:disabled{opacity:.45;cursor:not-allowed}.city-actions span{padding:7px 10px;border-radius:8px;background:#102333d9;color:#eff8ee;font-size:11px;max-width:340px}
+    .city-report{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:#07131dcc;pointer-events:auto}
+    .city-report[hidden]{display:none}.city-report-card{width:min(560px,94%);max-height:86%;overflow:auto;padding:20px;border:1px solid #ffffff35;border-radius:16px;background:linear-gradient(145deg,#18394a,#102333);box-shadow:0 18px 50px #0009;color:#f7fbff}
+    .city-report-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.city-report-heading h2{margin:0;font-size:20px;color:#d4f4b4}.city-report-heading button{width:34px;height:34px;border:0;border-radius:8px;background:#ffffff20;color:white;font-size:24px}
+    .city-report-card p{line-height:1.9;font-size:13px;color:#d7e5e9}.city-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+    .city-report-grid div{padding:11px;border-radius:10px;background:#ffffff12;display:flex;flex-direction:column;gap:6px}.city-report-grid span{font-size:11px;color:#b9d0d8}.city-report-grid strong{font-size:18px;color:#fff}
+    .city-report-card h3{font-size:14px;color:#f3d48a}
     .city-help{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:9px;background:#102333d9;font-size:11px;white-space:nowrap;text-align:center}
     .city-touch{display:none;position:absolute;bottom:15px;left:12px;gap:7px;pointer-events:auto;direction:ltr}.city-touch button{min-width:48px;min-height:48px;border:1px solid #ffffff50;border-radius:10px;background:#102333dd;color:#fff;font-weight:bold;font-size:17px;touch-action:none}
     @media(max-width:700px){.city-topbar{left:5px;right:5px;top:5px;padding:7px;gap:6px}.city-brand{min-width:72px}.city-brand strong{font-size:15px}.city-brand small{display:none}.city-metrics{gap:5px}.city-metric{min-width:0;flex:1}.city-metric span{font-size:9px}.city-metric strong{font-size:11px}.city-ui-button{font-size:10px;padding:7px}.city-actions{top:75px;right:6px;gap:5px}.city-actions button{font-size:10px;padding:7px}.city-actions span{font-size:10px;max-width:190px}.city-touch{display:flex}.city-help{bottom:8px;left:auto;right:8px;transform:none;max-width:calc(100% - 180px);white-space:normal;font-size:9px}}
@@ -78,16 +102,19 @@
       city.budget = clamp(Number.isFinite(Number(s.budget)) ? Number(s.budget) : 100, 0, 999999);
       city.factoryOn = s.factoryOn !== false;
       city.plantedTrees = clamp(Number(s.plantedTrees) || 0, 0, 30);
+      city.treeGrowth = Array.from({length:city.plantedTrees},()=>({age:5,x:150}));
+      city.trafficAdded = clamp(Number(s.trafficAdded) || 0, 0, 18);
     } catch (e) { console.warn("City save could not be loaded", e); }
   }
   function saveCity() {
-    try { localStorage.setItem("minecraft2d-city-save-v1", JSON.stringify({version:1,x:city.x,air:city.air,citizenHealth:city.citizenHealth,budget:city.budget,factoryOn:city.factoryOn,plantedTrees:city.plantedTrees})); }
+    try { localStorage.setItem("minecraft2d-city-save-v1", JSON.stringify({version:1,x:city.x,air:city.air,citizenHealth:city.citizenHealth,budget:city.budget,factoryOn:city.factoryOn,plantedTrees:city.plantedTrees,trafficAdded:city.trafficAdded})); }
     catch (e) { setMessage("ذخیرهٔ شهر در این مرورگر ممکن نشد."); }
   }
   function updateMetrics() {
     $("city-air").textContent = `${fa(city.air)} / ۱۰۰`;
     $("city-health").textContent = `${fa(city.citizenHealth)} / ۱۰۰`;
     $("city-budget").textContent = `${fa(city.budget)} سکه`;
+    $("city-traffic").textContent = `${fa(city.cars.length || (6 + city.trafficAdded))} خودرو`;
     $("city-air-bar").style.width = `${city.air}%`;
     $("city-health-bar").style.width = `${city.citizenHealth}%`;
     $("city-air-bar").style.background = city.air < 40 ? "#ef7770" : city.air < 65 ? "#e9bd65" : "#8ed66e";
@@ -95,6 +122,7 @@
     $("city-factory-button").textContent = city.factoryOn ? "خاموش‌کردن کارخانه (۱۰ سکه)" : "روشن‌کردن کارخانه";
     $("city-tree-button").textContent = `کاشت درخت (۱۵ سکه) · ${fa(city.plantedTrees)} درخت کاشته‌شده`;
     $("city-factory-button").disabled = city.factoryOn && city.budget < 10;
+    $("city-traffic-button").disabled = city.trafficAdded >= 18;
     $("city-tree-button").disabled = city.budget < 15 || city.plantedTrees >= 30;
   }
 
@@ -105,44 +133,197 @@
     canvas.width = Math.max(1, Math.round(rect.width * dpr));
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    city.ground = Math.round(city.height * .76);
+    city.ground = Math.round(city.height * .62);
     if (city.y === 0) city.y = city.ground - 62;
     render();
   }
   function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
   function drawTree(x, base, scale=1) {
-    rect(x-5*scale,base-38*scale,10*scale,38*scale,"#795235");
-    ctx.fillStyle="#39834d";ctx.beginPath();ctx.arc(x,base-49*scale,22*scale,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#56a95e";ctx.beginPath();ctx.arc(x-9*scale,base-57*scale,12*scale,0,Math.PI*2);ctx.fill();
+    // سایهٔ نرم و تنهٔ چندبخشی
+    ctx.fillStyle="#17252b38";ctx.beginPath();ctx.ellipse(x,base+2,22*scale,5*scale,0,0,Math.PI*2);ctx.fill();
+    rect(x-5*scale,base-39*scale,10*scale,39*scale,"#70452e");
+    rect(x-2*scale,base-36*scale,3*scale,33*scale,"#98643d");
+    // تاج درخت با لایه‌های پیکسلی
+    rect(x-20*scale,base-64*scale,40*scale,27*scale,"#287447");
+    rect(x-27*scale,base-55*scale,54*scale,19*scale,"#368b4e");
+    rect(x-17*scale,base-78*scale,34*scale,20*scale,"#429d55");
+    rect(x-9*scale,base-72*scale,8*scale,7*scale,"#75bd63");
+    rect(x+8*scale,base-57*scale,8*scale,7*scale,"#75bd63");
+    rect(x-15*scale,base-45*scale,9*scale,6*scale,"#4ba45a");
   }
+
   function drawHouse(x, ground, variant=0) {
-    const w=112,h=86; const colors=["#e9d5b5","#d9e5e8","#e8c8a8"]; const wall=colors[variant%3];
-    rect(x,ground-h,w,h,wall); rect(x-8,ground-h-17,w+16,19,"#a64f42");
-    ctx.fillStyle="#a64f42";ctx.beginPath();ctx.moveTo(x-12,ground-h-14);ctx.lineTo(x+w/2,ground-h-57);ctx.lineTo(x+w+12,ground-h-14);ctx.closePath();ctx.fill();
-    rect(x+15,ground-h+20,23,25,"#78b9d1");rect(x+74,ground-h+20,23,25,"#78b9d1");
-    rect(x+46,ground-42,23,42,"#76503a");rect(x+54,ground-23,4,4,"#f6d27c");
+    const w=126,h=91;
+    const palettes=[
+      {wall:"#e8d1a9",roof:"#a94f43",trim:"#704b39"},
+      {wall:"#c9dce0",roof:"#527c91",trim:"#425c69"},
+      {wall:"#e4c3a2",roof:"#8c5b49",trim:"#674333"}
+    ];
+    const p=palettes[variant%palettes.length];
+    // سایه و پیِ ساختمان
+    ctx.fillStyle="#17252b42";ctx.beginPath();ctx.ellipse(x+w/2,ground+3,78,8,0,0,Math.PI*2);ctx.fill();
+    rect(x-5,ground-7,w+10,8,"#817f70");
+    // دیوار و قاب‌ها
+    rect(x,ground-h,w,h,p.wall);
+    rect(x+5,ground-h+5,w-10,h-10,"#ffffff18");
+    rect(x-5,ground-h-7,w+10,9,p.trim);
+    // سقف شیروانی با لبه‌های پیکسلی
+    ctx.fillStyle=p.roof;ctx.beginPath();ctx.moveTo(x-12,ground-h-6);ctx.lineTo(x+w/2,ground-h-48);ctx.lineTo(x+w+12,ground-h-6);ctx.closePath();ctx.fill();
+    rect(x+13,ground-h-10,w-26,5,p.trim);
+    // پنجره‌ها و قاب روشن
+    for(const wx of [x+15,x+86]){
+      rect(wx-3,ground-67,32,30,p.trim);rect(wx,ground-64,26,24,"#8fc8d8");
+      rect(wx+12,ground-64,3,24,"#e8eee5");rect(wx,ground-53,26,3,"#e8eee5");
+      rect(wx+3,ground-61,7,6,"#d8f0e8");
+    }
+    // در ورودی و پله
+    rect(x+51,ground-49,27,49,p.trim);rect(x+55,ground-45,19,45,"#a8794f");
+    rect(x+68,ground-25,4,4,"#f5d17a");rect(x+45,ground-5,39,5,"#c1b9a5");
+    // گلدان کوچک کنار خانه
+    rect(x+105,ground-18,11,11,"#b66b4e");rect(x+109,ground-30,4,13,"#39854a");
+    rect(x+101,ground-29,7,6,"#4c9a55");rect(x+114,ground-32,7,6,"#4c9a55");
   }
-  function drawCar(x, ground, color, offset=0) {
-    const y=ground-35+offset;rect(x,y+13,82,22,color);rect(x+13,y,49,22,color);
-    rect(x+20,y+4,17,13,"#a9d9e8");rect(x+41,y+4,15,13,"#a9d9e8");
-    ctx.fillStyle="#18232b";for(const wx of [x+17,x+60]){ctx.beginPath();ctx.arc(wx,y+34,9,0,Math.PI*2);ctx.fill();ctx.fillStyle="#cbd5d9";ctx.beginPath();ctx.arc(wx,y+34,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#18232b";}
+
+  function drawCar(car, ground) {
+    const y=ground+51+car.lane*46, color=car.color;
+    let x=car.x;
+    ctx.save();
+    if(car.direction<0){ctx.translate(x+86,0);ctx.scale(-1,1);x=0;}
+    // خودروها در دو خط مجزا و با جهت ثابت حرکت می‌کنند.
+    ctx.fillStyle="#10182066";ctx.beginPath();ctx.ellipse(x+43,y+38,46,6,0,0,Math.PI*2);ctx.fill();
+    rect(x+2,y+13,82,21,"#26323a");
+    rect(x,y+8,86,22,color);
+    rect(x+15,y-7,55,20,color);
+    rect(x+20,y-4,19,14,"#a9d9e8");rect(x+44,y-4,20,14,"#a9d9e8");
+    rect(x+4,y+15,7,6,"#f8e6a1");rect(x+77,y+15,6,6,"#ed7768");
+    rect(x+35,y+9,12,3,"#ffffff55");
+    for(const wx of [x+19,x+67]){
+      ctx.fillStyle="#17212a";ctx.beginPath();ctx.arc(wx,y+31,9,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#cbd5d9";ctx.beginPath();ctx.arc(wx,y+31,4,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
   }
+
   function drawFactory(x, ground) {
-    rect(x,ground-112,175,112,"#687985");rect(x+10,ground-100,155,100,"#87959c");
-    rect(x+20,ground-150,28,50,"#53636d");rect(x+112,ground-182,30,82,"#53636d");
-    rect(x+25,ground-84,28,24,"#f5ce7b");rect(x+70,ground-84,28,24,"#f5ce7b");rect(x+119,ground-84,28,24,"#f5ce7b");
-    rect(x+7,ground-7,161,7,"#45545b");
-    if(city.factoryOn){ctx.fillStyle="#b8c5c5aa";for(let i=0;i<3;i++){const sx=x+128+i*9,sy=ground-190-i*17;ctx.beginPath();ctx.arc(sx,sy,11+i*2,0,Math.PI*2);ctx.fill();}}
-    rect(x+64,ground-32,30,32,"#46545c");
+    // کارخانهٔ بلوکی با سالن، پنجره‌های صنعتی، دودکش و سایه
+    ctx.fillStyle="#17252b66";ctx.beginPath();ctx.ellipse(x+105,ground+4,125,10,0,0,Math.PI*2);ctx.fill();
+    rect(x+4,ground-112,204,112,"#596a73");
+    rect(x+12,ground-104,190,96,"#84939a");
+    rect(x+12,ground-104,190,9,"#aab5b8");
+    // بخش مرتفع کارخانه
+    rect(x+24,ground-151,77,47,"#71838b");
+    rect(x+30,ground-145,65,41,"#8c9ba0");
+    // دودکش‌ها و لبه‌های فلزی
+    rect(x+29,ground-190,28,87,"#4a5961");rect(x+25,ground-194,36,7,"#34434b");
+    rect(x+145,ground-218,32,115,"#4a5961");rect(x+141,ground-222,40,7,"#34434b");
+    rect(x+34,ground-181,18,4,"#aab5b8");rect(x+150,ground-209,22,4,"#aab5b8");
+    // پنجره‌های زرد روشن
+    for(const wx of [x+19,x+58,x+112,x+157]){
+      rect(wx,ground-82,25,26,"#465861");rect(wx+3,ground-79,19,20,city.factoryOn?"#f2c66f":"#9caeb0");
+      rect(wx+11,ground-79,3,20,"#d6e0d9");
+    }
+    // در بزرگ و نوار هشدار
+    rect(x+77,ground-47,47,47,"#46545c");rect(x+82,ground-42,37,42,"#62747b");
+    rect(x+12,ground-8,190,8,"#45545b");
+    for(let k=0;k<6;k++)rect(x+12+k*12,ground-12,6,4,k%2?"#e7bd58":"#303c42");
+    if(city.factoryOn){
+      for(let i=0;i<5;i++){
+        const phase=(city.elapsed*20+i*23)%120;
+        const sx=x+160+Math.sin(city.elapsed*1.25+i)*10+i*2;
+        const sy=ground-230-phase;
+        const radius=6+phase*.12;
+        ctx.fillStyle=`rgba(67,79,85,${Math.max(.08,.48-phase/290)})`;
+        ctx.beginPath();ctx.arc(sx,sy,radius,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=`rgba(190,201,201,${Math.max(.03,.2-phase/550)})`;
+        ctx.beginPath();ctx.arc(sx-3,sy-3,radius*.55,0,Math.PI*2);ctx.fill();
+      }
+    }
   }
-  function drawCitizen(x,ground,shirt) {
-    ctx.fillStyle="#e6b98d";ctx.beginPath();ctx.arc(x,ground-52,9,0,Math.PI*2);ctx.fill();
-    rect(x-8,ground-42,16,25,shirt);rect(x-7,ground-17,5,17,"#34465b");rect(x+2,ground-17,5,17,"#34465b");
+
+  function drawCitizen(x,ground,shirt,index=0) {
+    // شهروند روی پیاده‌رو می‌ایستد؛ قدم‌زدن ظریف و بدون ورود به خیابان
+    const step=Math.sin(city.elapsed*4+index)*2.2;
+    ctx.fillStyle="#17252b38";ctx.beginPath();ctx.ellipse(x,ground+2,13,4,0,0,Math.PI*2);ctx.fill();
+    // پاها و کفش
+    rect(x-6,ground-17+step,5,15,"#34465b");rect(x+2,ground-17-step,5,15,"#34465b");
+    rect(x-8,ground-3+step,8,4,"#26333d");rect(x+1,ground-3-step,8,4,"#26333d");
+    // تنه، دست‌ها و گردن
+    rect(x-9,ground-43,18,25,shirt);
+    rect(x-13,ground-39+step,5,18,"#e6b98d");rect(x+8,ground-39-step,5,18,"#e6b98d");
+    rect(x-4,ground-48,8,7,"#d99f78");
+    // سر و مو
+    rect(x-9,ground-66,18,19,"#e8b88f");rect(x-10,ground-68,20,8,index%2?"#3b302d":"#5b4032");
+    rect(x-10,ground-61,4,8,index%2?"#3b302d":"#5b4032");
+    rect(x+3,ground-59,2,2,"#26343b");rect(x+6,ground-53,2,2,"#a96e58");
+    // یقه و جیب
+    rect(x-3,ground-42,6,4,"#f0d7b4");rect(x+3,ground-33,4,6,"#ffffff55");
   }
+
+  function showReport() {
+    const report=$("city-report");
+    $("report-air").textContent=`${fa(city.air)} / ۱۰۰`;
+    $("report-health").textContent=`${fa(city.citizenHealth)} / ۱۰۰`;
+    $("report-traffic").textContent=`${fa(city.cars.length)} خودرو`;
+    $("report-trees").textContent=`${fa(city.plantedTrees)} درخت`;
+    $("report-budget").textContent=`${fa(city.budget)} سکه`;
+    const state=city.air>=70?"وضعیت هوا مناسب است؛ همین روند را حفظ کن.":city.air>=40?"کیفیت هوا متوسط است و به مدیریت بیشتری نیاز دارد.":"کیفیت هوا پایین است؛ کاهش ترافیک و خاموش‌کردن کارخانه را در اولویت بگذار.";
+    $("city-report-summary").textContent=state;
+    const advice=[];
+    if(city.factoryOn)advice.push("کارخانه را خاموش کن تا منبع آلودگی کمتر شود.");
+    if(city.cars.length>6)advice.push("از افزایش بیشتر خودروها جلوگیری کن؛ ترافیک فعلی بالاست.");
+    if(city.plantedTrees<10)advice.push("با کاشت درخت، فضای سبز شهر را گسترش بده.");
+    if(!advice.length)advice.push("تصمیم‌های فعلی مناسب‌اند؛ کیفیت هوا و سلامت شهروندان را زیر نظر بگیر.");
+    $("city-report-advice").textContent=advice.join(" ");
+    report.hidden=false;
+  }
+  function setupCars() {
+    const colors=["#d95f54","#4b83b7","#e0b34e","#4f9b79","#8b75b8"];
+    city.cars=[];
+    // هر خط فقط یک جهت دارد؛ خودروها از ابتدا فاصلهٔ امن دارند.
+    for(let lane=0;lane<2;lane++){
+      for(let n=0;n<3;n++){
+        city.cars.push({
+          x: lane===0 ? 350+n*360 : 2650-n*360,
+          speed: lane===0 ? 66+n*4 : -(66+n*4),
+          direction: lane===0 ? 1 : -1,
+          lane, color:colors[(n+lane*2)%colors.length], width:86
+        });
+      }
+    }
+    for(let i=0;i<city.trafficAdded;i++){
+      const lane=i%2, n=Math.floor(i/2)+1;
+      city.cars.push({
+        x:lane===0?170-n*150:2860+n*150,
+        speed:lane===0?64: -64, direction:lane===0?1:-1,
+        lane,color:colors[(i+2)%colors.length],width:86
+      });
+    }
+  }
+
+  function startTrafficEvent() {
+    if(city.trafficAdded>=18){setMessage("ظرفیت رویداد ترافیک تکمیل شده است.");return;}
+    const colors=["#d95f54","#4b83b7","#e0b34e"];
+    for(let i=0;i<3;i++){
+      const lane=i%2, direction=lane===0?1:-1;
+      const laneCars=city.cars.filter(c=>c.lane===lane);
+      // خودرو در بیرون محدودهٔ شروع صف قرار می‌گیرد و با حفظ فاصله وارد خیابان می‌شود.
+      const edge=lane===0
+        ? Math.min(95, ...laneCars.map(c=>c.x))-145
+        : Math.max(2905, ...laneCars.map(c=>c.x))+145;
+      city.cars.push({x:edge,speed:direction*58,direction,lane,color:colors[i],width:86});
+    }
+    city.trafficAdded+=3;
+    setMessage("سه خودروی جدید با فاصلهٔ ایمن وارد صف خیابان شدند؛ ترافیک افزایش یافت و کیفیت هوا به‌تدریج کاهش می‌یابد.");
+    saveCity();updateMetrics();
+  }
+
   function render() {
     if(!ctx || !city.width || !city.height)return;
     const w=city.width,h=city.height,g=city.ground,cam=city.camera;
     const sky=ctx.createLinearGradient(0,0,0,g);sky.addColorStop(0,"#80c9e8");sky.addColorStop(1,"#d7eddf");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    // مه آلودگی: با افت کیفیت هوا، لایهٔ خاکستری به‌آرامی پررنگ‌تر می‌شود.
+    const pollution=clamp((72-city.air)/72,0,1);
+    if(pollution>.02){ctx.fillStyle=`rgba(105,116,119,${pollution*.23})`;ctx.fillRect(0,0,w,h);}
     // خورشید و ابرها
     ctx.fillStyle="#ffe7a1";ctx.beginPath();ctx.arc(w*.82,h*.2,34,0,Math.PI*2);ctx.fill();
     for(let i=0;i<5;i++){const x=((i*370-cam*.22)%(w+180)+w+180)%(w+180)-70;ctx.fillStyle="#ffffffa8";ctx.beginPath();ctx.arc(x,90+(i%2)*34,22,0,Math.PI*2);ctx.arc(x+22,83+(i%2)*34,28,0,Math.PI*2);ctx.arc(x+48,94+(i%2)*34,19,0,Math.PI*2);ctx.fill();}
@@ -153,15 +334,17 @@
     // خیابان دوطرفه
     rect(0,g+44,w,Math.max(80,h-g-44),"#454e57");rect(0,g+44,w,5,"#343b42");
     for(let x=-(cam%120);x<w;x+=120)rect(x,g+91,62,5,"#f5e7a4");
+    for(let x=-(cam%72);x<w;x+=72)rect(x,g+79,34,3,"#cbd1d1");
     // عناصر ثابت در مختصات دنیای شهر
     const items=[];
     for(let i=0;i<8;i++){const x=100+i*390;items.push({x,draw:()=>drawHouse(x-cam,g,i)});}
     items.push({x:1450,draw:()=>drawFactory(1450-cam,g)});
-    for(let i=0;i<15;i++){const x=35+i*205;items.push({x,draw:()=>drawTree(x-cam,g,0.9+(i%3)*.12)});}
-    for(let i=0;i<6;i++){const x=380+i*470;items.push({x,draw:()=>drawCar(x-cam,g,["#d95f54","#4b83b7","#e0b34e"][i%3],i%2*3)});}
-    for(let i=0;i<7;i++){const x=250+i*430;items.push({x,draw:()=>drawCitizen(x-cam,g,["#4b83b7","#d17a55","#8a6bb0"][i%3])});}
-    city.plantedTrees && Array.from({length:city.plantedTrees},(_,i)=>{const x=150+i*165;items.push({x,draw:()=>drawTree(x-cam,g,1.1)});});
+    for(let i=0;i<11;i++){const x=55+i*270;items.push({x,draw:()=>drawTree(x-cam,g,0.9+(i%3)*.12)});}
+
+    for(let i=0;i<5;i++){const x=300+i*560;items.push({x,draw:()=>drawCitizen(x-cam,g,["#4b83b7","#d17a55","#8a6bb0"][i%3],i)});}
+    city.plantedTrees && Array.from({length:city.plantedTrees},(_,i)=>{const x=150+i*165;const growth=city.treeGrowth[i]?.age ?? 5;const scale=.12+.98*clamp(growth/2,0,1);items.push({x,draw:()=>{if(growth<2){ctx.strokeStyle="#b9e88b99";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x-cam,g-24,18+growth*9,0,Math.PI*2);ctx.stroke();}drawTree(x-cam,g,scale);}});});
     items.sort((a,b)=>a.x-b.x);for(const item of items)if(item.x-cam>-220&&item.x-cam<w+220)item.draw();
+    for(const car of city.cars){const sx=car.x-cam;if(sx>-110&&sx<w+110)drawCar({...car,x:sx},g);}
     // شخصیت بازیکن
     const px=city.x-cam,py=city.y;
     rect(px+7,py+23,22,34,"#2f6ea5");rect(px+7,py+53,8,10,"#26394b");rect(px+21,py+53,8,10,"#26394b");
@@ -170,6 +353,7 @@
     if(Math.abs(city.x-1530)<210){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ شاخص‌ها را مدیریت کن",w/2,g-206);}
   }
   function update(dt) {
+    city.elapsed+=dt;
     const speed=220;city.vx=0;
     if(city.keys.ArrowLeft||city.keys.KeyA)city.vx=-speed;
     if(city.keys.ArrowRight||city.keys.KeyD)city.vx=speed;
@@ -178,9 +362,42 @@
     city.vy+=1300*dt;city.y+=city.vy*dt;
     const floor=city.ground-63;if(city.y>=floor){city.y=floor;city.vy=0;city.onGround=true;}
     city.camera=clamp(city.x-city.width*.43,0,3000-city.width);
-    // اثر آموزشی ساده: روشن‌بودن کارخانه کیفیت هوا را کاهش می‌دهد.
+
+    // حرکت ایمن خودروها: دو خط یک‌طرفهٔ مخالف، فاصلهٔ حداقل ۱۲۲ پیکسل.
+    const roadStart=95,roadEnd=2905,minGap=140;
+    for(const car of city.cars)car.x+=car.speed*dt;
+    for(let lane=0;lane<2;lane++){
+      const group=city.cars.filter(car=>car.lane===lane);
+      if(lane===0){
+        group.sort((a,b)=>b.x-a.x); // جلویی در سمت راست
+        for(let i=0;i<group.length;i++){
+          const car=group[i];
+          if(i===0)car.x=Math.min(car.x,roadEnd);
+          else car.x=Math.min(car.x,group[i-1].x-minGap);
+        }
+      }else{
+        group.sort((a,b)=>a.x-b.x); // جلویی در سمت چپ
+        for(let i=0;i<group.length;i++){
+          const car=group[i];
+          if(i===0)car.x=Math.max(car.x,roadStart);
+          else car.x=Math.max(car.x,group[i-1].x+minGap);
+        }
+      }
+      // سرعت خودروهای عقب با نزدیک‌شدن به جلویی کم می‌شود؛ برخورد رخ نمی‌دهد.
+      for(let i=1;i<group.length;i++){
+        const leader=group[i-1],follower=group[i];
+        const gap=lane===0?leader.x-follower.x:follower.x-leader.x;
+        if(gap<minGap+28)follower.speed=lane===0?Math.min(follower.speed,leader.speed):Math.max(follower.speed,leader.speed);
+        else follower.speed=lane===0?Math.max(follower.speed,58):Math.min(follower.speed,-58);
+      }
+    }
+
+    for(const tree of city.treeGrowth)tree.age=Math.min(5,tree.age+dt);
+    // آلودگی کارخانه و ترافیک به‌صورت تدریجی بر کیفیت هوا اثر می‌گذارند.
     if(city.factoryOn)city.air=clamp(city.air-.22*dt,0,100);
     else city.air=clamp(city.air+.07*dt,0,100);
+    const extraTraffic=Math.max(0,city.cars.length-6);
+    city.air=clamp(city.air-extraTraffic*.035*dt,0,100);
     const targetHealth=clamp(45+city.air*.45,0,100);
     city.citizenHealth+=(targetHealth-city.citizenHealth)*Math.min(1,dt*.08);
     if(city.messageTime>0)city.messageTime-=dt;
@@ -194,11 +411,11 @@
     render();city.raf=requestAnimationFrame(loop);
   }
   function enterCity() {
-    loadCity();city.active=true;city.paused=false;city.last=0;city.ground=Math.round(shell.clientHeight*.76);
+    loadCity();setupCars();city.active=true;city.paused=false;city.last=0;city.ground=Math.round(shell.clientHeight*.62);
     city.y=city.ground-63;city.vy=0;city.camera=0;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="hidden";
     ["top-hud","quick-tools","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="hidden";});
-    canvas.style.display="block";panel.style.display="block";
+    canvas.style.display="block";panel.style.display="block";$("city-report").hidden=true;
     // منوی اصلی را باز نگه می‌داریم تا حلقهٔ بازی اصلی متوقف بماند؛ فقط آن را پنهان می‌کنیم.
     if(mainMenu){mainMenu.hidden=false;mainMenu.style.visibility="hidden";mainMenu.style.pointerEvents="none";}
     updateMetrics();resize();cancelAnimationFrame(city.raf);city.raf=requestAnimationFrame(loop);
@@ -207,7 +424,7 @@
   function exitCity() {
     if(!city.active)return;
     saveCity();city.active=false;cancelAnimationFrame(city.raf);city.keys=Object.create(null);
-    canvas.style.display="none";panel.style.display="none";
+    canvas.style.display="none";panel.style.display="none";$("city-report").hidden=true;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="";
     ["top-hud","quick-tools","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="";});
     if(mainMenu){mainMenu.style.visibility="";mainMenu.style.pointerEvents="";mainMenu.hidden=false;}
@@ -216,6 +433,9 @@
   const cityMenuButton=$("menu-city-button");
   if(cityMenuButton)cityMenuButton.addEventListener("click",enterCity);
   $("city-menu-button").addEventListener("click",exitCity);
+  $("city-traffic-button").addEventListener("click",startTrafficEvent);
+  $("city-report-button").addEventListener("click",showReport);
+  $("city-report-close").addEventListener("click",()=>$("city-report").hidden=true);
   $("city-factory-button").addEventListener("click",()=>{
     if(city.factoryOn){if(city.budget<10){setMessage("بودجه برای خاموش‌کردن کارخانه کافی نیست.");return;}city.budget-=10;city.factoryOn=false;city.air=clamp(city.air+8,0,100);setMessage("کارخانه خاموش شد؛ آلودگی کمتر می‌شود. ۱۰ سکه هزینه شد.");}
     else{city.factoryOn=true;setMessage("کارخانه دوباره روشن شد؛ کیفیت هوا به‌مرور کاهش می‌یابد.");}
@@ -223,7 +443,7 @@
   });
   $("city-tree-button").addEventListener("click",()=>{
     if(city.budget<15||city.plantedTrees>=30)return;
-    city.budget-=15;city.plantedTrees++;city.air=clamp(city.air+5,0,100);
+    city.budget-=15;city.plantedTrees++;city.treeGrowth.push({x:150+(city.plantedTrees-1)*165,age:0});city.air=clamp(city.air+5,0,100);
     setMessage("یک درخت در شهر کاشته شد؛ ۱۵ سکه هزینه و کیفیت هوا ۵ واحد بهتر شد.");saveCity();updateMetrics();render();
   });
   window.addEventListener("keydown",e=>{
