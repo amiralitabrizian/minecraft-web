@@ -39,3 +39,50 @@ body.city-mode #block-panel { display:none !important; }
   #city-interface .city-metric strong { white-space: nowrap; }
   #city-interface .city-actions { right: 6px; left: 6px; }
 }
+
+
+/* Visual polish pass — نفس شهر */
+#city-interface .city-topbar {
+  background: linear-gradient(115deg, rgba(9,31,48,.94), rgba(20,61,70,.90)) !important;
+  border: 1px solid rgba(205,239,224,.34) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 34px rgba(3,16,26,.32), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  backdrop-filter: blur(12px) saturate(1.25) !important;
+}
+#city-interface .city-brand strong { color:#d8ffb7 !important; text-shadow:0 2px 10px rgba(148,220,119,.24); letter-spacing:.2px; }
+#city-interface .city-brand small { color:#c1d9d8 !important; }
+#city-interface .city-metrics { gap:7px !important; }
+#city-interface .city-metric {
+  padding:7px 9px !important; min-width:88px !important; border:1px solid rgba(255,255,255,.10);
+  border-radius:11px; background:rgba(255,255,255,.065); box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+#city-interface .city-metric span { color:#c9dfdf !important; font-weight:600; }
+#city-interface .city-metric strong { color:#fff !important; text-shadow:0 1px 5px #0005; }
+#city-interface .city-metric i { height:6px !important; background:rgba(255,255,255,.18) !important; }
+#city-interface .city-ui-button, #city-interface .city-actions button {
+  border:1px solid rgba(255,255,255,.22) !important; border-radius:11px !important;
+  box-shadow:0 4px 0 rgba(0,0,0,.20), 0 7px 15px rgba(0,0,0,.15) !important;
+  transition:transform .14s ease, filter .14s ease, box-shadow .14s ease;
+}
+#city-interface .city-ui-button { background:linear-gradient(180deg,#46758a,#285268) !important; }
+#city-interface .city-actions { padding:8px !important; border:1px solid rgba(255,255,255,.16); border-radius:15px; background:rgba(8,27,39,.73); box-shadow:0 8px 24px rgba(0,0,0,.18); backdrop-filter:blur(8px); }
+#city-interface .city-actions button { background:linear-gradient(180deg,#3c956d,#246247) !important; }
+#city-interface .city-actions .city-traffic-button { background:linear-gradient(180deg,#d18a43,#a95b2c) !important; }
+#city-interface .city-actions .city-report-button { background:linear-gradient(180deg,#527fa8,#315d83) !important; }
+#city-interface .city-actions button:hover:not(:disabled), #city-interface .city-ui-button:hover { filter:brightness(1.12); transform:translateY(-2px); box-shadow:0 6px 0 rgba(0,0,0,.18),0 10px 20px rgba(0,0,0,.18) !important; }
+#city-interface .city-actions button:active:not(:disabled), #city-interface .city-ui-button:active { transform:translateY(1px); box-shadow:0 2px 0 rgba(0,0,0,.2) !important; }
+#city-interface #city-message { border:1px solid rgba(210,240,220,.15); background:rgba(12,39,45,.88) !important; box-shadow:inset 0 1px 0 #ffffff10; }
+#city-interface .city-help { border:1px solid rgba(255,255,255,.16); background:rgba(9,30,43,.78) !important; color:#e6f1e8; box-shadow:0 5px 18px #06121d44; backdrop-filter:blur(7px); }
+#city-interface .city-touch button { border:1px solid rgba(218,244,229,.42) !important; background:linear-gradient(145deg,rgba(31,75,88,.96),rgba(12,39,53,.96)) !important; box-shadow:0 4px 0 rgba(0,0,0,.24),0 8px 18px #06121d55; }
+#city-interface .city-touch button:active { transform:translateY(2px); }
+#city-interface .city-report-card { border:1px solid rgba(220,244,228,.3) !important; border-radius:20px !important; background:linear-gradient(145deg,#214e59,#102c40 72%) !important; box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 #ffffff16 !important; }
+#city-interface .city-report-card h2 { text-shadow:0 2px 12px #0004; }
+#city-interface .city-report-table tbody tr:nth-child(odd) { background:rgba(255,255,255,.045); }
+#city-interface .city-quiz-question { border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.055); }
+#city-interface .city-quiz button { background:linear-gradient(180deg,#6eb879,#34774e); box-shadow:0 3px 0 #245b3a; }
+@media(max-width:700px) {
+  #city-interface .city-topbar { border-radius:12px !important; }
+  #city-interface .city-metric { padding:5px 4px !important; min-width:0 !important; }
+  #city-interface .city-actions { max-width:calc(100% - 12px); padding:6px !important; }
+  #city-interface .city-actions button { font-size:10px; padding:7px 8px; }
+}

@@ -356,10 +356,10 @@
     city.cars=[];
     // هر خط فقط یک جهت دارد؛ خودروها از ابتدا فاصلهٔ امن دارند.
     for(let lane=0;lane<2;lane++){
-      for(let n=0;n<(city.stationBuilt?1:3);n++){
+      for(let n=0;n<(city.stationBuilt?2:4);n++){
         city.cars.push({
-          x: lane===0 ? 350+n*360 : 2650-n*360,
-          speed: lane===0 ? 66+n*4 : -(66+n*4),
+          x: lane===0 ? 300+n*310 : 2700-n*310,
+          speed: lane===0 ? 86+n*5 : -(86+n*5),
           direction: lane===0 ? 1 : -1,
           lane, color:colors[(n+lane*2)%colors.length], width:86
         });
@@ -370,7 +370,7 @@
       const lane=i%2, n=Math.floor(i/2)+1;
       city.cars.push({
         x:lane===0?170-n*150:2860+n*150,
-        speed:lane===0?64: -64, direction:lane===0?1:-1,
+        speed:lane===0?82: -82, direction:lane===0?1:-1,
         lane,color:colors[(i+2)%colors.length],width:86
       });
     }
@@ -386,7 +386,7 @@
     if(city.trafficAdded>=18){setMessage("ظرفیت رویداد ترافیک تکمیل شده است.");return;}
     if(!city.scenarioBaseline)city.scenarioBaseline=snapshotCity();
     const colors=["#d95f54","#4b83b7","#e0b34e"];
-    const newCars=city.stationBuilt?1:Math.min(3,18-city.trafficAdded);
+    const newCars=city.stationBuilt?2:Math.min(4,18-city.trafficAdded);
     for(let i=0;i<newCars;i++){
       const lane=i%2, direction=lane===0?1:-1;
       const laneCars=city.cars.filter(c=>c.lane===lane);
@@ -394,7 +394,7 @@
       const edge=lane===0
         ? Math.min(95, ...laneCars.map(c=>c.x))-145
         : Math.max(2905, ...laneCars.map(c=>c.x))+145;
-      city.cars.push({x:edge,speed:direction*58,direction,lane,color:colors[i],width:86});
+      city.cars.push({x:edge,speed:direction*82,direction,lane,color:colors[i],width:86});
     }
     city.trafficAdded+=newCars;city.eventStarted=true;
     setMessage(`${fa(newCars)} خودروی جدید واقعاً وارد خیابان شدند؛ ترافیک افزایش یافت و کیفیت هوا به‌تدریج تحت تأثیر قرار می‌گیرد.`);
@@ -402,16 +402,35 @@
   }
 
   function drawPlayer(x, y) {
-    // آدمک اصلی با سر، مو، چشم، لباس، دست‌ها و پاهای جدا؛ همیشه در بالاترین لایه رسم می‌شود.
+    // همان آدمک بلوکی قبلی، با کت‌وشلوار سرمه‌ای تا از شهروندان مشخص باشد.
     const walk=city.onGround && Math.abs(city.vx)>0 ? Math.sin(city.elapsed*13)*3 : 0;
     ctx.fillStyle="#17252b55";ctx.beginPath();ctx.ellipse(x+18,y+64,15,4,0,0,Math.PI*2);ctx.fill();
-    rect(x+8,y+25,20,29,"#286ca5");rect(x+10,y+28,16,3,"#4c91c7");
-    rect(x+3,y+28+walk,6,20,"#e5b58e");rect(x+27,y+28-walk,6,20,"#e5b58e");
-    rect(x+8,y+52+walk,8,10,"#26394b");rect(x+20,y+52-walk,8,10,"#26394b");
-    rect(x+6,y+60+walk,11,4,"#202c36");rect(x+19,y+60-walk,11,4,"#202c36");
-    rect(x+7,y+4,22,21,"#e7b88d");rect(x+5,y+1,25,8,"#49372e");rect(x+5,y+7,5,9,"#49372e");
+    // شلوار رسمی و کفش
+    rect(x+8,y+49+walk,9,13,"#172d46");rect(x+19,y+49-walk,9,13,"#203b58");
+    rect(x+6,y+60+walk,12,4,"#17212b");rect(x+19,y+60-walk,12,4,"#17212b");
+    // کت سرمه‌ای، پیراهن سفید، یقه و کراوات
+    rect(x+8,y+25,20,26,"#183b60");
+    rect(x+14,y+25,9,21,"#f2eee3");
+    ctx.fillStyle="#d6e2e9";ctx.beginPath();ctx.moveTo(x+12,y+25);ctx.lineTo(x+18,y+31);ctx.lineTo(x+24,y+25);ctx.fill();
+    rect(x+17,y+30,3,12,"#b94d48");rect(x+16,y+41,5,4,"#963c3b");
+    // لبه‌های کت و جیب کوچک
+    ctx.fillStyle="#8fb0c9";ctx.beginPath();ctx.moveTo(x+9,y+27);ctx.lineTo(x+16,y+34);ctx.lineTo(x+13,y+43);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+27,y+27);ctx.lineTo(x+21,y+34);ctx.lineTo(x+24,y+43);ctx.fill();
+    rect(x+23,y+43,3,4,"#d8e4ec");rect(x+17,y+45,2,2,"#d5c28b");
+    // آستین‌ها و دست‌ها
+    rect(x+3,y+28+walk,6,19,"#244b70");rect(x+27,y+28-walk,6,19,"#244b70");
+    rect(x+3,y+46+walk,6,4,"#dcae88");rect(x+27,y+46-walk,6,4,"#dcae88");
+    // سر و مو؛ چهره همان سبک آدمک اصلی
+    rect(x+7,y+4,22,21,"#e7b88f");rect(x+5,y+1,25,8,"#49372e");rect(x+5,y+7,5,9,"#49372e");
     rect(x+23,y+12,3,3,"#24313a");rect(x+11,y+12,3,3,"#24313a");rect(x+15,y+19,7,2,"#a96e58");
-    rect(x+12,y+25,11,4,"#f1d6b7");
+  }
+
+  function drawStreetLamp(x, ground) {
+    ctx.fillStyle="#17252b30";ctx.beginPath();ctx.ellipse(x+2,ground+2,13,4,0,0,Math.PI*2);ctx.fill();
+    rect(x,ground-112,5,112,"#53616a");rect(x-2,ground-116,9,5,"#394b55");
+    rect(x-1,ground-126,26,8,"#455963");rect(x+18,ground-130,9,15,"#455963");
+    rect(x+1,ground-124,20,4,"#f7e3a2");
+    ctx.fillStyle="#ffe9a766";ctx.beginPath();ctx.arc(x+12,ground-120,18,0,Math.PI*2);ctx.fill();
   }
 
   function render() {
@@ -432,6 +451,9 @@
     rect(0,g+44,w,Math.max(80,h-g-44),"#454e57");rect(0,g+44,w,5,"#343b42");
     for(let x=-(cam%120);x<w;x+=120)rect(x,g+91,62,5,"#f5e7a4");
     for(let x=-(cam%72);x<w;x+=72)rect(x,g+79,34,3,"#cbd1d1");
+    // خط‌کشی عابر پیاده و چراغ‌های خیابان برای خواناتر شدن فضای شهر
+    for(let x=260;x<3000;x+=720){const sx=x-cam;if(sx>-40&&sx<w+40){for(let k=0;k<6;k++)rect(sx+k*13,g+50,7,28,"#f4f1df");}}
+    for(let x=250;x<3000;x+=520){const sx=x-cam;if(sx>-50&&sx<w+50)drawStreetLamp(sx,g);}
     // عناصر ثابت در مختصات دنیای شهر
     const items=[];
     for(let i=0;i<8;i++){const x=100+i*390;items.push({x,draw:()=>drawHouse(x-cam,g,i)});}
@@ -439,7 +461,12 @@
     if(city.stationBuilt)items.push({x:2220,draw:()=>drawStation(2220-cam,g)});
     for(let i=0;i<11;i++){const x=55+i*270;items.push({x,draw:()=>drawTree(x-cam,g,0.9+(i%3)*.12)});}
 
-    city.plantedTrees && Array.from({length:city.plantedTrees},(_,i)=>{const x=city.plantedTreePositions[i] ?? (220+i*215);const growth=city.treeGrowth[i]?.age ?? 5;const scale=.12+.98*clamp(growth/2,0,1);items.push({x,draw:()=>{if(growth<2){ctx.strokeStyle="#b9e88b99";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x-cam,g-24,18+growth*9,0,Math.PI*2);ctx.stroke();}drawTree(x-cam,g,scale);}});});
+    city.plantedTrees && Array.from({length:city.plantedTrees},(_,i)=>{const x=city.plantedTreePositions[i] ?? (220+i*215);const growth=city.treeGrowth[i]?.age ?? 5;const scale=.12+.98*clamp(growth/2,0,1);items.push({x,draw:()=>{
+      // باغچهٔ کوچک، محل کاشت بازیکن را از درخت‌های تزئینی شهر متمایز می‌کند.
+      rect(x-cam-34,g-5,68,8,"#8a7650");rect(x-cam-30,g-4,60,3,"#b5a16c");
+      if(growth<2){ctx.strokeStyle="#d7f6a899";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x-cam,g-24,18+growth*9,0,Math.PI*2);ctx.stroke();}
+      drawTree(x-cam,g,scale);
+    }});});
     items.sort((a,b)=>a.x-b.x);for(const item of items)if(item.x-cam>-220&&item.x-cam<w+220)item.draw();
     // شهروندان در لایهٔ جلویی پیاده‌رو رسم می‌شوند تا پشت درخت‌ها پنهان نشوند.
     for(let i=0;i<5;i++){const x=300+i*560;const sx=x-cam;if(sx>-80&&sx<w+80)drawCitizen(sx,g,["#4b83b7","#d17a55","#8a6bb0"][i%3],i);}
@@ -488,7 +515,7 @@
         const leader=group[i-1],follower=group[i];
         const gap=lane===0?leader.x-follower.x:follower.x-leader.x;
         if(gap<minGap+28)follower.speed=lane===0?Math.min(follower.speed,leader.speed):Math.max(follower.speed,leader.speed);
-        else follower.speed=lane===0?Math.max(follower.speed,58):Math.min(follower.speed,-58);
+        else follower.speed=lane===0?Math.max(follower.speed,76):Math.min(follower.speed,-76);
       }
     }
 
@@ -576,12 +603,20 @@
   $("city-tree-button").addEventListener("click",()=>{
     if(!city.eventStarted){setMessage("اول رویداد افزایش ترافیک را شروع کن.");return;}
     if(city.budget<20||city.plantedTrees>=12){setMessage(city.budget<20?"بودجهٔ کافی برای کاشت درخت نداری.":"ظرفیت فضای کاشت تکمیل شده است.");return;}
-    city.budget-=20;city.plantedTrees++;
-    const slots=[190,430,760,1030,1290,1600,1870,2140,2440,2720,900,2000];
-    const used=new Set(city.plantedTreePositions);
-    const x=slots.find(pos=>!used.has(pos)) ?? (200+city.plantedTrees*205);
-    city.plantedTreePositions.push(x);city.treeGrowth.push({x,age:0});city.air=clamp(city.air+5,0,100);
-    setMessage("یک درخت کاشته شد؛ ۲۰ سکه هزینه شد و از این پس فضای سبز به‌تدریج به بهبود کیفیت هوا کمک می‌کند.");saveCity();updateMetrics();render();
+    city.budget-=20;
+    // درخت نزدیک بازیکن و در نوار سبز کنار پیاده‌رو کاشته می‌شود؛ جای آن در ذخیره باقی می‌ماند.
+    const used=city.plantedTreePositions;
+    const canPlant=(pos)=>!used.some(old=>Math.abs(old-pos)<72) &&
+      !Array.from({length:11},(_,i)=>55+i*270).some(base=>Math.abs(base-pos)<58) &&
+      !Array.from({length:8},(_,i)=>100+i*390).some(base=>Math.abs(base-pos)<92) &&
+      ![650,1450,2350].some(base=>Math.abs(base-pos)<235) &&
+      !(city.stationBuilt && Math.abs(2220-pos)<145);
+    const candidates=[];
+    for(let d=90;d<=650;d+=70){candidates.push(clamp(Math.round((city.x+d)/70)*70,120,2860));candidates.push(clamp(Math.round((city.x-d)/70)*70,120,2860));}
+    const x=candidates.find(canPlant) ?? Array.from({length:40},(_,i)=>120+i*70).find(canPlant);
+    if(x===undefined){city.budget+=20;setMessage("جای خالی مناسبی برای کاشت درخت باقی نمانده است.");return;}
+    city.plantedTreePositions.push(x);city.plantedTrees++;city.treeGrowth.push({x,age:0});city.air=clamp(city.air+5,0,100);
+    setMessage("درخت در فضای سبز نزدیک محل تو کاشته شد؛ جای آن روی نقشه مشخص است.");saveCity();updateMetrics();render();
   });
   window.addEventListener("keydown",e=>{
     if(city.active && e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();}
