@@ -985,3 +985,16 @@ body.needs-landscape #rotate-screen { display:flex; }
 /* نفس شهر: گزینهٔ مستقل در منوی اصلی */
 #menu-city-button{border:1px solid #a8dc9a;background:linear-gradient(135deg,#397d59,#24543f);color:#f5ffe9;box-shadow:0 3px 12px #142d25aa;font-weight:800}
 #menu-city-button:hover{filter:brightness(1.12)}
+
+
+/* v41: portrait phones get a dedicated rotate prompt; landscape reveals the full game. */
+body.needs-landscape { background:#080d16; }
+body.needs-landscape #game-shell { visibility:hidden !important; opacity:0; pointer-events:none !important; }
+body.needs-landscape #rotate-screen { display:flex !important; }
+body.phone-landscape #rotate-screen { display:none !important; }
+body.phone-landscape #game-shell { visibility:visible; opacity:1; pointer-events:auto; width:100vw; height:100vh; height:100dvh; }
+body.phone-landscape #game-canvas { width:100%; height:100%; }
+@media (orientation:landscape) and (max-height:520px) {
+  body.phone-landscape #top-hud { top:max(4px, env(safe-area-inset-top, 0px)); }
+  body.phone-landscape #touch-controls { display:block !important; }
+}

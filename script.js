@@ -257,15 +257,28 @@
     if (worldReady) render();
   }
 
+  function isPortraitViewport() {
+    // Use the live viewport first; some mobile browsers update the orientation
+    // media query a little later than the visible screen after rotation.
+    const viewport = window.visualViewport;
+    const width = Math.round(viewport?.width || window.innerWidth || document.documentElement.clientWidth);
+    const height = Math.round(viewport?.height || window.innerHeight || document.documentElement.clientHeight);
+    const orientationType = screen.orientation?.type || "";
+    if (orientationType.startsWith("landscape")) return false;
+    if (orientationType.startsWith("portrait")) return true;
+    return height > width || matchMedia("(orientation: portrait)").matches;
+  }
+
   function updateDeviceMode() {
     const touchDevice = navigator.maxTouchPoints > 0 || "ontouchstart" in window ||
       matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches;
     document.body.classList.toggle("touch-device", touchDevice);
-    const portrait = matchMedia("(orientation: portrait)").matches || innerHeight > innerWidth;
+    const portrait = isPortraitViewport();
     const needsLandscape = touchDevice && portrait;
     document.body.classList.toggle("needs-landscape", needsLandscape);
+    document.body.classList.toggle("phone-landscape", touchDevice && !portrait);
     if (needsLandscape) {
-      setStatus("برای شروع گوشی را افقی کنید");
+      setStatus("برای شروع، گوشی را افقی کنید");
       releaseInputs();
     } else {
       setStatus("بازی آماده است — بلاک‌ها را لمس یا کلیک کن");
@@ -274,12 +287,18 @@
   }
 
   async function requestLandscape() {
+    // Orientation lock works on many Android browsers and installed PWAs.
+    // iOS/Safari may reject it; the rotate screen remains until the user
+    // physically turns the phone, then the game appears automatically.
     try {
-      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
+      if (screen.orientation && typeof screen.orientation.lock === "function") {
+        await screen.orientation.lock("landscape");
+      }
     } catch (error) {
-      console.info("Landscape lock is not supported until the site is installed or user-initiated:", error.message);
+      console.info("This browser needs manual rotation to landscape:", error.message);
     }
     updateDeviceMode();
+    resizeCanvas();
   }
 
   function releaseInputs() {
@@ -1779,9 +1798,24 @@
     if (mainMenuPanel) mainMenuPanel.hidden = !mainMenuPanel.hidden;
   });
   tryLandscapeButton.addEventListener("click", requestLandscape);
-  window.addEventListener("resize", () => { updateDeviceMode(); resizeCanvas(); });
-  window.addEventListener("orientationchange", () => requestAnimationFrame(() => { updateDeviceMode(); resizeCanvas(); }));
-  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", () => requestAnimationFrame(() => { updateDeviceMode(); resizeCanvas(); }));
+  const refreshViewportAfterRotation = () => {
+    // A short second pass handles browsers that report the old dimensions
+    // during the first orientationchange/resize event.
+    requestAnimationFrame(() => {
+      updateDeviceMode();
+      resizeCanvas();
+      setTimeout(() => { updateDeviceMode(); resizeCanvas(); }, 180);
+    });
+  };
+  window.addEventListener("resize", refreshViewportAfterRotation, { passive: true });
+  window.addEventListener("orientationchange", refreshViewportAfterRotation, { passive: true });
+  window.addEventListener("pageshow", refreshViewportAfterRotation);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshViewportAfterRotation();
+  });
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener("change", refreshViewportAfterRotation);
+  }
 
   // Spawn directly above the generated surface, matching the original game's terrain start.
   player.y = surfaceY(player.x) - player.height;

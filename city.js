@@ -11,9 +11,11 @@
     active: false, paused: false, x: 150, y: 0, vx: 0, vy: 0,
     onGround: false, camera: 0, air: 58, citizenHealth: 68, happiness: 55,
     budget: 100, factoryOn: true, factoryCount: 4, plantedTrees: 0, plantedTreePositions: [], stationBuilt: false,
-    coinsEarned: 0, trashCollected: 0, trashPositions: [260,360,560,820,1010,1190,1420,1650,1810,2050,2200,2450,2670,2910,3260,3480,3650,3890,4120,4380,4520,4750,4930,5150,5350,780,1570,2380,3470,4680],
+    coinsEarned: 0, trashCollected: 0, trashPositions: [260,360,560,820,1010,1190,1420,1650,1810,2050,2200,2450,2670,2910,3260,3480,3650,3890,4120,4380,4520,4750,4930,5150,5350,780,1570,2380,3470,4680,5650,5890,6120,6380,6620,6890,7130,7390,7650,7910,8170,8430,8690,8950],
     missions: {firstTree:false, cleanAir:false, quiz:false, airTarget:false, trash5:false, trash20:false, trees3:false, traffic:false},
     daySeconds: 0, dayLength: 240, dayNumber: 1, lastSavedAt: 0,
+    weather: "آفتابی", windSpeed: 14, windDirection: 1, weatherClock: 0,
+    dustLevel: 0, citizenPopulation: 18,
     cars: [], bus: null, busPhase: 0, trafficAdded: 0, elapsed: 0, treeGrowth: [], eventStarted: false, startAir: 70, startCars: 6, baselineSet: false, saveClock: 0,
     keys: Object.create(null), last: 0, raf: 0, width: 0, height: 0,
     scenarioBaseline: null, preQuizDone: false, preQuizScore: null, postQuizScore: null,
@@ -38,10 +40,13 @@
         <div class="city-metric"><span>🪙 بودجه</span><strong id="city-budget">۱۰۰ سکه</strong></div>
         <div class="city-metric"><span>🏭 کارخانه</span><strong id="city-factories">۳ واحد</strong></div>
         <div class="city-metric"><span>🌗 زمان شهر</span><strong id="city-daytime">شب · روز ۱</strong></div>
+        <div class="city-metric"><span>🌦 آب‌وهوا</span><strong id="city-weather">آفتابی</strong></div>
+        <div class="city-metric"><span>💨 باد</span><strong id="city-wind">۱۴ · →</strong></div>
       </div>
       <div class="city-save-controls"><button type="button" id="city-save-button" class="city-ui-button">ذخیره</button><button type="button" id="city-load-button" class="city-ui-button">بارگذاری</button><button type="button" id="city-menu-button" class="city-ui-button">بازگشت به منو</button></div>
     </div>
-    <div class="city-actions">
+    <button type="button" id="city-actions-toggle" class="city-actions-toggle" aria-expanded="false">☰ همهٔ امکانات شهر</button>
+    <div class="city-actions" id="city-actions">
       <button type="button" id="city-traffic-button" class="city-traffic-button">شروع رویداد افزایش ترافیک</button>
       <button type="button" id="city-clean-air-button">پاک‌سازی هوا · مأموریت +۱۵</button>
       <button type="button" id="city-factory-button">خاموش‌کردن کارخانه‌ها</button>
@@ -71,7 +76,7 @@
       </div>
     </section>
     <section id="city-pre-quiz" class="city-report city-quiz-overlay" hidden aria-label="آزمون پیش از بازی">
-      <div class="city-report-card"><h2>آزمون کوتاه پیش از بازی</h2><p>به سه پرسش پاسخ بده؛ بعد رویداد شهر آغاز می‌شود.</p><div id="city-pre-quiz-questions"></div><button id="city-pre-quiz-submit" type="button">ثبت پاسخ‌ها و شروع رویداد</button><p id="city-pre-quiz-result" aria-live="polite"></p></div>
+      <div class="city-report-card"><h2>آزمون کوتاه پیش از بازی</h2><p>به شش پرسش دشوارتر پاسخ بده؛ بعد رویداد شهر آغاز می‌شود.</p><div id="city-pre-quiz-questions"></div><button id="city-pre-quiz-submit" type="button">ثبت پاسخ‌ها و شروع رویداد</button><p id="city-pre-quiz-result" aria-live="polite"></p></div>
     </section>
     <div class="city-touch" aria-label="کنترل لمسی شهر">
       <div id="city-joystick" class="city-joystick" role="group" aria-label="جوی‌استیک حرکت"><div class="city-joystick-ring"><div id="city-joystick-knob" class="city-joystick-knob"></div></div></div>
@@ -103,6 +108,35 @@
     .city-save-controls{display:flex;gap:5px;flex-wrap:wrap}.city-save-controls button{white-space:nowrap}
     @media(max-height:430px) and (orientation:landscape){.city-topbar{padding:5px}.city-actions{top:64px}.city-help{bottom:5px}.city-touch{bottom:5px}.city-touch button{min-height:40px}}
   `;
+  style.textContent += `
+    .city-actions-toggle{display:none;position:absolute;z-index:5;top:100px;right:10px;padding:9px 13px;border:1px solid #ffffff55;border-radius:12px;background:#173e50;color:#fff;font: bold 12px Tahoma;box-shadow:0 4px 12px #0005;pointer-events:auto}
+    @media(max-width:700px){
+      #city-interface .city-actions-toggle{display:block;top:128px}
+      #city-interface .city-actions{display:none;top:170px;right:8px;left:8px;max-width:none;max-height:34vh;overflow-y:auto;overflow-x:hidden;align-items:stretch;flex-direction:column;flex-wrap:nowrap;padding:8px;z-index:6;overscroll-behavior:contain}
+      #city-interface .city-actions.city-actions-open{display:flex}
+      #city-interface .city-actions button{width:100%;min-height:40px;font-size:12px}
+      #city-interface .city-actions span{max-width:none;width:auto;line-height:1.6}
+      #city-interface .city-topbar{left:5px;right:5px;top:max(5px,env(safe-area-inset-top));padding:6px;gap:5px}
+      #city-interface .city-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}
+      #city-interface .city-metric{min-width:0;padding:4px 5px}
+      #city-interface .city-metric span{font-size:9px}
+      #city-interface .city-metric strong{font-size:10px;white-space:nowrap}
+      #city-interface .city-save-controls{width:100%;justify-content:center}
+      #city-interface .city-save-controls button{font-size:10px;padding:6px 9px}
+      #city-interface .city-touch{bottom:max(10px,env(safe-area-inset-bottom));}
+    }
+    @media(max-width:390px){
+      #city-interface .city-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+      #city-interface .city-actions-toggle{top:160px}
+      #city-interface .city-actions{top:202px}
+      #city-interface .city-touch-actions{gap:6px}
+      #city-interface .city-touch-actions button{min-width:66px;padding:6px 8px}
+    }
+    @media(hover:none) and (pointer:coarse){
+      #city-interface button{min-height:42px}
+      #city-interface .city-touch{display:flex}
+    }
+  `;
   document.head.appendChild(style);
 
   const fa = (n) => new Intl.NumberFormat("fa-IR").format(Math.round(n));
@@ -115,7 +149,7 @@
       if (!raw) return;
       const s = JSON.parse(raw);
       if (!s || ![1,2,3].includes(s.version)) return;
-      city.x = clamp(Number(s.x) || 150, 40, 5100);
+      city.x = clamp(Number(s.x) || 150, 40, 8920);
       city.air = clamp(Number.isFinite(Number(s.air)) ? Number(s.air) : 58, 0, 100);
       city.citizenHealth = clamp(Number.isFinite(Number(s.citizenHealth)) ? Number(s.citizenHealth) : 68, 0, 100);
       city.happiness = clamp(Number.isFinite(Number(s.happiness)) ? Number(s.happiness) : 55, 0, 100);
@@ -137,12 +171,13 @@
       city.missions = {...city.missions, ...(s.missions||{})};
       city.daySeconds = Math.max(0, Number(s.daySeconds)||0);
       city.dayNumber = Math.max(1, Number(s.dayNumber)||1);
+      city.weather=s.weather||"آفتابی";city.windSpeed=Number(s.windSpeed)||14;city.windDirection=s.windDirection===-1?-1:1;city.weatherClock=Number(s.weatherClock)||0;
       city.gameEnded = false; city.winTimer = 0;
     } catch (e) { console.warn("City save could not be loaded", e); }
   }
   function saveCity() {
     try {
-      localStorage.setItem("minecraft2d-city-save-v2", JSON.stringify({version:3,x:city.x,air:city.air,citizenHealth:city.citizenHealth,happiness:city.happiness,budget:city.budget,factoryOn:city.factoryOn,plantedTrees:city.plantedTrees,plantedTreePositions:city.plantedTreePositions,stationBuilt:city.stationBuilt,trafficAdded:city.trafficAdded,eventStarted:city.eventStarted,startAir:city.startAir,startCars:city.startCars,baselineSet:city.baselineSet,coinsEarned:city.coinsEarned,trashCollected:city.trashCollected,trashCollectedFlags:city.trashCollectedFlags||[],missions:city.missions,daySeconds:city.daySeconds,dayNumber:city.dayNumber}));
+      localStorage.setItem("minecraft2d-city-save-v2", JSON.stringify({version:3,x:city.x,air:city.air,citizenHealth:city.citizenHealth,happiness:city.happiness,budget:city.budget,factoryOn:city.factoryOn,plantedTrees:city.plantedTrees,plantedTreePositions:city.plantedTreePositions,stationBuilt:city.stationBuilt,trafficAdded:city.trafficAdded,eventStarted:city.eventStarted,startAir:city.startAir,startCars:city.startCars,baselineSet:city.baselineSet,coinsEarned:city.coinsEarned,trashCollected:city.trashCollected,trashCollectedFlags:city.trashCollectedFlags||[],missions:city.missions,daySeconds:city.daySeconds,dayNumber:city.dayNumber,weather:city.weather,windSpeed:city.windSpeed,windDirection:city.windDirection,weatherClock:city.weatherClock}));
     } catch (e) { setMessage("ذخیرهٔ شهر در این مرورگر ممکن نشد."); }
   }
   function earnCoins(amount, reason) {
@@ -180,6 +215,8 @@
     if($("city-factories"))$("city-factories").textContent=`${fa(city.factoryCount)} واحد`;
     if($("city-daytime")){const phase=city.daySeconds/city.dayLength;const night=phase<.22||phase>.78;const totalMinutes=Math.floor(phase*1440);const hh=String(Math.floor(totalMinutes/60)).padStart(2,"0");const mm=String(totalMinutes%60).padStart(2,"0");$("city-daytime").textContent=`${hh}:${mm} · ${night?"شب":"روز"} · روز ${fa(city.dayNumber)}`;}
     $("city-traffic").textContent = `${fa(city.cars.length)} خودرو`;
+    if($("city-weather"))$("city-weather").textContent=city.weather;
+    if($("city-wind"))$("city-wind").textContent=`${fa(Math.round(city.windSpeed))} · ${city.windDirection>0?"→":"←"}`;
     updateMissionStatus();
     $("city-air-bar").style.width = `${city.air}%`;
     $("city-health-bar").style.width = `${city.citizenHealth}%`;
@@ -292,7 +329,7 @@
     if(city.factoryOn){
       for(let i=0;i<4;i++){
         const drift=(city.elapsed*18+i*27)%62;
-        const puffX=x+(i%2===0?43:160)+Math.sin(city.elapsed*1.8+i)*5;
+        const puffX=x+(i%2===0?43:160)+Math.sin(city.elapsed*1.8+i)*5+city.windDirection*city.windSpeed*city.elapsed*.10;
         const puffY=ground-(194+(i%2)*28)-drift;
         ctx.fillStyle=`rgba(92,105,111,${0.24*(1-drift/70)})`;
         ctx.beginPath();ctx.arc(puffX,puffY,5+drift*.12,0,Math.PI*2);ctx.fill();
@@ -343,7 +380,7 @@
   }
 
   function drawCitizen(x,ground,shirt,index=0) {
-    const mood=city.happiness>=75?"خوشحال":city.happiness>=45?"معمولی":"ناراحت";
+    const mood=city.citizenHealth<38||city.air<28?"بیمار":city.happiness>=72?"خوشحال":city.happiness>=42?"معمولی":"ناراحت";
     // شهروند روی پیاده‌رو می‌ایستد؛ قدم‌زدن ظریف و بدون ورود به خیابان
     const step=Math.sin(city.elapsed*4+index)*2.2;
     const base=ground+42;
@@ -359,15 +396,23 @@
     rect(x-9,base-66,18,19,"#e8b88f");rect(x-10,base-68,20,8,index%2?"#3b302d":"#5b4032");
     rect(x-10,base-61,4,8,index%2?"#3b302d":"#5b4032");
     rect(x+3,base-59,2,2,"#26343b");rect(x+6,base-53,2,2,"#a96e58");
-    ctx.fillStyle=city.happiness>=75?"#a7f078":city.happiness>=45?"#f4d36e":"#f28a83";ctx.beginPath();ctx.arc(x,base-84,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#17313b";ctx.font="bold 12px Tahoma";ctx.textAlign="center";ctx.fillText(city.happiness>=75?"☺":city.happiness>=45?"•":"☹",x,base-80);
+    const sick=mood==="بیمار",happy=mood==="خوشحال";
+    ctx.fillStyle=sick?"#a9b8c5":happy?"#a7f078":city.happiness>=42?"#f4d36e":"#f28a83";
+    ctx.beginPath();ctx.arc(x,base-84,10,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#17313b";ctx.font="bold 12px Tahoma";ctx.textAlign="center";
+    ctx.fillText(sick?"＋":happy?"☺":city.happiness>=42?"•":"☹",x,base-80);
+    if(sick){ctx.fillStyle="#eaf4ff";ctx.font="10px Tahoma";ctx.fillText("بیمار",x,base-99);}
     // یقه و جیب
     rect(x-3,base-42,6,4,"#f0d7b4");rect(x+3,base-33,4,6,"#ffffff55");
   }
 
   const learningQuestions = [
-    {q:"کدام مورد می‌تواند کیفیت هوا را در شهر کاهش دهد؟",a:["افزایش دود خودروها و کارخانه‌ها","کاشت درخت","استفاده از اتوبوس"],correct:0},
-    {q:"کاشت درخت چه کمکی به شهر می‌کند؟",a:["افزایش آلودگی","افزایش فضای سبز و کمک به بهبود هوا","افزایش تعداد خودروها"],correct:1},
-    {q:"چرا حمل‌ونقل عمومی می‌تواند آلودگی را کمتر کند؟",a:["چون سفرهای بیشتری با خودروهای شخصی انجام می‌شود","چون بخشی از سفرها با اتوبوس انجام می‌شود و خودروهای کمتری لازم است","چون کارخانه‌ها بیشتر دود می‌کنند"],correct:1}
+    {q:"اگر باد از سمت کارخانه به محلهٔ مسکونی بوزد، محتمل‌ترین پیامد چیست؟",a:["آلودگی به سمت محله جابه‌جا می‌شود","آلودگی کاملاً ناپدید می‌شود","تعداد خودروها خودبه‌خود کم می‌شود","کیفیت هوا همیشه ۱۰۰ می‌شود"],correct:0},
+    {q:"در یک روز بدون بارندگی، کدام تصمیم اثر پایدارتری بر کاهش آلودگی دارد؟",a:["افزایش خودروهای شخصی","گسترش حمل‌ونقل عمومی و فضای سبز","روشن‌کردن همهٔ کارخانه‌ها","جمع‌کردن ابرها"],correct:1},
+    {q:"چرا ممکن است سلامت شهروندان با کمی تأخیر پس از بهترشدن هوا افزایش یابد؟",a:["بدن برای بازیابی به زمان نیاز دارد","باد ساعت شهر را متوقف می‌کند","درخت‌ها فوراً همهٔ بیماری‌ها را درمان می‌کنند","ترافیک دیگر وجود ندارد"],correct:0},
+    {q:"اگر باد شدید باشد اما از سمت منطقهٔ آلوده به شهر بوزد، چه اتفاقی ممکن است رخ دهد؟",a:["آلودگی به بخش‌های دیگر شهر منتقل شود","آلودگی به آب تبدیل شود","همهٔ شهروندان خوشحال شوند","کارخانه‌ها خودکار خاموش شوند"],correct:0},
+    {q:"برای حل هم‌زمان آلودگی و ترافیک، کدام ترکیب منطقی‌تر است؟",a:["اتوبوس بیشتر، مسیر پیاده و دوچرخه، درخت‌کاری","خودروهای بیشتر و خیابان باریک‌تر","خاموش‌کردن چراغ‌های راهنمایی","افزایش مصرف سوخت"],correct:0},
+    {q:"وقتی هوا برای مدت طولانی آلوده بماند، کدام تغییر در شهروندان منطقی‌تر است؟",a:["افزایش احتمال بیماری و افت نشاط","افزایش قطعی شادی","بی‌اثرماندن کامل آلودگی","افزایش سلامت همه"],correct:0}
   ];
   function renderQuiz(targetId) {
     const target=$(targetId);
@@ -407,6 +452,7 @@
     effects.push(airChange>0?`کیفیت هوا ${fa(airChange)} واحد بهتر شد.`:airChange<0?`کیفیت هوا ${fa(-airChange)} واحد کاهش یافت؛ آلودگی ناشی از ترافیک و کارخانه‌ها بر شهر اثر گذاشت.`:"کیفیت هوا نسبت به شروع تغییر نکرد.");
     effects.push(happyChange>0?`نشاط مردم ${fa(happyChange)} درصد افزایش یافت و چهرهٔ شهروندان شادتر شد.`:happyChange<0?`نشاط مردم ${fa(-happyChange)} درصد کاهش یافت و شهروندان ناراحت‌تر شدند.`:"نشاط مردم تقریباً ثابت ماند.");
     effects.push(healthChange>0?`سلامت شهروندان ${fa(healthChange)} واحد بهتر شد.`:healthChange<0?`سلامت شهروندان ${fa(-healthChange)} واحد کاهش یافت.`:"شاخص سلامت شهروندان تقریباً ثابت ماند.");
+    effects.push(`آب‌وهوای پایان بازی ${city.weather} بود و باد با سرعت ${fa(Math.round(city.windSpeed))} در جهت ${city.windDirection>0?"شرق":"غرب"} می‌وزید.`);
     $("city-report-effects").textContent=effects.join(" ");
     const improved=airChange>0&&healthChange>=0;
     $("city-report-summary").textContent=improved?"شهر بهبود پیدا کرد؛ تصمیم‌هایت به بهترشدن کیفیت هوا کمک کردند.":airChange<0?"کیفیت هوا افت کرده است؛ برای کنترل آلودگی باید ترافیک و منابع آلاینده را بهتر مدیریت کنی.":"وضعیت شهر تغییر زیادی نکرده است؛ برای مشاهدهٔ نتیجهٔ بهتر، راهکارها را با توجه به بودجه انتخاب کن.";
@@ -428,7 +474,7 @@
     for(let lane=0;lane<2;lane++){
       for(let n=0;n<(city.stationBuilt?2:4);n++){
         city.cars.push({
-          x: lane===0 ? 300+n*310 : 5000-n*310,
+          x: lane===0 ? 300+n*310 : 8800-n*310,
           speed: lane===0 ? 86+n*5 : -(86+n*5),
           direction: lane===0 ? 1 : -1,
           lane, color:colors[(n+lane*2)%colors.length], width:86
@@ -464,7 +510,7 @@
       // خودرو در بیرون محدودهٔ شروع صف قرار می‌گیرد و با حفظ فاصله وارد خیابان می‌شود.
       const edge=lane===0
         ? Math.min(95, ...laneCars.map(c=>c.x))-145
-        : Math.max(5305, ...laneCars.map(c=>c.x))+145;
+        : Math.max(8905, ...laneCars.map(c=>c.x))+145;
       city.cars.push({x:edge,speed:direction*82,direction,lane,color:colors[i],width:86});
     }
     city.trafficAdded+=newCars;city.eventStarted=true;
@@ -518,6 +564,14 @@
     // مه آلودگی: با افت کیفیت هوا، لایهٔ خاکستری به‌آرامی پررنگ‌تر می‌شود.
     const pollution=clamp((72-city.air)/72,0,1);
     if(pollution>.02){ctx.fillStyle=`rgba(105,116,119,${pollution*.23})`;ctx.fillRect(0,0,w,h);}
+    if(city.weather==="گردوغبار"){ctx.fillStyle="#c69a5b25";ctx.fillRect(0,0,w,g);}
+    if(city.weather==="بارانی"){
+      ctx.strokeStyle="#b9d9ed88";ctx.lineWidth=1.2;
+      for(let i=0;i<42;i++){const rx=(i*83+city.elapsed*city.windSpeed*city.windDirection*2)%(w+50);const ry=(i*47+city.elapsed*190)%(g+20);ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-5,ry+12);ctx.stroke();}
+    } else if(city.windSpeed>12){
+      ctx.strokeStyle="#ffffff30";ctx.lineWidth=1;
+      for(let i=0;i<7;i++){const wx=((i*137+city.elapsed*city.windSpeed*city.windDirection*2)%(w+100)+w+100)%(w+100)-50;const wy=35+i*27;ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+city.windDirection*22,wy);ctx.stroke();}
+    }
     // خورشید و ابرها
     ctx.fillStyle=night?"#e8e8d0":"#ffe7a1";ctx.beginPath();ctx.arc(w*.82,h*.2,night?23:34,0,Math.PI*2);ctx.fill();
     for(let i=0;i<5;i++){const x=((i*370-cam*.22)%(w+180)+w+180)%(w+180)-70;ctx.fillStyle="#ffffffa8";ctx.beginPath();ctx.arc(x,90+(i%2)*34,22,0,Math.PI*2);ctx.arc(x+22,83+(i%2)*34,28,0,Math.PI*2);ctx.arc(x+48,94+(i%2)*34,19,0,Math.PI*2);ctx.fill();}
@@ -530,8 +584,8 @@
     for(let x=-(cam%120);x<w;x+=120)rect(x,g+91,62,5,"#f5e7a4");
     for(let x=-(cam%72);x<w;x+=72)rect(x,g+79,34,3,"#cbd1d1");
     // خط‌کشی عابر پیاده و چراغ‌های خیابان برای خواناتر شدن فضای شهر
-    for(let x=260;x<5400;x+=720){const sx=x-cam;if(sx>-40&&sx<w+40){for(let k=0;k<6;k++)rect(sx+k*13,g+50,7,28,"#f4f1df");}}
-    for(let x=250;x<5400;x+=520){const sx=x-cam;if(sx>-50&&sx<w+50){drawStreetLamp(sx,g);if(night){ctx.fillStyle="#ffe49a22";ctx.beginPath();ctx.arc(sx+12,g-120,48,0,Math.PI*2);ctx.fill();}}}
+    for(let x=260;x<9000;x+=720){const sx=x-cam;if(sx>-40&&sx<w+40){for(let k=0;k<6;k++)rect(sx+k*13,g+50,7,28,"#f4f1df");}}
+    for(let x=250;x<9000;x+=520){const sx=x-cam;if(sx>-50&&sx<w+50){drawStreetLamp(sx,g);if(night){ctx.fillStyle="#ffe49a22";ctx.beginPath();ctx.arc(sx+12,g-120,48,0,Math.PI*2);ctx.fill();}}}
     // چراغ راهنمایی با چرخهٔ سبز و قرمز در تقاطع مرکزی
     const signalX=1200-cam, signalRed=(city.elapsed%18)<8;
     if(signalX>-45&&signalX<w+45){
@@ -544,10 +598,10 @@
     for(const worldX of [1200,3000,4400]){const sx=worldX-cam;const red=(city.elapsed%18)<8;if(sx>-45&&sx<w+45){rect(sx-3,g-154,6,154,"#3c4850");rect(sx-15,g-190,30,62,"#26343b");ctx.beginPath();ctx.arc(sx,g-176,8,0,Math.PI*2);ctx.fillStyle=red?"#f04444":"#693b3b";ctx.fill();ctx.beginPath();ctx.arc(sx,g-153,8,0,Math.PI*2);ctx.fillStyle=red?"#3d684a":"#42d477";ctx.fill();ctx.fillStyle="#fff";ctx.font="10px Tahoma";ctx.textAlign="center";ctx.fillText(red?"ایست":"حرکت",sx,g-198);}}
     // عناصر ثابت در مختصات دنیای شهر
     const items=[];
-    for(let i=0;i<14;i++){const x=100+i*390;items.push({x,draw:()=>drawHouse(x-cam,g,i)});}
-    for(const fx of [650,1450,2350,3250,4250,5050])items.push({x:fx,draw:()=>drawFactory(fx-cam,g)});
+    for(let i=0;i<23;i++){const x=100+i*390;items.push({x,draw:()=>drawHouse(x-cam,g,i)});}
+    for(const fx of [650,1450,2350,3250,4250,5050,6250,7450,8550])items.push({x:fx,draw:()=>drawFactory(fx-cam,g)});
     if(city.stationBuilt)items.push({x:2220,draw:()=>drawStation(2220-cam,g)});
-    for(let i=0;i<20;i++){const x=55+i*270;items.push({x,draw:()=>drawTree(x-cam,g,0.9+(i%3)*.12)});}
+    for(let i=0;i<33;i++){const x=55+i*270;items.push({x,draw:()=>drawTree(x-cam,g,0.9+(i%3)*.12)});}
 
     city.plantedTrees && Array.from({length:city.plantedTrees},(_,i)=>{const x=city.plantedTreePositions[i] ?? (220+i*215);const growth=city.treeGrowth[i]?.age ?? 5;const scale=.12+.98*clamp(growth/2,0,1);items.push({x,draw:()=>{
       // باغچهٔ کوچک، محل کاشت بازیکن را از درخت‌های تزئینی شهر متمایز می‌کند.
@@ -575,14 +629,14 @@
     const speed=220;city.vx=0;
     if(city.keys.ArrowLeft||city.keys.KeyA)city.vx=-speed;
     if(city.keys.ArrowRight||city.keys.KeyD)city.vx=speed;
-    city.x=clamp(city.x+city.vx*dt,70,5320);
+    city.x=clamp(city.x+city.vx*dt,70,8920);
     if((city.keys.Space||city.keys.ArrowUp||city.keys.KeyW)&&city.onGround){city.vy=-470;city.onGround=false;}
     city.vy+=1300*dt;city.y+=city.vy*dt;
     const floor=city.ground+42-63;if(city.y>=floor){city.y=floor;city.vy=0;city.onGround=true;}
-    city.camera=clamp(city.x-city.width*.43,0,5400-city.width);
+    city.camera=clamp(city.x-city.width*.43,0,9000-city.width);
 
     // حرکت ایمن خودروها: دو خط یک‌طرفهٔ مخالف، فاصلهٔ حداقل ۱۲۲ پیکسل.
-    const roadStart=95,roadEnd=5305,minGap=140;
+    const roadStart=95,roadEnd=8905,minGap=140;
     const signalRed=(city.elapsed%18)<8;
     for(const car of city.cars){
       const signals=[1200,3000,4400];
@@ -626,12 +680,27 @@
       else {city.bus.phase=0;city.bus.x=1750;}
     }
     for(const tree of city.treeGrowth)tree.age=Math.min(5,tree.age+dt);
+    // چرخهٔ آب‌وهوا: باد جهت پخش آلودگی را عوض می‌کند؛ باران هوا را می‌شوید و گردوغبار آن را بدتر می‌کند.
+    city.weatherClock+=dt;
+    if(city.weatherClock>=75){
+      city.weatherClock=0;
+      const cycle=["آفتابی","ابری","بارانی","گردوغبار"];
+      city.weather=cycle[(cycle.indexOf(city.weather)+1)%cycle.length];
+      city.windDirection=city.windDirection===1?-1:1;
+      city.windSpeed=8+Math.round(Math.random()*22);
+      setMessage(`آب‌وهوا تغییر کرد: ${city.weather} · باد ${city.windDirection>0?"به شرق":"به غرب"} می‌وزد.`);
+    }
+    city.windSpeed=clamp(city.windSpeed+Math.sin(city.elapsed*.17)*.025,5,38);
     // آلودگی کارخانه و ترافیک به‌صورت تدریجی بر کیفیت هوا اثر می‌گذارند.
     if(city.factoryOn)city.air=clamp(city.air-(city.factoryCount*.07)*dt,0,100);
     else city.air=clamp(city.air+.07*dt,0,100);
     const extraTraffic=Math.max(0,city.cars.length-(city.stationBuilt?2:6));
     city.air=clamp(city.air-extraTraffic*.035*dt,0,100);
     if(city.plantedTrees>0)city.air=clamp(city.air+Math.min(.18,city.plantedTrees*.012)*dt,0,100);
+    if(city.weather==="بارانی")city.air=clamp(city.air+.12*dt,0,100);
+    if(city.weather==="گردوغبار")city.air=clamp(city.air-(.10+city.windSpeed*.002)*dt,0,100);
+    // باد آلودگی را در امتداد شهر جابه‌جا می‌کند؛ باد قوی‌تر بخشی از آلودگی را پراکنده می‌کند.
+    if(city.windSpeed>20)city.air=clamp(city.air+(city.windSpeed-20)*.006*dt,0,100);
     if(city.air>=75&&!city.missions.airTarget){city.missions.airTarget=true;earnCoins(15,"کیفیت هوا به ۷۵ رسید");}
     const targetHealth=clamp(20+city.air*.72+city.plantedTrees*.45,0,100);
     city.citizenHealth+=(targetHealth-city.citizenHealth)*Math.min(1,dt*.055);
@@ -682,6 +751,14 @@
   $("city-save-button").addEventListener("click",()=>{saveCity();setMessage("بازی با موفقیت ذخیره شد.");});
   $("city-load-button").addEventListener("click",()=>{loadCity();setupCars();updateMetrics();render();setMessage("آخرین ذخیره بارگذاری شد.");});
   $("city-traffic-button").addEventListener("click",beginTrafficEvent);
+  const actionsToggle=$("city-actions-toggle"), actionsPanel=$("city-actions");
+  if(actionsToggle&&actionsPanel){
+    actionsToggle.addEventListener("click",()=>{
+      const open=actionsPanel.classList.toggle("city-actions-open");
+      actionsToggle.setAttribute("aria-expanded",String(open));
+      actionsToggle.textContent=open?"✕ بستن امکانات":"☰ همهٔ امکانات شهر";
+    });
+  }
   $("city-collect-button").addEventListener("click",collectTrash);
   $("city-clean-air-button").addEventListener("click",()=>{
     if(!city.eventStarted){setMessage("ابتدا رویداد ترافیک را آغاز کن.");return;}
@@ -694,15 +771,15 @@
   });
   $("city-pre-quiz-submit").addEventListener("click",()=>{
     const result=gradeQuiz("city-pre-quiz-questions");
-    if(result.answered<result.total){$("city-pre-quiz-result").textContent="لطفاً به هر سه پرسش پاسخ بده.";return;}
+    if(result.answered<result.total){$("city-pre-quiz-result").textContent="لطفاً به هر شش پرسش پاسخ بده.";return;}
     city.preQuizScore=result.score;city.preQuizDone=true;$("city-pre-quiz").hidden=true;launchTrafficEvent();
   });
   $("city-post-quiz-submit").addEventListener("click",()=>{
     const result=gradeQuiz("city-post-quiz-questions");
-    if(result.answered<result.total){$("city-post-quiz-result").textContent="لطفاً به هر سه پرسش پاسخ بده.";return;}
+    if(result.answered<result.total){$("city-post-quiz-result").textContent="لطفاً به هر شش پرسش پاسخ بده.";return;}
     city.postQuizScore=result.score;
     if(!city.missions.quiz){city.missions.quiz=true;earnCoins(10,"مأموریت آموزشی تکمیل شد");}
-    const before=city.preQuizScore===null?"ثبت نشده":`${fa(city.preQuizScore)} از ۳`;
+    const before=city.preQuizScore===null?"ثبت نشده":`${fa(city.preQuizScore)} از ۶`;
     $("city-post-quiz-result").textContent=`نتیجهٔ آزمون قبل: ${before} · نتیجهٔ آزمون بعد: ${fa(result.score)} از ۳ · ${result.score>=(city.preQuizScore??0)?"آفرین؛ دانسته‌هایت را حفظ یا بهتر کردی.":"پیشنهاد می‌شود پیامدهای آلودگی و راهکارها را دوباره مرور کنی."}`;
   });
   $("city-report-button").addEventListener("click",showReport);
@@ -730,8 +807,8 @@
       ![650,1450,2350].some(base=>Math.abs(base-pos)<235) &&
       !(city.stationBuilt && Math.abs(2220-pos)<145);
     const candidates=[];
-    for(let d=90;d<=650;d+=70){candidates.push(clamp(Math.round((city.x+d)/70)*70,120,5250));candidates.push(clamp(Math.round((city.x-d)/70)*70,120,5250));}
-    const x=candidates.find(canPlant) ?? Array.from({length:74},(_,i)=>120+i*70).find(canPlant);
+    for(let d=90;d<=650;d+=70){candidates.push(clamp(Math.round((city.x+d)/70)*70,120,8850));candidates.push(clamp(Math.round((city.x-d)/70)*70,120,8850));}
+    const x=candidates.find(canPlant) ?? Array.from({length:126},(_,i)=>120+i*70).find(canPlant);
     if(x===undefined){city.budget+=20;setMessage("جای خالی مناسبی برای کاشت درخت باقی نمانده است.");return;}
     city.plantedTreePositions.push(x);city.plantedTrees++;city.treeGrowth.push({x,age:0});city.air=clamp(city.air+5,0,100);
     if(city.plantedTrees>=3&&!city.missions.trees3){city.missions.trees3=true;city.budget+=30;city.coinsEarned+=30;setMessage("مأموریت کاشت ۳ درخت کامل شد؛ ۳۰ سکه جایزه گرفتی.");}
