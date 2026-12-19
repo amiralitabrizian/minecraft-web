@@ -15,7 +15,7 @@
   <meta name="google-site-verification" content="zb-4Wvr7DXLQzDY0GIVp4xlPROYqOCzNad2AIF42dX8" />
   <title>ماینکرفت دوبعدی | Minecraft2D</title>
   <link rel="manifest" href="./manifest.json?v=39">
-  <link rel="stylesheet" href="./style.css?v=41">
+  <link rel="stylesheet" href="./style.css?v=42">
   <link rel="stylesheet" href="./city.css?v=10">
 </head>
 <body>
@@ -149,20 +149,31 @@
       </div>
     </section>
     <nav id="hotbar" aria-label="نوار ابزار"></nav>
-    <nav id="touch-controls" aria-label="کنترل لمسی">
-      <div class="move-controls"><button id="left-button" type="button" aria-label="حرکت به چپ">◀</button><button id="right-button" type="button" aria-label="حرکت به راست">▶</button></div>
-      <div class="action-controls"><button id="jump-button" type="button" aria-label="پرش" title="پرش">▲</button></div>
+    <nav id="touch-controls" aria-label="کنترل لمسی بازی">
+      <div class="move-controls" aria-label="حرکت">
+        <button id="left-button" type="button" aria-label="حرکت به چپ" title="چپ">◀</button>
+        <button id="right-button" type="button" aria-label="حرکت به راست" title="راست">▶</button>
+      </div>
+      <div class="action-controls" aria-label="عملیات بازی">
+        <button id="jump-button" type="button" aria-label="پرش" title="پرش">▲</button>
+        <button id="touch-break-button" type="button" aria-label="شکستن بلوک" title="برای شکستن نگه دار">⛏</button>
+        <button id="touch-place-button" type="button" aria-label="گذاشتن بلوک" title="گذاشتن بلوک">▣</button>
+        <button id="touch-attack-button" type="button" aria-label="حمله" title="حمله">⚔</button>
+        <button id="touch-eat-button" type="button" aria-label="خوردن غذا" title="خوردن غذا">🍎</button>
+        <button id="touch-interact-button" type="button" aria-label="تعامل با میز و کوره" title="تعامل">✋</button>
+        <button id="touch-pickup-button" type="button" aria-label="برداشتن اشیا" title="جمع‌آوری اشیا نزدیک">⬇</button>
+      </div>
     </nav>
   </main>
   <script src="./world.js?v=39"></script>
   <script src="./survival.js?v=39"></script>
   <script src="./community.js?v=1"></script>
-  <script src="./script.js?v=41"></script>
+  <script src="./script.js?v=42"></script>
   <script src="./city.js?v=11" defer></script>
   <script src="./feedback.js?v=39" defer></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=48', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=51', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
     }
   </script>
 </body>

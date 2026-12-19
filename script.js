@@ -31,6 +31,7 @@
   const touchAttackButton = document.getElementById("touch-attack-button");
   const touchEatButton = document.getElementById("touch-eat-button");
   const touchInteractButton = document.getElementById("touch-interact-button");
+  const touchPickupButton = document.getElementById("touch-pickup-button");
   const pauseMenuButton = document.getElementById("pause-menu-button");
   const menuSaveButton = document.getElementById("menu-save-button");
   const menuSaveStatus = document.getElementById("menu-save-status");
@@ -1124,6 +1125,38 @@
     if (block.type === "furnace") { openFurnace(block); return true; }
     return false;
   }
+  function interactAtPointer() {
+    if (!pointerWorld) { setStatus("اول میز کار یا کوره را لمس کن"); return false; }
+    const done = interactAtWorldPoint(pointerWorld);
+    if (!done) setStatus("برای تعامل، میز کار یا کوره را لمس کن");
+    return done;
+  }
+
+  function collectNearbyDrops() {
+    if (!player.alive || anyPanelOpen()) return false;
+    let collected = 0;
+    let inventoryChanged = false;
+    const pickupRadius = 170;
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const drop = drops[i];
+      const dx = player.x + player.width / 2 - (drop.x + 9);
+      const dy = player.y + player.height / 2 - (drop.y + 9);
+      if (Math.hypot(dx, dy) > pickupRadius) continue;
+      const amount = Math.max(0, drop.count || 1);
+      const added = addItemPartial(drop.type, amount, drop.durability ?? null, false);
+      if (added > 0) {
+        collected += added;
+        inventoryChanged = true;
+        Sound.play("pickup");
+        drop.count = amount - added;
+        if (drop.count <= 0) drops.splice(i, 1);
+      }
+    }
+    if (inventoryChanged) renderInventory();
+    setStatus(collected ? `${collected} وسیله جمع‌آوری شد` : "وسیله‌ای در نزدیکی نیست یا کیف ابزار جا ندارد");
+    return collected > 0;
+  }
+
   function attackAtPointer() {
     if (!pointerWorld || !player.alive || anyPanelOpen()) return false;
     const stack = selectedStack(), tool = selectedToolInfo(); const damage = tool && tool.kind === "sword" ? tool.damage : 5;
@@ -1714,6 +1747,11 @@
   jumpButton.addEventListener("pointerdown", event => { event.preventDefault(); jump("touch"); });
   connectBreakHold(breakButton);
   connectBreakHold(touchBreakButton);
+  if (touchPlaceButton) touchPlaceButton.addEventListener("click", placeBlockNearSelection);
+  if (touchAttackButton) touchAttackButton.addEventListener("click", attackAtPointer);
+  if (touchEatButton) touchEatButton.addEventListener("click", eatSelectedFood);
+  if (touchInteractButton) touchInteractButton.addEventListener("click", interactAtPointer);
+  if (touchPickupButton) touchPickupButton.addEventListener("click", collectNearbyDrops);
   if (craftingToggle) craftingToggle.addEventListener("click", () => { if (anyPanelOpen()) closeAllPanels(); else openCraftingMenu(false); });
   inventoryToggle.addEventListener("click", () => {
     if (mobileHelpPanel) mobileHelpPanel.hidden = true;
