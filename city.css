@@ -73,3 +73,14 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface .city-report-table tbody tr:nth-child(odd) { background:rgba(255,255,255,.045); }
 #city-interface .city-quiz-question { border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.055); }
 #city-interface .city-quiz button { background:linear-gradient(180deg,#6eb879,#34774e); box-shadow:0 3px 0 #245b3a; }
+
+/* Expanded city update: save controls, happiness meter and readable missions */
+#city-interface .city-save-controls { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+#city-interface .city-save-controls button { white-space:nowrap; }
+#city-interface #city-happiness-bar { background:linear-gradient(90deg,#ef8179,#f2d36e,#8ed66e); }
+#city-interface #city-mission-status { border:1px solid rgba(255,220,120,.35); background:rgba(40,34,18,.9); color:#fff1b9; font-weight:700; }
+#city-interface #city-message { min-width:190px; }
+@media(max-width:700px) {
+  #city-interface .city-save-controls { gap:3px; }
+  #city-interface .city-save-controls button { padding:6px 7px; font-size:9px; }
+}
