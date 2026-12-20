@@ -1281,3 +1281,26 @@ body.city-mode #furnace-panel {
   pointer-events: none !important;
 }
 body.city-mode #city-interface { z-index: 80 !important; }
+
+
+/* v44 — declutter phone home screen and keep city playfield clear */
+@media (hover:none) and (pointer:coarse) {
+  /* On the main menu, Minecraft gameplay HUD/tools are not useful and overlap the menu card. */
+  body:has(#main-menu-panel:not([hidden])) #top-hud,
+  body:has(#main-menu-panel:not([hidden])) #quick-tools,
+  body:has(#main-menu-panel:not([hidden])) #touch-controls,
+  body:has(#main-menu-panel:not([hidden])) #hotbar { display:none !important; }
+  body:has(#main-menu-panel:not([hidden])) #main-menu-panel { padding:12px !important; }
+  body:has(#main-menu-panel:not([hidden])) .main-menu-card {
+    width:min( min(92vw, 520px), calc(100vw - 24px)) !important;
+    max-height:calc(100dvh - 28px) !important; overflow:auto !important;
+    padding:clamp(14px,3vw,22px) !important; gap:9px !important;
+  }
+  body:has(#main-menu-panel:not([hidden])) .menu-buttons {
+    display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;
+  }
+  body:has(#main-menu-panel:not([hidden])) .menu-buttons button {
+    min-height:42px !important; padding:8px 7px !important; font-size:clamp(11px,2.4vw,14px) !important;
+  }
+}

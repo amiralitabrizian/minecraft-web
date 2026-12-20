@@ -137,6 +137,58 @@
       #city-interface .city-touch{display:flex}
     }
   `;
+
+  /* v44 — compact phone HUD; keep the centre of the city visible */
+  style.textContent += `
+    @media (hover:none) and (pointer:coarse) {
+      #city-interface .city-topbar {
+        left:8px !important; right:8px !important; top:max(6px,env(safe-area-inset-top)) !important;
+        padding:5px 7px !important; gap:5px !important; border-radius:12px !important;
+        background:rgba(8,27,39,.78) !important; backdrop-filter:blur(7px);
+      }
+      #city-interface .city-brand { display:none !important; }
+      #city-interface .city-metrics {
+        display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+        gap:3px !important; width:100% !important;
+      }
+      #city-interface .city-metric { min-width:0 !important; padding:3px 4px !important; gap:2px !important; }
+      #city-interface .city-metric span { font-size:clamp(8px,1.35vw,10px) !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      #city-interface .city-metric strong { font-size:clamp(10px,1.65vw,13px) !important; }
+      #city-interface .city-metric:nth-child(n+5) { display:none !important; }
+      #city-interface .city-save-controls { width:auto !important; gap:3px !important; }
+      #city-interface .city-save-controls button { min-height:30px !important; padding:4px 6px !important; font-size:9px !important; }
+      #city-interface .city-actions-toggle {
+        display:block !important; top:76px !important; right:8px !important; left:auto !important;
+        padding:7px 10px !important; min-height:34px !important; font-size:10px !important;
+        background:rgba(17,54,67,.88) !important;
+      }
+      #city-interface .city-actions {
+        display:none !important; top:116px !important; right:8px !important; left:8px !important;
+        max-width:none !important; max-height:38vh !important; overflow:auto !important;
+        padding:7px !important; gap:5px !important; border-radius:12px !important;
+        background:rgba(7,25,36,.94) !important; z-index:20 !important;
+      }
+      #city-interface .city-actions.city-actions-open { display:flex !important; }
+      #city-interface .city-actions button { min-height:36px !important; padding:6px 8px !important; font-size:11px !important; }
+      #city-interface .city-actions span { font-size:10px !important; max-width:none !important; }
+      #city-interface .city-help { display:none !important; }
+      #city-interface .city-touch { left:8px !important; right:8px !important; bottom:max(7px,env(safe-area-inset-bottom)) !important; }
+      #city-interface .city-joystick { width:82px !important; height:82px !important; }
+      #city-interface .city-joystick-ring { width:76px !important; height:76px !important; }
+      #city-interface .city-joystick-knob { width:34px !important; height:34px !important; }
+      #city-interface .city-touch-actions { gap:6px !important; }
+      #city-interface .city-touch-actions button { min-width:62px !important; min-height:48px !important; padding:6px 8px !important; font-size:11px !important; }
+      #city-interface .city-touch-actions button:first-child { min-width:66px !important; min-height:54px !important; }
+    }
+    @media (hover:none) and (pointer:coarse) and (max-height:430px) and (orientation:landscape) {
+      #city-interface .city-topbar { max-height:58px !important; }
+      #city-interface .city-metric:nth-child(n+5) { display:none !important; }
+      #city-interface .city-actions-toggle { top:67px !important; }
+      #city-interface .city-actions { top:106px !important; max-height:34vh !important; }
+      #city-interface .city-touch { bottom:4px !important; }
+    }
+  `;
+
   document.head.appendChild(style);
 
   const fa = (n) => new Intl.NumberFormat("fa-IR").format(Math.round(n));
