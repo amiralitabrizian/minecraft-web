@@ -15,7 +15,7 @@
   <meta name="google-site-verification" content="zb-4Wvr7DXLQzDY0GIVp4xlPROYqOCzNad2AIF42dX8" />
   <title>ماینکرفت دوبعدی | Minecraft2D</title>
   <link rel="manifest" href="./manifest.json?v=39">
-  <link rel="stylesheet" href="./style.css?v=42">
+  <link rel="stylesheet" href="./style.css?v=43">
   <link rel="stylesheet" href="./city.css?v=10">
 </head>
 <body>
@@ -44,10 +44,10 @@
       </div>
     </header>
     <nav id="quick-tools" aria-label="منوی بازی">
-      <button id="pause-menu-button" type="button" aria-label="منو" title="منو">☰</button>
-      <button id="inventory-toggle" type="button" aria-label="کیف ابزار" title="کیف ابزار">▤</button>
-      <button id="crafting-toggle" type="button" aria-label="ساخت‌وساز" title="ساخت‌وساز">⚒</button>
-      <button id="help-toggle" type="button" aria-label="راهنما" title="راهنما">?</button>
+      <button id="pause-menu-button" type="button" aria-label="منو" title="منو"><span class="quick-tool-icon" aria-hidden="true">☰</span><span class="quick-tool-label">منو</span></button>
+      <button id="inventory-toggle" type="button" aria-label="کیف ابزار" title="کیف ابزار"><span class="quick-tool-icon" aria-hidden="true">▤</span><span class="quick-tool-label">کیف ابزار</span></button>
+      <button id="crafting-toggle" type="button" aria-label="ساخت‌وساز" title="ساخت‌وساز"><span class="quick-tool-icon" aria-hidden="true">⚒</span><span class="quick-tool-label">ساخت‌وساز</span></button>
+      <button id="help-toggle" type="button" aria-label="راهنما" title="راهنما"><span class="quick-tool-icon" aria-hidden="true">?</span><span class="quick-tool-label">راهنما</span></button>
     </nav>
     <aside id="mobile-help-panel" hidden aria-label="راهنمای کنترل بازی">
       <div class="mobile-help-head"><strong>راهنمای بازی</strong><button id="mobile-help-close" type="button" aria-label="بستن">✕</button></div>
@@ -173,7 +173,7 @@
   <script src="./feedback.js?v=39" defer></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=51', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=52', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
     }
   </script>
 </body>

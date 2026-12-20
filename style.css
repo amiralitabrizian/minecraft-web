@@ -1081,3 +1081,112 @@ body.phone-landscape #game-canvas { width:100%; height:100%; }
   body.phone-landscape #touch-controls .action-controls { grid-template-columns:repeat(4,31px) !important; }
   body.phone-landscape #touch-controls button { width:31px !important; min-width:31px !important; }
 }
+
+
+/* v43 — readable, labeled top toolbar on landscape phones. */
+@media (pointer:coarse), (hover:none), (max-width:900px) {
+  body.phone-landscape #quick-tools {
+    position:absolute !important;
+    top:max(7px,env(safe-area-inset-top,0px)) !important;
+    left:max(7px,env(safe-area-inset-left,0px)) !important;
+    right:auto !important;
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:stretch !important;
+    gap:5px !important;
+    padding:4px !important;
+    border:1px solid rgba(255,255,255,.28) !important;
+    border-radius:12px !important;
+    background:rgba(7,15,25,.90) !important;
+    box-shadow:0 3px 14px rgba(0,0,0,.55) !important;
+    direction:rtl !important;
+    z-index:120 !important;
+  }
+  body.phone-landscape #quick-tools button {
+    box-sizing:border-box !important;
+    display:flex !important;
+    flex:0 1 auto !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    align-items:center !important;
+    gap:2px !important;
+    width:clamp(62px,10.5vw,86px) !important;
+    min-width:clamp(62px,10.5vw,86px) !important;
+    max-width:90px !important;
+    height:47px !important;
+    min-height:47px !important;
+    padding:3px 4px !important;
+    border:1px solid rgba(220,238,255,.48) !important;
+    border-radius:8px !important;
+    background:linear-gradient(180deg,rgba(53,76,99,.98),rgba(22,39,57,.98)) !important;
+    color:#fff !important;
+    font-family:Tahoma,Arial,sans-serif !important;
+    font-size:11px !important;
+    font-weight:800 !important;
+    line-height:1.15 !important;
+    text-shadow:0 1px 2px #000 !important;
+    white-space:nowrap !important;
+    overflow:visible !important;
+    box-shadow:inset 0 1px rgba(255,255,255,.16),0 2px 5px #0008 !important;
+  }
+  body.phone-landscape #quick-tools button:active {
+    background:linear-gradient(180deg,#527da0,#294b68) !important;
+    transform:translateY(1px) scale(.97) !important;
+  }
+  body.phone-landscape #quick-tools .quick-tool-icon {
+    display:block !important;
+    font-size:18px !important;
+    line-height:18px !important;
+    height:18px !important;
+  }
+  body.phone-landscape #quick-tools .quick-tool-label {
+    display:block !important;
+    font-size:10px !important;
+    line-height:13px !important;
+    color:#fff !important;
+  }
+  body.phone-landscape #top-hud {
+    top:max(7px,env(safe-area-inset-top,0px)) !important;
+    right:max(7px,env(safe-area-inset-right,0px)) !important;
+    left:auto !important;
+    width:auto !important;
+    max-width:calc(100vw - clamp(280px,43vw,390px) - 24px) !important;
+    min-width:0 !important;
+    z-index:110 !important;
+  }
+  body.phone-landscape #top-hud #help,
+  body.phone-landscape #top-hud #debug-status { display:none !important; }
+  body.phone-landscape #top-hud .hud-right {
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:flex-start !important;
+    justify-content:flex-end !important;
+    gap:4px !important;
+    min-width:0 !important;
+    max-width:100% !important;
+  }
+  body.phone-landscape #clock-hud {
+    min-width:0 !important;
+    padding:4px 6px !important;
+    font-size:11px !important;
+    white-space:nowrap !important;
+  }
+  body.phone-landscape #vitals-hud {
+    transform:none !important;
+    transform-origin:top right !important;
+    padding:3px 5px !important;
+    max-width:100% !important;
+  }
+}
+@media (max-width:380px) and (orientation:landscape) and (pointer:coarse) {
+  body.phone-landscape #quick-tools { gap:3px !important; padding:3px !important; }
+  body.phone-landscape #quick-tools button {
+    width:clamp(57px,10.3vw,68px) !important;
+    min-width:clamp(57px,10.3vw,68px) !important;
+    height:44px !important; min-height:44px !important;
+  }
+  body.phone-landscape #quick-tools .quick-tool-icon { font-size:16px !important; }
+  body.phone-landscape #quick-tools .quick-tool-label { font-size:9px !important; }
+  body.phone-landscape #top-hud { max-width:calc(100vw - 260px) !important; }
+}
