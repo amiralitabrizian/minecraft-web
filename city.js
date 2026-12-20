@@ -72,10 +72,10 @@
           <tr><th>سکه‌های کسب‌شده</th><td id="report-earned-before"></td><td id="report-earned"></td></tr>
         </tbody></table></div>
         <h3>پیامد تصمیم‌های تو</h3><p id="city-report-effects"></p><h3>پیشنهاد برای بهترشدن شهر</h3><p id="city-report-advice"></p>
-        <section id="city-post-quiz" class="city-quiz" aria-label="آزمون پس از بازی"><h3>آزمون یادگیری پس از بازی</h3><div id="city-post-quiz-questions"></div><button id="city-post-quiz-submit" type="button">ثبت پاسخ‌های آزمون</button><p id="city-post-quiz-result" aria-live="polite"></p></section>
+        <section id="city-post-quiz" class="city-quiz city-quiz-screen" aria-label="آزمون پس از بازی" aria-modal="true" role="dialog"><h3>آزمون یادگیری پس از بازی</h3><button type="button" id="city-post-quiz-start">شروع آزمون</button><div id="city-post-quiz-questions"></div><button id="city-post-quiz-submit" type="button">ثبت پاسخ‌های آزمون</button><p id="city-post-quiz-result" aria-live="polite"></p></section>
       </div>
     </section>
-    <section id="city-pre-quiz" class="city-report city-quiz-overlay" hidden aria-label="آزمون پیش از بازی">
+    <section id="city-pre-quiz" class="city-report city-quiz-overlay city-quiz-screen" hidden aria-label="آزمون پیش از بازی" aria-modal="true" role="dialog">
       <div class="city-report-card"><h2>آزمون کوتاه پیش از بازی</h2><p>به شش پرسش دشوارتر پاسخ بده؛ بعد رویداد شهر آغاز می‌شود.</p><div id="city-pre-quiz-questions"></div><button id="city-pre-quiz-submit" type="button">ثبت پاسخ‌ها و شروع رویداد</button><p id="city-pre-quiz-result" aria-live="polite"></p></div>
     </section>
     <div class="city-touch" aria-label="کنترل لمسی شهر">
@@ -101,7 +101,26 @@
     .city-report-card p{line-height:1.9;font-size:13px;color:#d7e5e9}.city-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
     .city-report-grid div{padding:11px;border-radius:10px;background:#ffffff12;display:flex;flex-direction:column;gap:6px}.city-report-grid span{font-size:11px;color:#b9d0d8}.city-report-grid strong{font-size:18px;color:#fff}
     .city-report-card h3{font-size:14px;color:#f3d48a}
-    .city-report-table-wrap{overflow-x:auto}.city-report-table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:12px}.city-report-table th,.city-report-table td{padding:9px 7px;border-bottom:1px solid #ffffff22;text-align:center}.city-report-table thead th{color:#d4f4b4}.city-report-table tbody th{text-align:right;color:#d7e5e9}.city-quiz{margin-top:18px;padding:13px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff0b}.city-quiz h3{margin-top:4px}.city-quiz-question{margin:12px 0;padding:10px;border-radius:9px;background:#ffffff0b}.city-quiz-question strong{display:block;margin-bottom:8px;font-size:12px}.city-quiz-option{display:flex;align-items:center;gap:7px;margin:7px 0;font-size:12px;color:#e4eef1}.city-quiz-option input{accent-color:#9bd47c}.city-quiz button{border:0;border-radius:8px;background:#4c8c5d;color:white;padding:9px 13px;font-family:inherit;font-weight:bold;cursor:pointer}.city-quiz-overlay{z-index:12}
+    .city-report-table-wrap{overflow-x:auto}.city-report-table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:12px}.city-report-table th,.city-report-table td{padding:9px 7px;border-bottom:1px solid #ffffff22;text-align:center}.city-report-table thead th{color:#d4f4b4}.city-report-table tbody th{text-align:right;color:#d7e5e9}.city-quiz{margin-top:18px;padding:13px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff0b}.city-quiz h3{margin-top:4px}.city-quiz-question{margin:12px 0;padding:10px;border-radius:9px;background:#ffffff0b}.city-quiz-question strong{display:block;margin-bottom:8px;font-size:12px}.city-quiz-option{display:flex;align-items:center;gap:7px;margin:7px 0;font-size:12px;color:#e4eef1}.city-quiz-option input{accent-color:#9bd47c}.city-quiz button{border:0;border-radius:8px;background:#4c8c5d;color:white;padding:9px 13px;font-family:inherit;font-weight:bold;cursor:pointer}    .city-quiz-overlay{z-index:12}
+    /* Full-screen isolated quiz mode */
+    body.city-quiz-active #city-canvas{visibility:hidden!important;pointer-events:none!important}
+    body.city-quiz-active #city-interface > :not(.city-quiz-screen):not(#city-report){display:none!important}
+    body.city-quiz-active #city-pre-quiz,body.city-quiz-active #city-post-quiz{position:fixed!important;inset:0!important;z-index:99999!important;display:grid!important;place-items:center!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:clamp(12px,3vw,32px)!important;background:#071522!important;background-image:radial-gradient(ellipse at 15% 0%,#1d5360 0,transparent 42%),linear-gradient(145deg,#071522,#102c3b)!important}
+    body.city-quiz-active #city-report{display:contents!important}
+    body.city-quiz-active #city-report > .city-report-card{display:contents!important}
+    body.city-quiz-active #city-report > .city-report-card > :not(#city-post-quiz){display:none!important}
+    body.city-quiz-active .city-quiz-screen > .city-report-card,body.city-quiz-active #city-post-quiz{box-sizing:border-box;width:min(760px,100%)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:clamp(18px,3vw,30px)!important;border:1px solid #8cc9c0!important;border-radius:22px!important;background:linear-gradient(155deg,#173e4b,#102635 68%,#0b1c2a)!important;box-shadow:0 24px 80px #000b,inset 0 1px #ffffff20!important;color:#f5fbff!important}
+    body.city-quiz-active #city-post-quiz{display:block!important}
+    body.city-quiz-active .city-quiz-screen h2,body.city-quiz-active .city-quiz-screen h3{margin:0 0 10px;color:#d9f5b5;font-size:clamp(19px,3vw,27px)}
+    body.city-quiz-active .city-quiz-screen p{font-size:clamp(13px,1.8vw,16px);line-height:1.9}
+    body.city-quiz-active .city-quiz-question{padding:14px 16px;margin:12px 0;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0b}
+    body.city-quiz-active .city-quiz-question strong{font-size:clamp(14px,1.8vw,17px);line-height:1.9}
+    body.city-quiz-active .city-quiz-option{min-height:42px;padding:8px 10px;margin:7px 0;border:1px solid #ffffff18;border-radius:10px;background:#ffffff08;font-size:clamp(13px,1.7vw,15px);line-height:1.7;cursor:pointer}
+    body.city-quiz-active .city-quiz-option input{width:19px;height:19px;flex:0 0 auto}
+    body.city-quiz-active .city-quiz-screen button{width:100%;min-height:50px;margin-top:12px;border:1px solid #c6f0bf;border-radius:12px;background:linear-gradient(#68b879,#34774e);color:#fff;font-size:15px;font-weight:800}
+    body.city-quiz-active{overflow:hidden!important;touch-action:pan-y}
+    @media(max-width:600px){body.city-quiz-active #city-pre-quiz,body.city-quiz-active #city-post-quiz{padding:8px!important}body.city-quiz-active .city-quiz-screen > .city-report-card,body.city-quiz-active #city-post-quiz{max-height:calc(100dvh - 16px)!important;padding:14px!important;border-radius:15px!important}body.city-quiz-active .city-quiz-question{padding:10px;margin:9px 0}body.city-quiz-active .city-quiz-option{min-height:44px;padding:8px}}
+
     .city-help{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:9px;background:#102333d9;font-size:11px;white-space:nowrap;text-align:center}
     .city-touch{display:none;position:absolute;bottom:15px;left:12px;gap:7px;pointer-events:auto;direction:ltr}.city-touch button{min-width:48px;min-height:48px;border:1px solid #ffffff50;border-radius:10px;background:#102333dd;color:#fff;font-weight:bold;font-size:17px;touch-action:none}
     @media(max-width:700px){.city-actions{max-height:30vh;overflow:auto}.city-topbar{left:5px;right:5px;top:5px;padding:7px;gap:6px}.city-brand{min-width:72px}.city-brand strong{font-size:15px}.city-brand small{display:none}.city-metrics{gap:5px}.city-metric{min-width:0;flex:1}.city-metric span{font-size:9px}.city-metric strong{font-size:11px}.city-ui-button{font-size:10px;padding:7px}.city-actions{top:75px;right:6px;gap:5px}.city-actions button{font-size:10px;padding:7px}.city-actions span{font-size:10px;max-width:190px}.city-touch{display:flex}.city-help{bottom:8px;left:auto;right:8px;transform:none;max-width:calc(100% - 180px);white-space:normal;font-size:9px}}
@@ -478,6 +497,21 @@
     });
     return {score,answered,total:learningQuestions.length};
   }
+  function openQuiz(targetId) {
+    const screen=targetId==="city-pre-quiz-questions"?$("city-pre-quiz"):$("city-post-quiz");
+    if(!screen)return;
+    if(targetId==="city-pre-quiz-questions")screen.hidden=false;
+    document.body.classList.add("city-quiz-active");
+    city.keys=Object.create(null);
+    const first=screen.querySelector("input[type=radio]");
+    if(first)requestAnimationFrame(()=>first.focus({preventScroll:true}));
+  }
+  function closeQuiz(targetId) {
+    document.body.classList.remove("city-quiz-active");
+    city.keys=Object.create(null);
+    if(targetId==="city-pre-quiz-questions")$("city-pre-quiz").hidden=true;
+    else $("city-post-quiz").hidden=true;
+  }
   function snapshotCity() {
     return {air:city.air,health:city.citizenHealth,happiness:city.happiness,cars:city.cars.length,trees:city.plantedTrees,budget:city.budget,trash:city.trashCollected,earned:city.coinsEarned};
   }
@@ -516,6 +550,7 @@
     $("city-report-advice").textContent=advice.join(" ");
     renderQuiz("city-post-quiz-questions");
     $("city-post-quiz-result").textContent="";
+    $("city-post-quiz").hidden=true;
     report.hidden=false;
   }
 
@@ -548,7 +583,7 @@
     if(city.preQuizDone){launchTrafficEvent();return;}
     renderQuiz("city-pre-quiz-questions");
     $("city-pre-quiz-result").textContent="";
-    $("city-pre-quiz").hidden=false;
+    openQuiz("city-pre-quiz-questions");
   }
   function launchTrafficEvent() {
     if(city.eventStarted){setMessage("رویداد ترافیک این دور قبلاً شروع شده است.");return;}
@@ -675,6 +710,7 @@
     if(Math.abs(city.x-1530)<210){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ شاخص‌ها را مدیریت کن",w/2,g-206);}
   }
   function update(dt) {
+    if(document.body.classList.contains("city-quiz-active")){city.keys=Object.create(null);return;}
     city.elapsed+=dt;city.saveClock+=dt;
     city.daySeconds+=dt; if(city.daySeconds>=city.dayLength){city.daySeconds-=city.dayLength;city.dayNumber++;saveCity();}
     if(city.saveClock>=5){city.saveClock=0;saveCity();}
@@ -826,7 +862,7 @@
   $("city-pre-quiz-submit").addEventListener("click",()=>{
     const result=gradeQuiz("city-pre-quiz-questions");
     if(result.answered<result.total){$("city-pre-quiz-result").textContent="لطفاً به هر شش پرسش پاسخ بده.";return;}
-    city.preQuizScore=result.score;city.preQuizDone=true;$("city-pre-quiz").hidden=true;launchTrafficEvent();
+    city.preQuizScore=result.score;city.preQuizDone=true;closeQuiz("city-pre-quiz-questions");launchTrafficEvent();
   });
   $("city-post-quiz-submit").addEventListener("click",()=>{
     const result=gradeQuiz("city-post-quiz-questions");
@@ -834,8 +870,10 @@
     city.postQuizScore=result.score;
     if(!city.missions.quiz){city.missions.quiz=true;earnCoins(10,"مأموریت آموزشی تکمیل شد");}
     const before=city.preQuizScore===null?"ثبت نشده":`${fa(city.preQuizScore)} از ۶`;
-    $("city-post-quiz-result").textContent=`نتیجهٔ آزمون قبل: ${before} · نتیجهٔ آزمون بعد: ${fa(result.score)} از ۳ · ${result.score>=(city.preQuizScore??0)?"آفرین؛ دانسته‌هایت را حفظ یا بهتر کردی.":"پیشنهاد می‌شود پیامدهای آلودگی و راهکارها را دوباره مرور کنی."}`;
+    $("city-post-quiz-result").textContent=`نتیجهٔ آزمون قبل: ${before} · نتیجهٔ آزمون بعد: ${fa(result.score)} از ${fa(result.total)} · ${result.score>=(city.preQuizScore??0)?"آفرین؛ دانسته‌هایت را حفظ یا بهتر کردی.":"پیشنهاد می‌شود پیامدهای آلودگی و راهکارها را دوباره مرور کنی."}`;
+    closeQuiz("city-post-quiz-questions");
   });
+  $("city-post-quiz-start").addEventListener("click",()=>{renderQuiz("city-post-quiz-questions");$("city-post-quiz-result").textContent="";$("city-post-quiz").hidden=false;openQuiz("city-post-quiz-questions");});
   $("city-report-button").addEventListener("click",showReport);
   $("city-report-close").addEventListener("click",()=>$("city-report").hidden=true);
   $("city-station-button").addEventListener("click",()=>{
@@ -871,10 +909,12 @@
     saveCity();updateMetrics();render();
   });
   window.addEventListener("keydown",e=>{
+    if(city.active && document.body.classList.contains("city-quiz-active")){e.preventDefault();e.stopImmediatePropagation();return;}
     if(city.active && e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();}
   },true);
   window.addEventListener("keydown",e=>{
     if(!city.active)return;
+    if(document.body.classList.contains("city-quiz-active")){e.preventDefault();return;}
     if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();
     if(e.code==="KeyE"&&!e.repeat){collectTrash();return;}
     city.keys[e.code]=true;
@@ -883,13 +923,13 @@
   window.addEventListener("blur",()=>{city.keys=Object.create(null);});
   panel.querySelectorAll("[data-city-key]").forEach(button=>{
     const key=button.dataset.cityKey;
-    button.addEventListener("pointerdown",e=>{e.preventDefault();city.keys[key]=true;button.setPointerCapture?.(e.pointerId);});
+    button.addEventListener("pointerdown",e=>{e.preventDefault();if(document.body.classList.contains("city-quiz-active"))return;city.keys[key]=true;button.setPointerCapture?.(e.pointerId);});
     ["pointerup","pointercancel","lostpointercapture"].forEach(type=>button.addEventListener(type,()=>{city.keys[key]=false;}));
   });
   // جوی‌استیک مجازی با پشتیبانی از لمس هم‌زمان و ماوس
   const joystick=$("city-joystick"), knob=$("city-joystick-knob");
   if(joystick&&knob){let joyPointer=null;const resetJoy=()=>{joyPointer=null;city.keys.ArrowLeft=false;city.keys.ArrowRight=false;knob.style.transform="translate(0,0)";};
-    joystick.addEventListener("pointerdown",e=>{e.preventDefault();joyPointer=e.pointerId;joystick.setPointerCapture?.(e.pointerId);moveJoy(e);});
+    joystick.addEventListener("pointerdown",e=>{e.preventDefault();if(document.body.classList.contains("city-quiz-active"))return;joyPointer=e.pointerId;joystick.setPointerCapture?.(e.pointerId);moveJoy(e);});
     joystick.addEventListener("pointermove",e=>{if(e.pointerId===joyPointer){e.preventDefault();moveJoy(e);}});
     function moveJoy(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=31,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max;}knob.style.transform=`translate(${dx}px,${dy}px)`;city.keys.ArrowLeft=dx<-9;city.keys.ArrowRight=dx>9;}
     ["pointerup","pointercancel","lostpointercapture"].forEach(t=>joystick.addEventListener(t,resetJoy));}
