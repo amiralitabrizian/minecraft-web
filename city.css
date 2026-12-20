@@ -96,3 +96,12 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface #city-mission-status{max-width:min(620px,calc(100vw - 24px));line-height:1.8}
 @media(max-width:700px){#city-interface .city-touch{display:flex}.city-actions{max-width:calc(100% - 12px);max-height:24vh;overflow:auto;right:6px;top:104px}.city-topbar{left:5px;right:5px;flex-wrap:wrap}.city-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.city-metric{min-width:0}.city-brand{display:none}.city-save-controls{margin-inline-start:auto}.city-help{display:none}.city-actions span{font-size:9px;max-width:100%;padding:5px 7px}}
 @media(max-height:460px) and (orientation:landscape){#city-interface .city-joystick{width:88px;height:88px}#city-interface .city-joystick-ring{width:82px;height:82px}#city-interface .city-joystick-knob{width:38px;height:38px}#city-interface .city-touch-actions button{min-height:48px}#city-interface .city-touch-actions button:first-child{min-height:60px}.city-actions{max-height:20vh}}
+
+
+/* Progression HUD */
+#city-interface .city-level{display:grid;grid-template-columns:1fr;gap:4px;margin-top:5px;min-width:145px}
+#city-interface .city-level b{font-size:10px;color:#f4f8d7}
+#city-interface .city-level>span{height:7px;border-radius:20px;overflow:hidden;background:#ffffff25;box-shadow:inset 0 1px 2px #0005}
+#city-interface #city-xp-bar{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#8de0a0,#e5d879);transition:width .25s ease}
+#city-interface .city-level small{font-size:9px;color:#c5d9dc}
+@media(max-width:700px){#city-interface .city-level{min-width:115px;margin-top:2px}#city-interface .city-level b{font-size:9px}}
