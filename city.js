@@ -720,6 +720,7 @@
     render();city.raf=requestAnimationFrame(loop);
   }
   function enterCity() {
+    document.body.classList.add("city-mode");
     loadCity();
     // هر بار ورود، یک دور تازه با خط مبنای واقعی همین وضعیت ذخیره‌شده آغاز می‌شود.
     city.trafficAdded=0;city.eventStarted=false;city.gameEnded=false;city.paused=false;city.winTimer=0;city.preQuizDone=false;city.preQuizScore=null;city.postQuizScore=null;city.trashCollectedFlags=city.trashCollectedFlags||[];
@@ -738,6 +739,7 @@
   }
   function exitCity() {
     if(!city.active)return;
+    document.body.classList.remove("city-mode");
     saveCity();city.active=false;cancelAnimationFrame(city.raf);city.keys=Object.create(null);
     canvas.style.display="none";panel.style.display="none";$("city-report").hidden=true;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="";
