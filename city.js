@@ -39,10 +39,10 @@
       <div class="city-metrics" aria-live="polite">
         <div class="city-metric"><span>🍃 کیفیت هوا</span><strong id="city-air">۷۰ / ۱۰۰</strong><i><b id="city-air-bar"></b></i></div>
         <div class="city-metric"><span>♥ سلامت شهروندان</span><strong id="city-health">۶۸ / ۱۰۰</strong><i><b id="city-health-bar"></b></i></div>
-        <div class="city-metric"><span>😊 نشاط مردم</span><strong id="city-happiness">۵۵٪</strong><i><b id="city-happiness-bar"></b></i></div>
+        <div class="city-metric"><span>😊 رضایت مردم</span><strong id="city-happiness">۵۵٪</strong><i><b id="city-happiness-bar"></b></i></div>
         <div class="city-metric"><span>🚗 ترافیک</span><strong id="city-traffic">۶ خودرو</strong></div>
         <div class="city-metric"><span>🪙 بودجه</span><strong id="city-budget">۱۰۰ سکه</strong></div>
-        <div class="city-metric"><span>🏭 کارخانه</span><strong id="city-factories">۳ واحد</strong></div>
+        <div class="city-metric"><span>🏭 کارخانه‌ها</span><strong id="city-factories">۳ فعال</strong></div>
         <div class="city-metric"><span>🌗 زمان شهر</span><strong id="city-daytime">شب · روز ۱</strong></div>
         <div class="city-metric"><span>🌦 آب‌وهوا</span><strong id="city-weather">آفتابی</strong></div>
         <div class="city-metric"><span>💨 باد</span><strong id="city-wind">۱۴ · →</strong></div>
@@ -75,7 +75,7 @@
         <div class="city-report-table-wrap"><table class="city-report-table"><thead><tr><th>شاخص</th><th>قبل</th><th>بعد</th></tr></thead><tbody>
           <tr><th>کیفیت هوا</th><td id="report-air-before"></td><td id="report-air"></td></tr>
           <tr><th>سلامت شهروندان</th><td id="report-health-before"></td><td id="report-health"></td></tr>
-          <tr><th>نشاط شهروندان</th><td id="report-happy-before"></td><td id="report-happy"></td></tr>
+          <tr><th>رضایت مردم</th><td id="report-happy-before"></td><td id="report-happy"></td></tr>
           <tr><th>خودروهای فعال</th><td id="report-traffic-before"></td><td id="report-traffic"></td></tr>
           <tr><th>درخت‌های کاشته‌شده</th><td id="report-trees-before"></td><td id="report-trees"></td></tr>
           <tr><th>بودجه</th><td id="report-budget-before"></td><td id="report-budget"></td></tr>
@@ -296,7 +296,7 @@
     const clean=$("city-clean-air-button");
     if(clean){clean.disabled=!city.eventStarted||city.missions.cleanAir;clean.textContent=city.missions.cleanAir?"پاک‌سازی هوا انجام شد ✓":"پاک‌سازی هوا · مأموریت +۱۵";}
     const factory=$("city-factory-button");
-    if(factory)factory.textContent=city.factoryOn?"خاموش‌کردن کارخانه‌ها":"روشن‌کردن کارخانه‌ها";
+    if(factory){factory.textContent=city.factoryOn?"خاموش‌کردن کارخانه‌ها":"روشن‌کردن کارخانه‌ها";factory.setAttribute("aria-pressed",String(!city.factoryOn));}
   }
   function showCityNotice(message, severity="good") {
     const el=$("city-notice"); if(!el)return;
@@ -328,7 +328,7 @@
     $("city-health").textContent = `${fa(city.citizenHealth)} / ۱۰۰`;
     if($("city-happiness"))$("city-happiness").textContent=`${fa(city.happiness)}٪`;
     $("city-budget").textContent = `${fa(city.budget)} سکه`;
-    if($("city-factories"))$("city-factories").textContent=`${fa(city.factoryCount)} واحد`;
+    if($("city-factories"))$("city-factories").textContent=city.factoryOn?`${fa(city.factoryCount)} فعال`:`${fa(city.factoryCount)} خاموش`;
     if($("city-daytime")){const totalMinutes=Math.floor((city.daySeconds/city.dayLength)*1440)%1440;const hh=String(Math.floor(totalMinutes/60)).padStart(2,"0");const mm=String(totalMinutes%60).padStart(2,"0");const phaseName=dayPhase(totalMinutes).label;$("city-daytime").textContent=`${hh}:${mm} · ${phaseName} · روز ${fa(city.dayNumber)}`;}
     $("city-traffic").textContent = `${fa(city.cars.length)} خودرو`;
     if($("city-weather"))$("city-weather").textContent=city.weather;
@@ -457,16 +457,10 @@
     rect(x+29,ground-190,28,87,"#4a5961");rect(x+25,ground-194,36,7,"#34434b");
     rect(x+145,ground-218,32,115,"#4a5961");rect(x+141,ground-222,40,7,"#34434b");
     rect(x+34,ground-181,18,4,"#aab5b8");rect(x+150,ground-209,22,4,"#aab5b8");
-    // دود متحرک دودکش‌ها؛ با خاموش‌شدن کارخانه، انتشار دود متوقف می‌شود.
-    if(city.factoryOn){
-      for(let i=0;i<4;i++){
-        const drift=(city.elapsed*18+i*27)%62;
-        const puffX=x+(i%2===0?43:160)+Math.sin(city.elapsed*1.8+i)*5+city.windDirection*city.windSpeed*city.elapsed*.10;
-        const puffY=ground-(194+(i%2)*28)-drift;
-        ctx.fillStyle=`rgba(92,105,111,${0.24*(1-drift/70)})`;
-        ctx.beginPath();ctx.arc(puffX,puffY,5+drift*.12,0,Math.PI*2);ctx.fill();
-      }
-    }
+    // وضعیت دودکش: چراغ سبز/کهربایی و خروجی تیره در خاموشی.
+    ctx.fillStyle=city.factoryOn?"#f6a64b":"#71818a";
+    ctx.beginPath();ctx.arc(x+43,ground-191,4,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(x+161,ground-219,4,0,Math.PI*2);ctx.fill();
     // پنجره‌های زرد روشن
     for(const wx of [x+19,x+58,x+112,x+157]){
       rect(wx,ground-82,25,26,"#465861");rect(wx+3,ground-79,19,20,city.factoryOn?"#f2c66f":"#9caeb0");
@@ -476,18 +470,6 @@
     rect(x+77,ground-47,47,47,"#46545c");rect(x+82,ground-42,37,42,"#62747b");
     rect(x+12,ground-8,190,8,"#45545b");
     for(let k=0;k<6;k++)rect(x+12+k*12,ground-12,6,4,k%2?"#e7bd58":"#303c42");
-    if(city.factoryOn){
-      for(let i=0;i<5;i++){
-        const phase=(city.elapsed*20+i*23)%120;
-        const sx=x+160+Math.sin(city.elapsed*1.25+i)*10+i*2;
-        const sy=ground-230-phase;
-        const radius=(6+phase*.12)*(1-city.factoryFilterLevel*.13);
-        ctx.fillStyle=`rgba(67,79,85,${Math.max(.025,.48-phase/290)*(1-city.factoryFilterLevel*.22)})`;
-        ctx.beginPath();ctx.arc(sx,sy,radius,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle=`rgba(190,201,201,${Math.max(.01,.2-phase/550)*(1-city.factoryFilterLevel*.18)})`;
-        ctx.beginPath();ctx.arc(sx-3,sy-3,radius*.55,0,Math.PI*2);ctx.fill();
-      }
-    }
   }
 
   function drawStation(x, ground) {
@@ -590,7 +572,7 @@
     effects.push(`آب‌وهوای پایان بازی ${city.weather} بود و باد با سرعت ${fa(Math.round(city.windSpeed))} در جهت ${city.windDirection>0?"شرق":"غرب"} می‌وزید.`);
     $("city-report-effects").textContent=effects.join(" ");
     const improved=airChange>0&&healthChange>=0;
-    $("city-report-summary").textContent=improved?"شهر بهبود پیدا کرد؛ تصمیم‌هایت به بهترشدن کیفیت هوا کمک کردند.":airChange<0?"کیفیت هوا افت کرده است؛ برای کنترل آلودگی باید ترافیک و منابع آلاینده را بهتر مدیریت کنی.":"وضعیت شهر تغییر زیادی نکرده است؛ برای مشاهدهٔ نتیجهٔ بهتر، راهکارها را با توجه به بودجه انتخاب کن.";
+    $("city-report-summary").textContent=improved?"شهر بهبود پیدا کرد؛ تصمیم‌هایت به بهترشدن کیفیت هوا و رضایت مردم کمک کردند.":airChange<0?"کیفیت هوا افت کرده است؛ برای کنترل آلودگی باید ترافیک و منابع آلاینده را بهتر مدیریت کنی.":"وضعیت شهر تغییر زیادی نکرده است؛ برای مشاهدهٔ نتیجهٔ بهتر، راهکارها را با توجه به بودجه انتخاب کن.";
     const advice=[];
     if(after.cars>before.cars)advice.push("ترافیک را با حمل‌ونقل عمومی مدیریت کن.");
     if(after.trees<3)advice.push("برای گسترش فضای سبز، درخت بیشتری بکار.");
@@ -632,7 +614,7 @@
     {id:"dust",name:"طوفان گردوغبار",description:"گردوغبار کیفیت هوا را کاهش می‌دهد.",cost:35,apply(){city.air=clamp(city.air-12,0,100);city.weather="گردوغبار";}},
     {id:"traffic",name:"بحران ترافیک",description:"خودروهای بیشتری وارد خیابان شده‌اند.",cost:45,apply(){for(let i=0;i<3;i++)city.cars.push({x:900+i*210,direction:i%2?1:-1,lane:i%2,speed:0,color:["#d77b52","#4b8db0","#d6b95d"][i]});}},
     {id:"factory",name:"خرابی فیلتر کارخانه",description:"انتشار دود صنعتی افزایش یافته است.",cost:55,apply(){city.air=clamp(city.air-9,0,100);city.factoryCount=Math.min(8,city.factoryCount+1);}},
-    {id:"festival",name:"جشنواره محیط‌زیستی",description:"فرصتی برای افزایش نشاط شهروندان؛ برای برگزاری آن هزینه کن.",cost:25,apply(){city.happiness=clamp(city.happiness+4,0,100);}}
+    {id:"festival",name:"جشنواره محیط‌زیستی",description:"فرصتی برای افزایش رضایت مردم؛ برای برگزاری آن هزینه کن.",cost:25,apply(){city.happiness=clamp(city.happiness+4,0,100);}}
   ];
   function startCityEvent(){
     if(city.event){setMessage("ابتدا بحران فعلی را مدیریت کن.");return;}
@@ -812,7 +794,7 @@
   const CITY_BUILDINGS = [
     {id:"park",name:"پارک محلی",cost:55,level:1,emoji:"🌳",effect:"نشاط +۵ و بهبود تدریجی هوا"},
     {id:"station",name:"ایستگاه اتوبوس",cost:40,level:1,emoji:"🚌",effect:"کاهش خودرو و ترافیک"},
-    {id:"housing",name:"مجتمع مسکونی",cost:90,level:2,emoji:"🏘️",effect:"افزایش ظرفیت و نشاط شهروندان"},
+    {id:"housing",name:"مجتمع مسکونی",cost:90,level:2,emoji:"🏘️",effect:"افزایش ظرفیت و رضایت مردم"},
     {id:"recycling",name:"مرکز بازیافت",cost:120,level:5,emoji:"♻️",effect:"تبدیل زباله به سکه و XP"},
     {id:"waste",name:"مرکز مدیریت پسماند",cost:145,level:5,emoji:"🚛",effect:"کاهش زبالهٔ انباشته و آلودگی"},
     {id:"solar",name:"نیروگاه خورشیدی",cost:160,level:6,emoji:"☀️",effect:"کاهش آلودگی صنعتی"},
@@ -1036,6 +1018,19 @@
     for(let i=0;i<9;i++){const x=300+i*560;const sx=x-cam;const moodColor=city.citizenHealth<35?"#777b83":city.happiness>75?["#4b9d72","#55a7b9","#7b9d52"][i%3]:["#4b83b7","#d17a55","#8a6bb0"][i%3];if(sx>-80&&sx<w+80)drawCitizen(sx,g,moodColor,i);}
     if(city.bus){const bx=city.bus.x-cam;if(bx>-160&&bx<w+160)drawBus({...city.bus,x:bx},g);}
     for(const car of city.cars){const sx=car.x-cam;if(sx>-110&&sx<w+110)drawCar({...car,x:sx},g);}
+    // دودهای باقی‌مانده پس از خاموشی کارخانه در باد حرکت می‌کنند و به‌آرامی محو می‌شوند.
+    for(const q of city.smokeParticles){
+      const sx=q.x-cam;if(sx<-90||sx>w+90)continue;
+      const fade=Math.max(0,Math.min(1,q.life/q.max));
+      const alpha=(q.alpha||.34)*fade;
+      const radius=Math.max(2,q.r);
+      const grad=ctx.createRadialGradient(sx-radius*.18,q.y-radius*.22,1,sx,q.y,radius);
+      const tone=q.tone||90;
+      grad.addColorStop(0,`rgba(${tone+34},${tone+39},${tone+42},${alpha*.72})`);
+      grad.addColorStop(.58,`rgba(${tone},${tone+7},${tone+10},${alpha*.52})`);
+      grad.addColorStop(1,`rgba(${tone-8},${tone-2},${tone+2},0)`);
+      ctx.fillStyle=grad;ctx.beginPath();ctx.arc(sx,q.y,radius,0,Math.PI*2);ctx.fill();
+    }
     // آرایهٔ پنل‌های خورشیدی روی سقف ساختمان‌ها؛ سطح بالاتر پنل‌های بیشتری می‌سازد.
     if(city.solarLevel>0){for(let bx=520;bx<8800;bx+=Math.max(260,620-city.solarLevel*90)){const sx=bx-cam;if(sx>-80&&sx<w+80){ctx.save();ctx.translate(sx,g-118);ctx.fillStyle="#183d55";ctx.fillRect(0,0,56,14);ctx.strokeStyle="#79d8f4";ctx.lineWidth=1;for(let k=1;k<4;k++){ctx.beginPath();ctx.moveTo(k*14,0);ctx.lineTo(k*14,14);ctx.stroke();}ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(56,7);ctx.stroke();ctx.restore();}}}
     // اعلان تعاملی بالای نزدیک‌ترین زباله
@@ -1045,19 +1040,6 @@
     drawPlayer(px,py);
     // نشانگر نزدیک کارخانه
     if(Math.abs(city.x-1530)<210){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ شاخص‌ها را مدیریت کن",w/2,g-206);}
-    // دود چندلایهٔ وابسته به آلودگی: هاله، تودهٔ اصلی و لایهٔ روشن؛ ذرات بعد از خاموشی نیز محو می‌شوند.
-    for(const q of city.smokeParticles){
-      const sx=q.x-cam;if(sx<-65||sx>w+65)continue;
-      const fade=clamp(q.life/Math.max(.1,q.max||5),0,1);
-      const pollution=q.pollution??clamp(1-city.air/100,0,1);
-      const alpha=(.12+pollution*.22)*fade;
-      const radius=Math.max(2,q.r);
-      const grad=ctx.createRadialGradient(sx-radius*.2,q.y-radius*.25,1,sx,q.y,radius*1.55);
-      grad.addColorStop(0,`rgba(${Math.round(185-pollution*70)},${Math.round(194-pollution*75)},${Math.round(198-pollution*78)},${alpha})`);
-      grad.addColorStop(.58,`rgba(${Math.round(125-pollution*48)},${Math.round(137-pollution*52)},${Math.round(145-pollution*52)},${alpha*.82})`);
-      grad.addColorStop(1,`rgba(75,82,88,0)`);
-      ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(sx,q.y,radius*1.35,radius,Math.sin(city.elapsed+q.x)*.18,0,Math.PI*2);ctx.fill();
-    }
     // لایهٔ نور شب پس از رسم شهر اعمال می‌شود تا تمام ساختمان‌ها و خیابان واقعاً تاریک شوند.
     if(phaseInfo.light<.98){ctx.fillStyle=`rgba(8,15,38,${(1-phaseInfo.light)*.36})`;ctx.fillRect(0,0,w,h);}
     if(phaseInfo.key==="night"||phaseInfo.key==="twilight"){
@@ -1136,20 +1118,27 @@
     }
     city.windSpeed=clamp(city.windSpeed+Math.sin(city.elapsed*.17)*.025,5,38);
     // تولید ذرات دود فقط هنگام روشن بودن کارخانه؛ ذرات قبلی با باد جابه‌جا و محو می‌شوند.
-    if(city.factoryOn && Math.random()<dt*(5-city.factoryFilterLevel*.9)){
-      if(city.smokeParticles.length>130)city.smokeParticles.splice(0,city.smokeParticles.length-130);
-      const pollution=1-city.air/100;
-      city.smokeParticles.push({x:2860+(Math.random()<.5?43:160)+(Math.random()-.5)*5,y:city.ground-215,vx:city.windDirection*(10+city.windSpeed*.52)+(Math.random()-.5)*9,vy:-(20+Math.random()*22),life:4+Math.random()*2.2,max:6.2,r:6+Math.random()*9+pollution*4,pollution});
+    // دود واقعیِ ذره‌ای: هر دودکش منبع مستقل دارد؛ نرخ و تیرگی بر پایهٔ آلودگی است.
+    const pollution=100-city.air;
+    const smokeRate=city.factoryOn?(.45+pollution/100*5.2)*(1-city.factoryFilterLevel*.22):0;
+    city.smokeEmitClock=(city.smokeEmitClock||0)+dt*smokeRate;
+    const chimneys=[{x:2860+43,y:city.ground-194},{x:2860+160,y:city.ground-222},{x:3160+43,y:city.ground-194},{x:3160+160,y:city.ground-222},{x:3460+43,y:city.ground-194},{x:3460+160,y:city.ground-222}];
+    while(city.smokeEmitClock>=1 && city.factoryOn){
+      city.smokeEmitClock-=1;
+      if(city.smokeParticles.length>190)city.smokeParticles.splice(0,city.smokeParticles.length-190);
+      const source=chimneys[Math.floor(Math.random()*chimneys.length)];
+      const dark=city.air<20?48:city.air<40?62:city.air<60?76:city.air<80?94:125;
+      city.smokeParticles.push({x:source.x+(Math.random()-.5)*7,y:source.y,vx:city.windDirection*(5+city.windSpeed*.42)+(Math.random()-.5)*9,vy:-(20+Math.random()*17),life:5+Math.random()*4,max:9,r:5+Math.random()*8,alpha:.24+pollution/100*.34,tone:dark});
     }
-    for(let i=city.smokeParticles.length-1;i>=0;i--){const q=city.smokeParticles[i];q.x+=(q.vx+city.windDirection*city.windSpeed*.18)*dt;q.y+=q.vy*dt;q.life-=dt;q.r+=dt*1.7;if(q.life<=0)city.smokeParticles.splice(i,1);}
+    for(let i=city.smokeParticles.length-1;i>=0;i--){const q=city.smokeParticles[i];q.x+=(q.vx+city.windDirection*city.windSpeed*.24)*dt;q.y+=q.vy*dt;q.life-=dt;q.r+=dt*(1.8+pollution*.012);q.alpha=Math.max(0,(q.alpha||.3)-dt*.025);if(q.life<=0||q.alpha<=.015)city.smokeParticles.splice(i,1);}
     const minutes=(city.daySeconds/city.dayLength)*1440;
     const sunlight=Math.max(0,Math.sin((minutes-360)/720*Math.PI));
     const cloudFactor=city.weather==="ابری"?.65:city.weather==="بارانی"?.48:city.weather==="طوفانی"?.35:city.weather==="مه‌آلود"?.58:1;
     city.solarEnergy=Math.round(city.solarLevel*sunlight*cloudFactor*12);
     city.solarTotal+=city.solarEnergy*dt/60;
     // آلودگی کارخانه و ترافیک به‌صورت تدریجی بر کیفیت هوا اثر می‌گذارند.
-    if(city.factoryOn)city.air=clamp(city.air-(city.factoryCount*.07)*(1-city.factoryFilterLevel*.24)*dt,0,100);
-    else city.air=clamp(city.air+.07*dt,0,100);
+    if(city.factoryOn)city.air=clamp(city.air-(city.factoryCount*.105)*(1-city.factoryFilterLevel*.24)*dt,0,100);
+    else city.air=clamp(city.air+.105*dt,0,100);
     const extraTraffic=Math.max(0,city.cars.length-(city.stationBuilt?2:6));
     city.air=clamp(city.air-extraTraffic*.035*dt,0,100);
     if(city.plantedTrees>0)city.air=clamp(city.air+Math.min(.18,city.plantedTrees*.012)*dt,0,100);
@@ -1167,13 +1156,6 @@
       else if(airBand>city.noticeBand)showCityNotice("🍃 خبر خوب: کیفیت هوا در حال بهبود است.","good");
       else showCityNotice("⚠️ کیفیت هوا رو به کاهش است؛ منابع آلودگی را کنترل کن.","warning");
       city.noticeBand=airBand;
-    }
-    // هشدارهای منبع‌محور فقط هنگام عبور از آستانه نمایش داده می‌شوند تا مزاحم بازی نشوند.
-    const sourceBand=city.factoryOn&&city.factoryCount>=4?1:city.cars.length>=12?2:0;
-    if(sourceBand!==city.sourceWarningBand){
-      if(sourceBand===1)showCityNotice("🏭 هشدار: دود کارخانه بالاست؛ خاموشش کن یا فیلتر را ارتقا بده.","warning");
-      else if(sourceBand===2)showCityNotice("🚗 هشدار: ترافیک سنگین باعث افزایش آلودگی شده است.","warning");
-      city.sourceWarningBand=sourceBand;
     }
     // سطح ساختمان‌ها اثر پیوسته دارد؛ ارتقاها فقط تزئینی نیستند.
     for(const b of city.buildings||[]){

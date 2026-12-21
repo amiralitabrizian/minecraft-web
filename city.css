@@ -121,7 +121,22 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface #city-solar-button{background:linear-gradient(#d5a94b,#9b7029)!important;color:#1e2930!important}
 @media(max-width:700px){#city-interface .city-notice{top:105px;max-width:90vw;font-size:11px;padding:7px 10px}#city-interface #city-guide-x{min-height:34px!important}}
 
-/* نفس شهر — پوستهٔ تکمیلی هماهنگ با تصویر مرجع */
-#city-hud .city-title{border-radius:14px;background:linear-gradient(145deg,rgba(15,48,70,.94),rgba(11,29,45,.92));border:1px solid #c7e8ff66;box-shadow:0 8px 22px #06111c66}
-#city-exit-button{border-radius:11px;box-shadow:0 3px 0 #5c231d, inset 0 1px #ffffff55}
-#city-canvas{touch-action:none}
+/* v46 — visual direction aligned with the supplied bright city-management reference */
+#city-interface{font-family:Tahoma,Arial,sans-serif;color:#f7fbff}
+#city-interface .city-topbar{background:linear-gradient(180deg,rgba(16,66,111,.94),rgba(12,39,67,.94));border:1px solid #a8d9f5;border-radius:19px;box-shadow:0 9px 28px #061a3b66,inset 0 1px #ffffff55;backdrop-filter:blur(10px)}
+#city-interface .city-brand{background:linear-gradient(145deg,#2d78a5,#164766);border:1px solid #a6d8ef;border-radius:14px;padding:9px 14px;box-shadow:inset 0 1px #ffffff55}
+#city-interface .city-brand strong{font-size:18px;color:#fff!important;text-shadow:0 2px 3px #09243b}
+#city-interface .city-metric{background:linear-gradient(145deg,rgba(31,91,133,.92),rgba(13,48,81,.95))!important;border:1px solid #8cc6e8!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff55,0 4px 10px #061a3344!important}
+#city-interface .city-metric span{color:#dff4ff!important;font-size:11px}
+#city-interface .city-metric strong{font-size:15px;color:#fff!important}
+#city-interface .city-metric i{height:8px!important;border:1px solid #ffffff4a;border-radius:20px;overflow:hidden}
+#city-interface .city-metric i b{border-radius:20px;transition:width .45s ease}
+#city-interface .city-actions{background:linear-gradient(180deg,rgba(13,51,77,.94),rgba(6,28,47,.95))!important;border:1px solid #b5d9ec!important;border-radius:18px!important;box-shadow:0 10px 30px #06182b77!important}
+#city-interface .city-actions button{min-height:43px;font-size:12px;font-weight:900;border-radius:13px!important;border:1px solid #ffffff55!important;text-shadow:0 1px 2px #0005}
+#city-interface .city-actions button:focus-visible,#city-interface button:focus-visible{outline:3px solid #ffe28a;outline-offset:2px}
+#city-interface .city-progression{background:linear-gradient(160deg,rgba(18,66,92,.96),rgba(8,34,55,.97));border:1px solid #b1d8e7;border-radius:18px;box-shadow:0 12px 34px #061b2b88}
+#city-interface .city-help{border-radius:13px!important;font-weight:700}
+#city-interface .city-notice{border-radius:15px;box-shadow:0 10px 28px #061a3b77,inset 0 1px #ffffff44}
+#city-interface .city-report-card{max-height:min(88vh,900px);overflow:auto}
+@media(min-width:1100px){#city-interface .city-metrics{gap:8px!important}#city-interface .city-metric{min-width:104px!important;padding:8px 11px!important}}
+@media(max-width:700px){#city-interface .city-metric{padding:5px 6px!important;border-radius:9px!important}#city-interface .city-metric span{font-size:9px}#city-interface .city-metric strong{font-size:12px}#city-interface .city-actions button{min-height:42px;font-size:11px}#city-interface .city-topbar{padding:6px!important;border-radius:12px!important}}
