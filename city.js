@@ -118,6 +118,32 @@
     <div class="city-help">حرکت: A / D یا ← / → · پرش: Space · جمع‌آوری زباله: E · نقشه بزرگ، مأموریت‌های مرحله‌ای و ساخت‌وساز فعال‌اند</div>
   `;
   shell.append(canvas, panel);
+  // رابط کاربری مرجع: پنج فرمان اصلی در نوار پایین، ابزارهای تکمیلی در حالت بازشونده.
+  const primaryActionIds = ["city-collect-button","city-tree-button","city-factory-button","city-station-button","city-report-button"];
+  const actionHost = panel.querySelector("#city-actions");
+  const collectAction = panel.querySelector("#city-collect-button");
+  if (actionHost && collectAction) actionHost.insertBefore(collectAction, actionHost.firstChild);
+  if (actionHost) {
+    primaryActionIds.forEach((id) => {
+      const button = panel.querySelector("#"+id);
+      if (button) { button.classList.add("city-primary-action"); actionHost.appendChild(button); }
+    });
+    [...actionHost.querySelectorAll("button")].forEach((button) => {
+      if (!button.classList.contains("city-primary-action")) button.classList.add("city-secondary-action");
+    });
+    const labels = {
+      "city-collect-button":"🗑️ جمع‌آوری زباله",
+      "city-tree-button":"🌳 کاشت درخت · ۲۰ سکه",
+      "city-factory-button":"🏭 مدیریت کارخانه",
+      "city-station-button":"🚌 ایستگاه حمل‌ونقل · ۴۰ سکه",
+      "city-report-button":"📊 گزارش شهر"
+    };
+    Object.entries(labels).forEach(([id,label]) => {
+      const button=panel.querySelector("#"+id);
+      if(button) button.dataset.defaultLabel=label;
+    });
+  }
+
 
   const style = document.createElement("style");
   style.textContent = `
