@@ -1036,8 +1036,6 @@
     for(let i=0;i<9;i++){const x=300+i*560;const sx=x-cam;const moodColor=city.citizenHealth<35?"#777b83":city.happiness>75?["#4b9d72","#55a7b9","#7b9d52"][i%3]:["#4b83b7","#d17a55","#8a6bb0"][i%3];if(sx>-80&&sx<w+80)drawCitizen(sx,g,moodColor,i);}
     if(city.bus){const bx=city.bus.x-cam;if(bx>-160&&bx<w+160)drawBus({...city.bus,x:bx},g);}
     for(const car of city.cars){const sx=car.x-cam;if(sx>-110&&sx<w+110)drawCar({...car,x:sx},g);}
-    // دودهای باقی‌مانده پس از خاموشی کارخانه در باد حرکت می‌کنند و به‌آرامی محو می‌شوند.
-    for(const q of city.smokeParticles){const sx=q.x-cam;if(sx<-40||sx>w+40)continue;ctx.fillStyle=`rgba(83,94,99,${Math.max(0,Math.min(.34,q.life/q.max*.34))})`;ctx.beginPath();ctx.arc(sx,q.y,q.r,0,Math.PI*2);ctx.fill();}
     // آرایهٔ پنل‌های خورشیدی روی سقف ساختمان‌ها؛ سطح بالاتر پنل‌های بیشتری می‌سازد.
     if(city.solarLevel>0){for(let bx=520;bx<8800;bx+=Math.max(260,620-city.solarLevel*90)){const sx=bx-cam;if(sx>-80&&sx<w+80){ctx.save();ctx.translate(sx,g-118);ctx.fillStyle="#183d55";ctx.fillRect(0,0,56,14);ctx.strokeStyle="#79d8f4";ctx.lineWidth=1;for(let k=1;k<4;k++){ctx.beginPath();ctx.moveTo(k*14,0);ctx.lineTo(k*14,14);ctx.stroke();}ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(56,7);ctx.stroke();ctx.restore();}}}
     // اعلان تعاملی بالای نزدیک‌ترین زباله
@@ -1047,13 +1045,18 @@
     drawPlayer(px,py);
     // نشانگر نزدیک کارخانه
     if(Math.abs(city.x-1530)<210){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ شاخص‌ها را مدیریت کن",w/2,g-206);}
-    // ذرات دود مستقل از وضعیت روشن/خاموش کارخانه رسم می‌شوند؛ ذرات قبلی پس از خاموشی با باد محو می‌شوند.
+    // دود چندلایهٔ وابسته به آلودگی: هاله، تودهٔ اصلی و لایهٔ روشن؛ ذرات بعد از خاموشی نیز محو می‌شوند.
     for(const q of city.smokeParticles){
-      const sx=q.x-cam;if(sx<-50||sx>w+50)continue;
+      const sx=q.x-cam;if(sx<-65||sx>w+65)continue;
       const fade=clamp(q.life/Math.max(.1,q.max||5),0,1);
       const pollution=q.pollution??clamp(1-city.air/100,0,1);
-      ctx.fillStyle=`rgba(${Math.round(112+pollution*20)},${Math.round(125-pollution*35)},${Math.round(132-pollution*42)},${.22*fade})`;
-      ctx.beginPath();ctx.arc(sx,q.y,q.r,0,Math.PI*2);ctx.fill();
+      const alpha=(.12+pollution*.22)*fade;
+      const radius=Math.max(2,q.r);
+      const grad=ctx.createRadialGradient(sx-radius*.2,q.y-radius*.25,1,sx,q.y,radius*1.55);
+      grad.addColorStop(0,`rgba(${Math.round(185-pollution*70)},${Math.round(194-pollution*75)},${Math.round(198-pollution*78)},${alpha})`);
+      grad.addColorStop(.58,`rgba(${Math.round(125-pollution*48)},${Math.round(137-pollution*52)},${Math.round(145-pollution*52)},${alpha*.82})`);
+      grad.addColorStop(1,`rgba(75,82,88,0)`);
+      ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(sx,q.y,radius*1.35,radius,Math.sin(city.elapsed+q.x)*.18,0,Math.PI*2);ctx.fill();
     }
     // لایهٔ نور شب پس از رسم شهر اعمال می‌شود تا تمام ساختمان‌ها و خیابان واقعاً تاریک شوند.
     if(phaseInfo.light<.98){ctx.fillStyle=`rgba(8,15,38,${(1-phaseInfo.light)*.36})`;ctx.fillRect(0,0,w,h);}
@@ -1136,7 +1139,7 @@
     if(city.factoryOn && Math.random()<dt*(5-city.factoryFilterLevel*.9)){
       if(city.smokeParticles.length>130)city.smokeParticles.splice(0,city.smokeParticles.length-130);
       const pollution=1-city.air/100;
-      city.smokeParticles.push({x:2860+(Math.random()<.5?43:160),y:city.ground-215,vx:city.windDirection*(9+city.windSpeed*.45)+(Math.random()-.5)*7,vy:-(18+Math.random()*18),life:3.5+Math.random()*1.8,max:5.3,r:5+Math.random()*7,pollution});
+      city.smokeParticles.push({x:2860+(Math.random()<.5?43:160)+(Math.random()-.5)*5,y:city.ground-215,vx:city.windDirection*(10+city.windSpeed*.52)+(Math.random()-.5)*9,vy:-(20+Math.random()*22),life:4+Math.random()*2.2,max:6.2,r:6+Math.random()*9+pollution*4,pollution});
     }
     for(let i=city.smokeParticles.length-1;i>=0;i--){const q=city.smokeParticles[i];q.x+=(q.vx+city.windDirection*city.windSpeed*.18)*dt;q.y+=q.vy*dt;q.life-=dt;q.r+=dt*1.7;if(q.life<=0)city.smokeParticles.splice(i,1);}
     const minutes=(city.daySeconds/city.dayLength)*1440;

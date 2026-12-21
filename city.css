@@ -120,3 +120,8 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface #city-filter-button{background:linear-gradient(#4e9a83,#286653)!important}
 #city-interface #city-solar-button{background:linear-gradient(#d5a94b,#9b7029)!important;color:#1e2930!important}
 @media(max-width:700px){#city-interface .city-notice{top:105px;max-width:90vw;font-size:11px;padding:7px 10px}#city-interface #city-guide-x{min-height:34px!important}}
+
+/* نفس شهر — پوستهٔ تکمیلی هماهنگ با تصویر مرجع */
+#city-hud .city-title{border-radius:14px;background:linear-gradient(145deg,rgba(15,48,70,.94),rgba(11,29,45,.92));border:1px solid #c7e8ff66;box-shadow:0 8px 22px #06111c66}
+#city-exit-button{border-radius:11px;box-shadow:0 3px 0 #5c231d, inset 0 1px #ffffff55}
+#city-canvas{touch-action:none}
