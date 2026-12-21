@@ -117,33 +117,40 @@
     </aside>
     <div class="city-help">حرکت: A / D یا ← / → · پرش: Space · جمع‌آوری زباله: E · نقشه بزرگ، مأموریت‌های مرحله‌ای و ساخت‌وساز فعال‌اند</div>
   `;
-  shell.append(canvas, panel);
-  // رابط کاربری مرجع: پنج فرمان اصلی در نوار پایین، ابزارهای تکمیلی در حالت بازشونده.
-  const primaryActionIds = ["city-collect-button","city-tree-button","city-factory-button","city-station-button","city-report-button"];
-  const actionHost = panel.querySelector("#city-actions");
-  const collectAction = panel.querySelector("#city-collect-button");
-  if (actionHost && collectAction) actionHost.insertBefore(collectAction, actionHost.firstChild);
-  if (actionHost) {
-    primaryActionIds.forEach((id) => {
-      const button = panel.querySelector("#"+id);
-      if (button) { button.classList.add("city-primary-action"); actionHost.appendChild(button); }
+
+  // Rebuild the city toolbar from the existing functional controls; keep advanced tools accessible.
+  const actionBar = panel.querySelector("#city-actions");
+  if (actionBar) {
+    const collectAction = document.createElement("button");
+    collectAction.type = "button";
+    collectAction.id = "city-collect-desktop";
+    collectAction.className = "city-primary-action city-collect-action";
+    collectAction.innerHTML = '<span class="city-action-icon">♻️</span><span class="city-action-copy"><b>جمع‌آوری زباله</b><small>پاک‌سازی محله</small></span>';
+    actionBar.insertBefore(collectAction, actionBar.firstChild);
+    const primaryIds = ["city-collect-desktop","city-tree-button","city-factory-button","city-station-button","city-report-button"];
+    primaryIds.forEach((id) => {
+      const el = actionBar.querySelector("#" + id);
+      if (el) {
+        el.classList.add("city-primary-action");
+        if (id !== "city-collect-desktop") {
+          const label = el.textContent.trim();
+          const icon = id === "city-tree-button" ? "🌳" : id === "city-factory-button" ? "🏭" : id === "city-station-button" ? "🚌" : "📊";
+          el.innerHTML = `<span class="city-action-icon">${icon}</span><span class="city-action-copy"><b>${label.split("·")[0].trim()}</b><small>${id === "city-tree-button" ? "۲۰ سکه" : id === "city-station-button" ? "۴۰ سکه" : id === "city-factory-button" ? "کنترل آلودگی" : "آمار و عملکرد"}</small></span>`;
+        }
+      }
     });
-    [...actionHost.querySelectorAll("button")].forEach((button) => {
-      if (!button.classList.contains("city-primary-action")) button.classList.add("city-secondary-action");
+    const advanced = document.createElement("details");
+    advanced.className = "city-advanced-tools";
+    advanced.innerHTML = '<summary>ابزارهای بیشتر <span>＋</span></summary><div class="city-advanced-body"></div>';
+    const primary = new Set(primaryIds);
+    [...actionBar.children].forEach((el) => {
+      if (el.id && !primary.has(el.id)) advanced.querySelector(".city-advanced-body").appendChild(el);
     });
-    const labels = {
-      "city-collect-button":"🗑️ جمع‌آوری زباله",
-      "city-tree-button":"🌳 کاشت درخت · ۲۰ سکه",
-      "city-factory-button":"🏭 مدیریت کارخانه",
-      "city-station-button":"🚌 ایستگاه حمل‌ونقل · ۴۰ سکه",
-      "city-report-button":"📊 گزارش شهر"
-    };
-    Object.entries(labels).forEach(([id,label]) => {
-      const button=panel.querySelector("#"+id);
-      if(button) button.dataset.defaultLabel=label;
-    });
+    actionBar.appendChild(advanced);
+    collectAction.addEventListener("click", collectTrash);
   }
 
+  shell.append(canvas, panel);
 
   const style = document.createElement("style");
   style.textContent = `
@@ -261,6 +268,174 @@
     }
   `;
 
+
+  style.textContent += `
+    /* Canonical city layout v2: one grid, no competing absolute-position media layouts. */
+    #city-interface {
+      position:absolute !important; inset:0 !important; z-index:36 !important;
+      display:none; grid-template-rows:auto minmax(0,1fr) auto auto !important;
+      gap:clamp(7px,1.1vh,13px) !important; padding:clamp(8px,1vw,16px) !important;
+      box-sizing:border-box !important; pointer-events:none !important; overflow:hidden !important;
+      direction:rtl !important; isolation:isolate;
+    }
+    #city-interface[style*="display: block"], #city-interface[style*="display:flex"] { display:grid !important; }
+    #city-canvas { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; z-index:25 !important; }
+    #city-interface .city-topbar {
+      position:relative !important; inset:auto !important; grid-row:1 !important;
+      display:grid !important; grid-template-columns:minmax(110px, .85fr) minmax(0,4fr) auto !important;
+      align-items:center !important; gap:clamp(6px,.8vw,12px) !important;
+      width:100% !important; max-width:100% !important; min-width:0 !important;
+      padding:clamp(7px,.8vw,12px) !important; box-sizing:border-box !important;
+      background:linear-gradient(180deg,#164d79f2,#0d3154f2) !important;
+      border:1px solid #a9d9f4 !important; border-radius:16px !important;
+      box-shadow:0 7px 22px #061a3b55,inset 0 1px #ffffff55 !important;
+      pointer-events:auto !important; flex-wrap:nowrap !important;
+    }
+    #city-interface .city-brand { min-width:0 !important; display:flex !important; }
+    #city-interface .city-brand strong { font-size:clamp(13px,1.2vw,19px) !important; white-space:nowrap; }
+    #city-interface .city-metrics {
+      display:grid !important; grid-template-columns:repeat(5,minmax(70px,1fr)) !important;
+      gap:6px !important; min-width:0 !important; width:100% !important; overflow:visible !important;
+    }
+    #city-interface .city-metric {
+      min-width:0 !important; padding:6px 8px !important; gap:3px !important;
+      border:1px solid #ffffff28 !important; border-radius:10px !important;
+      background:linear-gradient(145deg,#ffffff1b,#ffffff08) !important;
+    }
+    #city-interface .city-metric span { font-size:clamp(9px,.75vw,11px) !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #city-interface .city-metric strong { font-size:clamp(12px,1vw,16px) !important; white-space:nowrap; }
+    #city-interface .city-metric:nth-child(n+6) { display:none !important; }
+    #city-interface .city-metric i { height:6px !important; }
+    #city-interface .city-save-controls { display:flex !important; flex-wrap:nowrap !important; gap:4px !important; }
+    #city-interface .city-save-controls button { min-height:34px !important; padding:5px 8px !important; font-size:10px !important; white-space:nowrap; }
+    #city-interface #city-actions-toggle { display:none !important; }
+    #city-interface .city-actions {
+      position:relative !important; inset:auto !important; grid-row:3 !important;
+      display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) auto !important;
+      align-items:stretch !important; gap:clamp(6px,.8vw,12px) !important;
+      width:100% !important; max-width:100% !important; max-height:none !important;
+      overflow:visible !important; padding:0 !important; border:0 !important;
+      border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+      pointer-events:auto !important;
+    }
+    #city-interface .city-actions > .city-primary-action {
+      display:flex !important; align-items:center !important; justify-content:flex-start !important;
+      gap:clamp(7px,.8vw,12px) !important; min-width:0 !important; min-height:68px !important;
+      padding:9px clamp(8px,1vw,15px) !important; box-sizing:border-box !important;
+      border:1px solid #d4ecff !important; border-radius:14px !important;
+      color:#fff !important; text-align:right !important; white-space:normal !important;
+      background:linear-gradient(180deg,#397fa7,#174c70) !important;
+      box-shadow:0 4px 0 #0c304b,0 7px 16px #061a3b55,inset 0 1px #ffffff55 !important;
+    }
+    #city-interface .city-actions > #city-tree-button { background:linear-gradient(#51a85c,#27683b) !important; }
+    #city-interface .city-actions > #city-factory-button { background:linear-gradient(#6d8295,#354c61) !important; }
+    #city-interface .city-actions > #city-station-button { background:linear-gradient(#378fba,#1b5b82) !important; }
+    #city-interface .city-actions > #city-report-button { background:linear-gradient(#527eae,#304f7d) !important; }
+    #city-interface .city-action-icon { flex:0 0 auto; font-size:clamp(23px,2.2vw,34px); filter:drop-shadow(0 2px 2px #0005); }
+    #city-interface .city-action-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    #city-interface .city-action-copy b { font-size:clamp(10px,.9vw,13px); line-height:1.5; }
+    #city-interface .city-action-copy small { color:#ffe58c; font-size:clamp(9px,.75vw,11px); font-weight:800; }
+    #city-interface .city-advanced-tools { position:relative; align-self:stretch; min-width:116px; pointer-events:auto; }
+    #city-interface .city-advanced-tools summary {
+      height:100%; min-height:68px; display:flex; align-items:center; justify-content:center; gap:5px;
+      padding:8px; box-sizing:border-box; border:1px solid #b9d8e9; border-radius:13px;
+      color:#fff; font-size:11px; font-weight:800; cursor:pointer;
+      background:linear-gradient(#445f73,#263f54); box-shadow:0 4px 0 #172c3c;
+      list-style:none;
+    }
+    #city-interface .city-advanced-tools summary::-webkit-details-marker { display:none; }
+    #city-interface .city-advanced-body {
+      position:absolute; bottom:calc(100% + 8px); right:0; z-index:85;
+      display:grid; grid-template-columns:repeat(2,minmax(150px,1fr)); gap:6px;
+      width:min(430px,80vw); max-height:42vh; overflow:auto; padding:10px;
+      border:1px solid #b9d8e9; border-radius:13px; background:#102b3bf2;
+      box-shadow:0 12px 34px #0008;
+    }
+    #city-interface .city-advanced-body > * { min-width:0; }
+    #city-interface .city-advanced-body button { min-height:38px; padding:7px 9px; border:1px solid #ffffff35; border-radius:9px; background:#28634d; color:#fff; font-size:11px; font-weight:800; }
+    #city-interface .city-advanced-body span { grid-column:1/-1; max-width:none !important; }
+    #city-interface .city-progression {
+      position:absolute !important; top:calc(clamp(72px,10vh,104px) + 10px) !important;
+      right:clamp(8px,1vw,16px) !important; left:auto !important;
+      bottom:auto !important; width:clamp(190px,18vw,250px) !important;
+      max-height:min(42vh,360px) !important; z-index:32 !important;
+      border:1px solid #d4e8ef !important; border-radius:14px !important;
+      background:linear-gradient(160deg,#16445beF,#0b2639f2) !important;
+      box-shadow:0 8px 24px #06182b66 !important; pointer-events:auto !important;
+    }
+    #city-interface .city-progression-toggle { position:absolute !important; top:calc(clamp(72px,10vh,104px) + 12px) !important; right:10px !important; z-index:34 !important; }
+    #city-interface .city-help {
+      position:relative !important; inset:auto !important; grid-row:4 !important;
+      justify-self:center !important; transform:none !important; max-width:100% !important;
+      padding:5px 12px !important; font-size:10px !important; white-space:normal !important;
+      text-align:center !important; pointer-events:none !important;
+    }
+    #city-interface .city-touch {
+      position:absolute !important; left:10px !important; right:auto !important;
+      bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important;
+      z-index:33 !important; pointer-events:auto !important;
+    }
+    #city-interface .city-notice {
+      position:absolute !important; top:calc(clamp(72px,10vh,104px) + 10px) !important;
+      left:12px !important; right:auto !important; transform:none !important;
+      width:max-content !important; max-width:min(320px,36vw) !important;
+      padding:7px 10px !important; font-size:11px !important; z-index:34 !important;
+    }
+    #city-interface .city-report, #city-interface .city-guide-overlay { z-index:100 !important; }
+    @media (max-width:1100px) {
+      #city-interface .city-topbar { grid-template-columns:minmax(0,1fr) auto !important; }
+      #city-interface .city-brand { display:none !important; }
+      #city-interface .city-metrics { grid-column:1; grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+      #city-interface .city-save-controls { grid-column:2; grid-row:1; }
+      #city-interface .city-save-controls button { font-size:9px !important; padding:4px 6px !important; }
+      #city-interface .city-actions { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+      #city-interface .city-advanced-tools { grid-column:1/-1; }
+      #city-interface .city-advanced-tools summary { min-height:38px; }
+      #city-interface .city-progression { width:190px !important; max-height:30vh !important; }
+    }
+    @media (max-width:700px) {
+      #city-interface { grid-template-rows:auto minmax(0,1fr) auto !important; padding:5px !important; gap:5px !important; }
+      #city-interface .city-topbar { grid-template-columns:minmax(0,1fr) !important; padding:5px !important; }
+      #city-interface .city-metrics { grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:3px !important; }
+      #city-interface .city-metric { padding:4px 3px !important; }
+      #city-interface .city-metric span { font-size:8px !important; }
+      #city-interface .city-metric strong { font-size:10px !important; }
+      #city-interface .city-save-controls { display:none !important; }
+      #city-interface .city-actions { grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:4px !important; }
+      #city-interface .city-actions > .city-primary-action { min-height:56px !important; padding:5px 3px !important; flex-direction:column !important; justify-content:center !important; gap:1px !important; text-align:center !important; }
+      #city-interface .city-action-icon { font-size:20px !important; }
+      #city-interface .city-action-copy { align-items:center; gap:0; }
+      #city-interface .city-action-copy b { font-size:8px !important; }
+      #city-interface .city-action-copy small { font-size:7px !important; }
+      #city-interface .city-advanced-tools { grid-column:1/-1; }
+      #city-interface .city-advanced-tools summary { min-height:30px; font-size:9px; }
+      #city-interface .city-progression { display:none !important; }
+      #city-interface .city-progression.city-progression-open { display:block !important; top:78px !important; right:6px !important; width:min(230px,62vw) !important; max-height:32vh !important; }
+      #city-interface .city-progression-toggle { display:block !important; top:74px !important; right:6px !important; }
+      #city-interface .city-help { display:none !important; }
+      #city-interface .city-touch { bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important; }
+      #city-interface .city-joystick { width:74px !important; height:74px !important; }
+      #city-interface .city-joystick-ring { width:68px !important; height:68px !important; }
+      #city-interface .city-joystick-knob { width:32px !important; height:32px !important; }
+      #city-interface .city-touch-actions button { min-width:56px !important; min-height:44px !important; padding:5px !important; font-size:10px !important; }
+      #city-interface .city-notice { top:76px !important; left:6px !important; max-width:38vw !important; font-size:9px !important; }
+    }
+    @media (max-width:390px) {
+      #city-interface .city-metric span { font-size:7px !important; }
+      #city-interface .city-metric strong { font-size:9px !important; }
+      #city-interface .city-action-copy b { font-size:7px !important; }
+      #city-interface .city-actions > .city-primary-action { min-height:52px !important; }
+    }
+    @media (max-height:520px) and (orientation:landscape) {
+      #city-interface { gap:4px !important; padding:5px !important; }
+      #city-interface .city-topbar { padding:4px !important; }
+      #city-interface .city-metric { padding:3px 5px !important; }
+      #city-interface .city-actions > .city-primary-action { min-height:48px !important; }
+      #city-interface .city-progression { max-height:24vh !important; }
+      #city-interface .city-touch { bottom:58px !important; }
+    }
+  `;
+
   document.head.appendChild(style);
 
   const fa = (n) => new Intl.NumberFormat("fa-IR").format(Math.round(n));
@@ -322,7 +497,7 @@
     const clean=$("city-clean-air-button");
     if(clean){clean.disabled=!city.eventStarted||city.missions.cleanAir;clean.textContent=city.missions.cleanAir?"پاک‌سازی هوا انجام شد ✓":"پاک‌سازی هوا · مأموریت +۱۵";}
     const factory=$("city-factory-button");
-    if(factory){factory.textContent=city.factoryOn?"خاموش‌کردن کارخانه‌ها":"روشن‌کردن کارخانه‌ها";factory.setAttribute("aria-pressed",String(!city.factoryOn));}
+    if(factory){const label=factory.querySelector(".city-action-copy b");if(label)label.textContent=city.factoryOn?"مدیریت کارخانه‌ها":"کارخانه‌ها خاموش‌اند";else factory.textContent=city.factoryOn?"خاموش‌کردن کارخانه‌ها":"روشن‌کردن کارخانه‌ها";factory.setAttribute("aria-pressed",String(!city.factoryOn));}
   }
   function showCityNotice(message, severity="good") {
     const el=$("city-notice"); if(!el)return;
@@ -369,8 +544,8 @@
     if($("city-happiness-bar"))$("city-happiness-bar").style.width=`${city.happiness}%`;
     $("city-air-bar").style.background = city.air < 40 ? "#ef7770" : city.air < 65 ? "#e9bd65" : "#8ed66e";
     $("city-health-bar").style.background = city.citizenHealth < 40 ? "#ef7770" : "#8ed66e";
-    $("city-tree-button").textContent = `کاشت درخت (۲۰ سکه) · ${fa(city.plantedTrees)} کاشته‌شده` ;
-    $("city-station-button").textContent = city.stationBuilt ? "ایستگاه حمل‌ونقل ساخته شد ✓" : "ساخت ایستگاه حمل‌ونقل (۴۰ سکه)";
+    {const treeLabel=$("city-tree-button").querySelector(".city-action-copy b");if(treeLabel)treeLabel.textContent=`کاشت درخت · ${fa(city.plantedTrees)} عدد`;else $("city-tree-button").textContent = `کاشت درخت (۲۰ سکه) · ${fa(city.plantedTrees)} کاشته‌شده`; }
+    {const stationLabel=$("city-station-button").querySelector(".city-action-copy b");if(stationLabel)stationLabel.textContent=city.stationBuilt?"ایستگاه ساخته شد ✓":"حمل‌ونقل عمومی";else $("city-station-button").textContent = city.stationBuilt ? "ایستگاه حمل‌ونقل ساخته شد ✓" : "ساخت ایستگاه حمل‌ونقل (۴۰ سکه)";}
     $("city-station-button").disabled = city.stationBuilt || city.budget < 40;
     $("city-traffic-button").disabled = city.eventStarted || city.trafficAdded >= 18;
     $("city-tree-button").disabled = city.budget < 20;
