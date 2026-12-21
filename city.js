@@ -1047,6 +1047,14 @@
     drawPlayer(px,py);
     // نشانگر نزدیک کارخانه
     if(Math.abs(city.x-1530)<210){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ شاخص‌ها را مدیریت کن",w/2,g-206);}
+    // ذرات دود مستقل از وضعیت روشن/خاموش کارخانه رسم می‌شوند؛ ذرات قبلی پس از خاموشی با باد محو می‌شوند.
+    for(const q of city.smokeParticles){
+      const sx=q.x-cam;if(sx<-50||sx>w+50)continue;
+      const fade=clamp(q.life/Math.max(.1,q.max||5),0,1);
+      const pollution=q.pollution??clamp(1-city.air/100,0,1);
+      ctx.fillStyle=`rgba(${Math.round(112+pollution*20)},${Math.round(125-pollution*35)},${Math.round(132-pollution*42)},${.22*fade})`;
+      ctx.beginPath();ctx.arc(sx,q.y,q.r,0,Math.PI*2);ctx.fill();
+    }
     // لایهٔ نور شب پس از رسم شهر اعمال می‌شود تا تمام ساختمان‌ها و خیابان واقعاً تاریک شوند.
     if(phaseInfo.light<.98){ctx.fillStyle=`rgba(8,15,38,${(1-phaseInfo.light)*.36})`;ctx.fillRect(0,0,w,h);}
     if(phaseInfo.key==="night"||phaseInfo.key==="twilight"){
@@ -1127,7 +1135,8 @@
     // تولید ذرات دود فقط هنگام روشن بودن کارخانه؛ ذرات قبلی با باد جابه‌جا و محو می‌شوند.
     if(city.factoryOn && Math.random()<dt*(5-city.factoryFilterLevel*.9)){
       if(city.smokeParticles.length>130)city.smokeParticles.splice(0,city.smokeParticles.length-130);
-      city.smokeParticles.push({x:2860+(Math.random()<.5?43:160),y:city.ground-215,vx:city.windDirection*(9+city.windSpeed*.45)+(Math.random()-.5)*7,vy:-(18+Math.random()*18),life:3.5+Math.random()*1.8,max:5.3,r:5+Math.random()*7});
+      const pollution=1-city.air/100;
+      city.smokeParticles.push({x:2860+(Math.random()<.5?43:160),y:city.ground-215,vx:city.windDirection*(9+city.windSpeed*.45)+(Math.random()-.5)*7,vy:-(18+Math.random()*18),life:3.5+Math.random()*1.8,max:5.3,r:5+Math.random()*7,pollution});
     }
     for(let i=city.smokeParticles.length-1;i>=0;i--){const q=city.smokeParticles[i];q.x+=(q.vx+city.windDirection*city.windSpeed*.18)*dt;q.y+=q.vy*dt;q.life-=dt;q.r+=dt*1.7;if(q.life<=0)city.smokeParticles.splice(i,1);}
     const minutes=(city.daySeconds/city.dayLength)*1440;
@@ -1155,6 +1164,13 @@
       else if(airBand>city.noticeBand)showCityNotice("🍃 خبر خوب: کیفیت هوا در حال بهبود است.","good");
       else showCityNotice("⚠️ کیفیت هوا رو به کاهش است؛ منابع آلودگی را کنترل کن.","warning");
       city.noticeBand=airBand;
+    }
+    // هشدارهای منبع‌محور فقط هنگام عبور از آستانه نمایش داده می‌شوند تا مزاحم بازی نشوند.
+    const sourceBand=city.factoryOn&&city.factoryCount>=4?1:city.cars.length>=12?2:0;
+    if(sourceBand!==city.sourceWarningBand){
+      if(sourceBand===1)showCityNotice("🏭 هشدار: دود کارخانه بالاست؛ خاموشش کن یا فیلتر را ارتقا بده.","warning");
+      else if(sourceBand===2)showCityNotice("🚗 هشدار: ترافیک سنگین باعث افزایش آلودگی شده است.","warning");
+      city.sourceWarningBand=sourceBand;
     }
     // سطح ساختمان‌ها اثر پیوسته دارد؛ ارتقاها فقط تزئینی نیستند.
     for(const b of city.buildings||[]){
