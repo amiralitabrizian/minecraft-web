@@ -105,3 +105,18 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface #city-xp-bar{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#8de0a0,#e5d879);transition:width .25s ease}
 #city-interface .city-level small{font-size:9px;color:#c5d9dc}
 @media(max-width:700px){#city-interface .city-level{min-width:115px;margin-top:2px}#city-interface .city-level b{font-size:9px}}
+
+/* v45 — smoke, clean energy, mission notices and interaction feedback */
+#city-interface .city-notice{position:absolute;z-index:58;top:118px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);padding:10px 16px;border:1px solid #ffffff55;border-radius:13px;background:rgba(17,57,65,.96);color:#fff;font:800 13px/1.8 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 10px 30px #0006;pointer-events:none}
+#city-interface .city-notice[hidden]{display:none}
+#city-interface .city-notice[data-severity="danger"]{background:rgba(126,37,42,.97);border-color:#ff9b86}
+#city-interface .city-notice[data-severity="warning"]{background:rgba(119,78,25,.97);border-color:#f5d17b}
+#city-interface .city-notice-show{animation:cityNoticeEnter .28s ease-out}
+@keyframes cityNoticeEnter{from{opacity:0;transform:translate(-50%,-12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+#city-interface .city-actions button:disabled{opacity:.48;filter:grayscale(.45);cursor:not-allowed}
+#city-interface #city-collect-button.city-collect-ready{background:linear-gradient(#2c9b65,#176341)!important;box-shadow:0 0 0 3px #8ee6a044,0 5px 16px #0006;animation:cityCollectPulse 1s ease-in-out infinite alternate}
+@keyframes cityCollectPulse{to{filter:brightness(1.2);transform:translateY(-2px)}}
+#city-interface #city-guide-x{margin-inline-start:auto;width:34px;min-width:34px;padding:2px!important;font-size:23px!important;line-height:1;background:#8b4141!important;color:#fff!important}
+#city-interface #city-filter-button{background:linear-gradient(#4e9a83,#286653)!important}
+#city-interface #city-solar-button{background:linear-gradient(#d5a94b,#9b7029)!important;color:#1e2930!important}
+@media(max-width:700px){#city-interface .city-notice{top:105px;max-width:90vw;font-size:11px;padding:7px 10px}#city-interface #city-guide-x{min-height:34px!important}}
