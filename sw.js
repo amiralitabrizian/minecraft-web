@@ -1,8 +1,9 @@
 "use strict";
-const CACHE_NAME = "minecraft-web-v67";
+const CACHE_NAME = "minecraft-web-v31";
 const FILES_TO_CACHE = [
   "./", "./index.html", "./style.css", "./city.css", "./feedback.js", "./world.js",
   "./script.js", "./survival.js", "./community.js", "./city.js", "./manifest.json",
+  "./fonts/NotoSansArabic-Regular.ttf", "./fonts/NotoSansArabic-Bold.ttf",
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES_TO_CACHE)));

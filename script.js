@@ -52,9 +52,20 @@
   const Systems = window.MinecraftSystems;
   const { TOOL_INFO, RECIPES, ITEM_NAMES, FOOD_VALUES, SMELT_RECIPES, BLOCK_HARDNESS, GameClock, MobSystem, furnaceState, updateFurnace } = Systems;
   // A persistent landmark that connects the block world to the city module.
-  const CITY_PORTAL_X = 900;
+  const CITY_PORTAL_X = 2400;
   function isNearCityPortal() {
     return Math.abs((player?.x || 0) - CITY_PORTAL_X) < 132;
+  }
+  function updateCityPortalAccess() {
+    const button = document.getElementById("menu-city-button");
+    const hint = document.getElementById("city-portal-hint");
+    const near = isNearCityPortal();
+    if (button) {
+      button.disabled = !near;
+      button.textContent = near ? "🌿 ورود به نفس شهر" : "🌿 نفس شهر 🔒";
+      button.setAttribute("aria-label", near ? "ورود به نفس شهر" : "برای ورود، دروازه را در دنیا پیدا کن");
+    }
+    if (hint) hint.textContent = near ? "دروازه پیدا شد؛ کلید G را بزن یا وارد شهر شو" : "در دنیا دنبال دروازه بگرد";
   }
   function enterCityFromPortal() {
     if (!isNearCityPortal()) return false;
@@ -1547,6 +1558,7 @@
   }
 
   function render() {
+    updateCityPortalAccess();
     const width = gameShell.clientWidth;
     const height = gameShell.clientHeight;
     const minutes = clock.minutes;
@@ -1670,28 +1682,28 @@
         ctx.fillStyle = glow; ctx.fillRect(portalX - 110, portalY - 175, 220, 180);
         ctx.restore();
         // Block-built frame
-        const bx = portalX - 43, by = portalY - 126;
-        ctx.fillStyle = "#244f50"; ctx.fillRect(bx - 9, by - 9, 104, 139);
-        ctx.fillStyle = "#4e9b78"; ctx.fillRect(bx, by, 86, 121);
-        ctx.fillStyle = "#a6e8b1"; ctx.fillRect(bx + 9, by + 9, 68, 103);
-        ctx.fillStyle = "#174b59"; ctx.fillRect(bx + 17, by + 17, 52, 87);
-        const shimmer = ctx.createLinearGradient(bx, by, bx + 86, by + 121);
+        const bx = portalX - 48, by = portalY - 142;
+        ctx.fillStyle = "#244f50"; ctx.fillRect(bx - 11, by - 10, 116, 157);
+        ctx.fillStyle = "#4e9b78"; ctx.fillRect(bx, by, 94, 139);
+        ctx.fillStyle = "#a6e8b1"; ctx.fillRect(bx + 9, by + 9, 76, 121);
+        ctx.fillStyle = "#174b59"; ctx.fillRect(bx + 18, by + 18, 58, 103);
+        const shimmer = ctx.createLinearGradient(bx, by, bx + 94, by + 139);
         shimmer.addColorStop(0, `rgba(75,255,206,${.28 + pulse * .28})`);
         shimmer.addColorStop(.5, `rgba(31,177,190,${.48 + pulse * .2})`);
         shimmer.addColorStop(1, `rgba(12,90,126,${.55 + pulse * .2})`);
-        ctx.fillStyle = shimmer; ctx.fillRect(bx + 17, by + 17, 52, 87);
+        ctx.fillStyle = shimmer; ctx.fillRect(bx + 18, by + 18, 58, 103);
         for (let i = 0; i < 7; i++) {
-          const py = by + 20 + ((performance.now() * (.025 + i * .001) + i * 19) % 78);
+          const py = by + 22 + ((performance.now() * (.025 + i * .001) + i * 19) % 94);
           ctx.fillStyle = `rgba(205,255,226,${.45 + .5 * Math.sin(performance.now() * .004 + i) ** 2})`;
-          ctx.fillRect(bx + 22 + ((i * 13) % 38), py, 3, 5);
+          ctx.fillRect(bx + 24 + ((i * 13) % 42), py, 3, 5);
         }
-        ctx.fillStyle = "#f1fff7"; ctx.textAlign = "center"; ctx.font = "bold 13px Tahoma,Arial,sans-serif";
+        ctx.fillStyle = "#f1fff7"; ctx.textAlign = "center"; ctx.font = "bold 15px NotoGame, Tahoma,Arial,sans-serif";
         ctx.shadowColor = "#073c37"; ctx.shadowBlur = 7;
         ctx.fillText("ورود به نفس شهر", portalX, by - 18);
         ctx.shadowBlur = 0;
         if (isNearCityPortal()) {
           ctx.fillStyle = "#102c35dd"; ctx.fillRect(portalX - 96, by - 48, 192, 22);
-          ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px Tahoma,Arial,sans-serif";
+          ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px NotoGame, Tahoma,Arial,sans-serif";
           ctx.fillText("برای ورود کلید G را بزن", portalX, by - 33);
         }
         ctx.restore();

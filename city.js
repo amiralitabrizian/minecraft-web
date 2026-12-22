@@ -195,7 +195,7 @@
     <section id="city-trash-game" class="city-report city-skill-game" hidden role="dialog" aria-modal="true" aria-label="تفکیک زباله">
       <div class="city-report-card city-skill-card">
         <div class="city-report-heading"><h2>♻️ عملیات پاک‌سازی شهر</h2><button type="button" data-trash-close aria-label="بستن">×</button></div>
-        <div class="trash-item-card"><span id="trash-game-icon" aria-hidden="true">♻️</span><p id="trash-game-item">زباله را در سطل درست قرار بده.</p></div><div class="trash-sort-bins"><button type="button" data-bin="plastic"><span>🧴</span><b>پلاستیک</b><small>بطری و بسته‌بندی</small></button><button type="button" data-bin="paper"><span>📄</span><b>کاغذ</b><small>روزنامه و مقوا</small></button><button type="button" data-bin="metal"><span>🥫</span><b>فلز</b><small>قوطی و کنسرو</small></button><button type="button" data-bin="organic"><span>🍃</span><b>پسماند تر</b><small>پوست میوه و غذا</small></button><button type="button" data-bin="glass"><span>🍾</span><b>شیشه</b><small>ظرف شیشه‌ای</small></button><button type="button" data-bin="dry"><span>🗑️</span><b>پسماند خشک</b><small>مواد غیرقابل‌بازیافت</small></button></div>
+        <div class="trash-item-card"><span id="trash-game-icon" aria-hidden="true">♻️</span><div><strong class="trash-item-kicker">زبالهٔ پیدا شده</strong><p id="trash-game-item">زباله را در سطل درست قرار بده.</p></div></div><div class="trash-sort-bins"><button type="button" data-bin="plastic"><span>🧴</span><b>پلاستیک</b><small>بطری و بسته‌بندی</small></button><button type="button" data-bin="paper"><span>📄</span><b>کاغذ</b><small>روزنامه و مقوا</small></button><button type="button" data-bin="metal"><span>🥫</span><b>فلز</b><small>قوطی و کنسرو</small></button><button type="button" data-bin="organic"><span>🍃</span><b>پسماند تر</b><small>پوست میوه و غذا</small></button><button type="button" data-bin="glass"><span>🍾</span><b>شیشه</b><small>ظرف شیشه‌ای</small></button><button type="button" data-bin="dry"><span>🗑️</span><b>پسماند خشک</b><small>مواد غیرقابل‌بازیافت</small></button></div>
         <p id="trash-game-feedback" class="skill-feedback" aria-live="polite">با انتخاب سطل درست، پاکیزگی و XP می‌گیری.</p>
       </div>
     </section>`);
@@ -212,7 +212,7 @@
     .city-build-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;margin:6px 0;border-radius:8px;background:#ffffff10}.city-build-card button{background:#397b65;color:white;border:0;border-radius:7px;padding:6px 8px;font-weight:bold}.city-build-card button:disabled{opacity:.4}
     .city-minimap{width:100%;height:88px;border-radius:8px;background:#263f4a;border:1px solid #ffffff33}.city-achievements{margin-top:10px;padding-top:8px;border-top:1px solid #ffffff25}.city-achievements>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.city-achievements span{padding:4px 6px;border-radius:7px;background:#ffffff0b;color:#9eafb8;font-size:10px}.city-achievements span.earned{background:#356e4b;color:#f1ffe7}.city-district-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.city-district-list span{padding:4px 6px;border-radius:6px;background:#ffffff12}.city-district-list .locked{opacity:.45}
     @media(max-width:760px){.city-progression{top:auto;bottom:92px;left:8px;width:min(250px,58vw);max-height:34vh;padding:8px}.city-topbar{flex-wrap:wrap;gap:6px}.city-metrics{overflow-x:auto;max-width:100%;order:3}.city-brand{min-width:80px}.city-save-controls{margin-right:auto}.city-progression-head{font-size:11px}.city-level-title{font-size:14px}}
-    #city-interface{display:none;position:absolute;inset:0;z-index:36;pointer-events:none;direction:rtl;font-family:Vazirmatn,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;color:#f8fafc}
+    #city-interface{display:none;position:absolute;inset:0;z-index:36;pointer-events:none;direction:rtl;font-family:Vazirmatn,"Noto Sans Arabic","Noto Naskh Arabic",NotoGame,Tahoma,Arial,sans-serif;color:#f8fafc}
     #city-interface button{pointer-events:auto;font-family:inherit;cursor:pointer}
     .trash-item-card{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:10px 0 14px;border-radius:14px;background:linear-gradient(135deg,#e8f5e9,#d9edf0);color:#173b36;border:1px solid #b9d9c8}
     #trash-game-icon{font-size:38px;filter:drop-shadow(0 3px 2px #173b3622)}
@@ -245,17 +245,17 @@
     @media(max-width:700px){.city-actions{max-height:30vh;overflow:auto}.city-topbar{left:5px;right:5px;top:5px;padding:7px;gap:6px}.city-brand{min-width:72px}.city-brand strong{font-size:15px}.city-brand small{display:none}.city-metrics{gap:5px}.city-metric{min-width:0;flex:1}.city-metric span{font-size:9px}.city-metric strong{font-size:11px}.city-ui-button{font-size:10px;padding:7px}.city-actions{top:75px;right:6px;gap:5px}.city-actions button{font-size:10px;padding:7px}.city-actions span{font-size:10px;max-width:190px}.city-touch{display:flex}.city-help{bottom:8px;left:auto;right:8px;transform:none;max-width:calc(100% - 180px);white-space:normal;font-size:9px}}
     .city-save-controls{display:flex;gap:5px;flex-wrap:wrap}.city-save-controls button{white-space:nowrap}
     @media(max-height:430px) and (orientation:landscape){.city-topbar{padding:5px}.city-actions{top:64px}.city-help{bottom:5px}.city-touch{bottom:5px}.city-touch button{min-height:40px}}
-    .city-guide-overlay{position:absolute;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:#06131ddd;backdrop-filter:blur(7px);pointer-events:auto}.city-guide-overlay[hidden]{display:none}.city-guide-card{width:min(520px,94vw);padding:20px;border:2px solid #9edb8b;border-radius:20px;background:linear-gradient(145deg,#173b4c,#0b202e);color:#f5fbff;box-shadow:0 24px 80px #000b;text-align:center}.city-guide-head,.city-guide-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}.city-guide-head{color:#c9f5a8;font-weight:800}.city-guide-card h2{margin:16px 0 8px;color:#e5f6c9}.city-guide-art{height:130px;margin:12px 0;border-radius:14px;background:linear-gradient(#8bc7df 0 65%,#5a9a62 65%);display:flex;align-items:end;justify-content:center;gap:22px;padding-bottom:18px;font-size:42px}.city-guide-art .guide-key{font:bold 20px Tahoma;background:#142b3a;color:#fff;padding:9px 14px;border:2px solid #fff;border-radius:9px}.city-guide-card p{font-size:15px;line-height:2;min-height:58px}.city-guide-card button{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:bold;cursor:pointer;background:#3d8060;color:#fff}.city-guide-close{width:100%;margin-top:12px;background:#d39a3c!important;color:#17212b!important}.city-guide-actions{justify-content:space-between}.city-progression-toggle{display:none;position:absolute;right:8px;top:76px;z-index:36;border:1px solid #ffffff44;border-radius:9px;background:#102b3aee;color:#fff;padding:8px 11px;font-weight:bold}
+    .city-guide-overlay{position:absolute;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:#06131ddd;backdrop-filter:blur(7px);pointer-events:auto}.city-guide-overlay[hidden]{display:none}.city-guide-card{width:min(520px,94vw);padding:20px;border:2px solid #9edb8b;border-radius:20px;background:linear-gradient(145deg,#173b4c,#0b202e);color:#f5fbff;box-shadow:0 24px 80px #000b;text-align:center}.city-guide-head,.city-guide-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}.city-guide-head{color:#c9f5a8;font-weight:800}.city-guide-card h2{margin:16px 0 8px;color:#e5f6c9}.city-guide-art{height:130px;margin:12px 0;border-radius:14px;background:linear-gradient(#8bc7df 0 65%,#5a9a62 65%);display:flex;align-items:end;justify-content:center;gap:22px;padding-bottom:18px;font-size:42px}.city-guide-art .guide-key{font:bold 20px NotoGame,Tahoma;background:#142b3a;color:#fff;padding:9px 14px;border:2px solid #fff;border-radius:9px}.city-guide-card p{font-size:15px;line-height:2;min-height:58px}.city-guide-card button{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:bold;cursor:pointer;background:#3d8060;color:#fff}.city-guide-close{width:100%;margin-top:12px;background:#d39a3c!important;color:#17212b!important}.city-guide-actions{justify-content:space-between}.city-progression-toggle{display:none;position:absolute;right:8px;top:76px;z-index:36;border:1px solid #ffffff44;border-radius:9px;background:#102b3aee;color:#fff;padding:8px 11px;font-weight:bold}
     .city-quiz-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.city-quiz-nav button{position:static!important;width:auto!important;flex:1;min-height:44px!important;margin:0!important}.city-quiz-progress{color:#c9f5a8;font-weight:bold;font-size:13px}
     @media(max-width:700px){.city-progression{display:none;left:auto;right:7px;top:116px;bottom:auto;width:min(280px,86vw);max-height:55%;z-index:45}.city-progression.city-progression-open{display:block}.city-progression-toggle{display:block}.city-topbar{right:5px;left:5px;top:5px;padding:5px;gap:4px}.city-brand{display:none}.city-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.city-metric{padding:4px 5px;min-height:34px}.city-metric span{font-size:8px}.city-metric strong{font-size:10px}.city-metric i{height:3px}.city-save-controls{display:flex;flex-wrap:wrap;gap:3px}.city-save-controls button{font-size:9px;padding:5px 6px}.city-actions{top:82px;right:6px;left:auto;max-width:calc(100vw - 12px);max-height:42vh;overflow:auto;padding:7px}.city-actions:not(.city-actions-open){display:none}.city-actions-toggle{display:block;top:82px;left:7px;right:auto;font-size:10px;padding:7px 9px}.city-help{display:none}.city-touch{bottom:7px}.city-touch-actions button{min-height:44px;font-size:11px}.city-guide-card{padding:13px}.city-guide-art{height:100px;font-size:32px}.city-quiz-overlay .city-report-card{overflow:hidden}.city-quiz-question{min-height:230px}.city-quiz-option{line-height:1.6}}
     @media(max-width:700px) and (orientation:landscape){.city-topbar{max-width:calc(100% - 10px)}.city-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}.city-actions{top:70px;max-width:245px}.city-actions-toggle{top:70px}.city-progression-toggle{top:70px}.city-progression{top:108px}}
 
   `;
   style.textContent += `
-    .city-skill-game{z-index:75;background:#061521eF;backdrop-filter:blur(5px)}.city-skill-card{width:min(560px,95vw);border:2px solid #7fc99a;background:linear-gradient(145deg,#183f50,#0d2432)}.skill-stage{margin:12px 0;padding:14px;border:1px solid #ffffff28;border-radius:12px;background:#ffffff0b}.skill-stage p{margin:7px 0;color:#cce0e6}.factory-circuit,.factory-valves,.trash-sort-bins{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.factory-circuit button,.factory-valves button,.trash-sort-bins button,.skill-primary,#factory-pressure-stop{min-height:44px;padding:10px 16px;border:1px solid #ffffff40;border-radius:10px;background:#285b72;color:#fff;font: bold 14px Tahoma}.factory-circuit button.done,.factory-valves button.done{background:#277447;border-color:#9ce5ac}.pressure-track{height:22px;position:relative;margin:20px 0;background:linear-gradient(90deg,#bd5353 0 40%,#58bd70 40% 62%,#bd5353 62%);border:2px solid #d7e6eb;border-radius:12px;overflow:hidden}.pressure-track b{position:absolute;top:0;bottom:0;width:5px;background:#fff;box-shadow:0 0 8px #fff;left:0}.skill-feedback{min-height:26px;padding:8px;border-radius:8px;background:#ffffff12;color:#e4f3e8}.skill-primary{width:100%;background:#347d54}.trash-sort-bins button{flex:1 1 42%;font-size:13px}.city-building-label{display:none}.city-xp-track{position:relative}.city-xp-track b.xp-pulse{animation:xpPulse .65s ease}.city-xp-float{position:relative;display:inline-block;margin-right:10px;opacity:0;pointer-events:none;color:#d8ff9c;font:bold 12px Tahoma;text-shadow:0 1px 4px #102b3a}.city-xp-float.show{animation:xpFloat 1.15s ease forwards}@keyframes xpFloat{0%{opacity:0;transform:translateY(8px)}18%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}@keyframes xpPulse{50%{filter:brightness(1.8);box-shadow:0 0 12px #c5ff9a}}
+    .city-skill-game{z-index:75;background:#061521eF;backdrop-filter:blur(5px)}.city-skill-card{width:min(560px,95vw);border:2px solid #7fc99a;background:linear-gradient(145deg,#183f50,#0d2432)}.skill-stage{margin:12px 0;padding:14px;border:1px solid #ffffff28;border-radius:12px;background:#ffffff0b}.skill-stage p{margin:7px 0;color:#cce0e6}.factory-circuit,.factory-valves,.trash-sort-bins{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.factory-circuit button,.factory-valves button,.trash-sort-bins button,.skill-primary,#factory-pressure-stop{min-height:44px;padding:10px 16px;border:1px solid #ffffff40;border-radius:10px;background:#285b72;color:#fff;font: bold 14px NotoGame,Tahoma}.factory-circuit button.done,.factory-valves button.done{background:#277447;border-color:#9ce5ac}.pressure-track{height:22px;position:relative;margin:20px 0;background:linear-gradient(90deg,#bd5353 0 40%,#58bd70 40% 62%,#bd5353 62%);border:2px solid #d7e6eb;border-radius:12px;overflow:hidden}.pressure-track b{position:absolute;top:0;bottom:0;width:5px;background:#fff;box-shadow:0 0 8px #fff;left:0}.skill-feedback{min-height:26px;padding:8px;border-radius:8px;background:#ffffff12;color:#e4f3e8}.skill-primary{width:100%;background:#347d54}.trash-sort-bins button{flex:1 1 42%;font-size:13px}.city-building-label{display:none}.city-xp-track{position:relative}.city-xp-track b.xp-pulse{animation:xpPulse .65s ease}.city-xp-float{position:relative;display:inline-block;margin-right:10px;opacity:0;pointer-events:none;color:#d8ff9c;font:bold 12px NotoGame,Tahoma;text-shadow:0 1px 4px #102b3a}.city-xp-float.show{animation:xpFloat 1.15s ease forwards}@keyframes xpFloat{0%{opacity:0;transform:translateY(8px)}18%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}@keyframes xpPulse{50%{filter:brightness(1.8);box-shadow:0 0 12px #c5ff9a}}
     @media(max-width:600px){.city-skill-card{max-height:92dvh;overflow:auto;padding:14px}.factory-circuit button,.factory-valves button{flex:1 1 28%;min-height:50px}.trash-sort-bins button{min-height:58px}}
 
-    .city-actions-toggle{display:none;position:absolute;z-index:5;top:100px;right:10px;padding:9px 13px;border:1px solid #ffffff55;border-radius:12px;background:#173e50;color:#fff;font: bold 12px Tahoma;box-shadow:0 4px 12px #0005;pointer-events:auto}
+    .city-actions-toggle{display:none;position:absolute;z-index:5;top:100px;right:10px;padding:9px 13px;border:1px solid #ffffff55;border-radius:12px;background:#173e50;color:#fff;font: bold 12px NotoGame,Tahoma;box-shadow:0 4px 12px #0005;pointer-events:auto}
     @media(max-width:700px){
       #city-interface .city-actions-toggle{display:block;top:128px}
       #city-interface .city-actions{display:none;top:170px;right:8px;left:8px;max-width:none;max-height:34vh;overflow-y:auto;overflow-x:hidden;align-items:stretch;flex-direction:column;flex-wrap:nowrap;padding:8px;z-index:6;overscroll-behavior:contain}
@@ -825,9 +825,9 @@
     const sick=mood==="بیمار",happy=mood==="خوشحال";
     ctx.fillStyle=sick?"#a9b8c5":happy?"#a7f078":city.happiness>=42?"#f4d36e":"#f28a83";
     ctx.beginPath();ctx.arc(x,base-84,10,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#17313b";ctx.font="bold 12px Tahoma";ctx.textAlign="center";
+    ctx.fillStyle="#17313b";ctx.font="bold 12px NotoGame,Tahoma";ctx.textAlign="center";
     ctx.fillText(sick?"＋":happy?"☺":city.happiness>=42?"•":"☹",x,base-80);
-    if(sick){ctx.fillStyle="#eaf4ff";ctx.font="10px Tahoma";ctx.fillText("بیمار",x,base-99);}
+    if(sick){ctx.fillStyle="#eaf4ff";ctx.font="10px NotoGame,Tahoma";ctx.fillText("بیمار",x,base-99);}
     // یقه و جیب
     rect(x-3,base-42,6,4,"#f0d7b4");rect(x+3,base-33,4,6,"#ffffff55");
   }
@@ -1037,7 +1037,7 @@
       for(let r=0;r<4;r++)for(let c=0;c<2;c++)rect(x-69+c*28,ground-132+r*29,13,17,"#d9edec");
       for(let r=0;r<3;r++)for(let c=0;c<2;c++)rect(x+7+c*31,ground-96+r*29,16,17,"#f4d88b");
       rect(x-12,ground-43,30,43,"#4b5964");
-      ctx.fillStyle="#fff";ctx.font="bold 12px Tahoma";ctx.textAlign="center";ctx.fillText("بازار شهر",x,ground-160);
+      ctx.fillStyle="#fff";ctx.font="bold 12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("بازار شهر",x,ground-160);
     } else if(type==="industrial"){
       rect(x-64,ground-105,128,105,"#727b80");rect(x-46,ground-142,25,142,"#59636a");rect(x+22,ground-165,28,165,"#4c565d");
       for(let i=0;i<4;i++){ctx.fillStyle="#d6dce0";ctx.globalAlpha=.12+.05*(i%2);ctx.beginPath();ctx.arc(x+34+i*9,ground-184-i*19,17+i*3,0,Math.PI*2);ctx.fill();}
@@ -1045,10 +1045,10 @@
     } else if(type==="transport"){
       rect(x-82,ground-58,164,58,"#477d9b");rect(x-70,ground-47,140,22,"#b8e4ed");rect(x-55,ground-16,110,8,"#283e4d");
       rect(x-8,ground-90,16,32,"#4b5964");ctx.fillStyle="#ffe08a";ctx.beginPath();ctx.arc(x,ground-96,10,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="bold 11px Tahoma";ctx.textAlign="center";ctx.fillText("پایانه",x,ground-66);
+      ctx.fillStyle="#fff";ctx.font="bold 11px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("پایانه",x,ground-66);
     } else if(type==="recycling"){
       rect(x-75,ground-88,150,88,"#4b9185");rect(x-61,ground-72,122,18,"#b8e2d5");
-      ctx.fillStyle="#e7fff5";ctx.font="bold 25px Tahoma";ctx.textAlign="center";ctx.fillText("♻",x,ground-33);
+      ctx.fillStyle="#e7fff5";ctx.font="bold 25px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("♻",x,ground-33);
       rect(x-88,ground-28,28,28,"#67828b");rect(x+60,ground-28,28,28,"#67828b");
     } else if(type==="energy"){
       rect(x-80,ground-15,160,15,"#5a6b55");
@@ -1069,7 +1069,7 @@
       rect(x-90,ground-150,180,150,"#4f7891");rect(x-65,ground-126,130,38,"#bde7ed");
       rect(x-13,ground-86,26,86,"#324b5a");ctx.fillStyle="#f5d477";ctx.beginPath();ctx.arc(x,ground-158,13,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle="#f5d477";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,ground-158,28,Math.PI,Math.PI*2);ctx.stroke();
-      ctx.fillStyle="#fff";ctx.font="bold 12px Tahoma";ctx.textAlign="center";ctx.fillText("مرکز شهر سبز",x,ground-172);
+      ctx.fillStyle="#fff";ctx.font="bold 12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("مرکز شهر سبز",x,ground-172);
     }
     ctx.restore();
   }
@@ -1227,7 +1227,7 @@
     const modal=$('city-building-inspector');modal.querySelector('.city-building-title').textContent=`🏭 کارخانه شماره ${fa(FACTORY_LOCATIONS.indexOf(worldX)+1)}`;
     modal.querySelector('.city-building-description').textContent=`وضعیت: ${on?'روشن':'خاموش'} · آلایندگی: ${on?'زیاد':'صفر'} · خطر آلودگی: ${on?'بالا':'پایین'} · دودکش‌ها: ${on?'در حال انتشار':'بدون تولید دود جدید'}`;
     modal.querySelector('.city-building-level').textContent=on?'فعال':'خاموش';modal.querySelector('.city-building-capacity').textContent=on?'تولید صنعتی':'غیرفعال';modal.querySelector('.city-building-upkeep').textContent='—';
-    let action=modal.querySelector('#factory-inspector-action');if(!action){action=document.createElement('button');action.id='factory-inspector-action';action.type='button';action.style.cssText='width:100%;margin-top:12px;padding:12px;border:0;border-radius:9px;background:#347d54;color:white;font:bold 14px Tahoma';modal.querySelector('.city-guide-card').append(action);}
+    let action=modal.querySelector('#factory-inspector-action');if(!action){action=document.createElement('button');action.id='factory-inspector-action';action.type='button';action.style.cssText='width:100%;margin-top:12px;padding:12px;border:0;border-radius:9px;background:#347d54;color:white;font:bold 14px NotoGame,Tahoma';modal.querySelector('.city-guide-card').append(action);}
     action.textContent=on?'شروع عملیات خاموش‌سازی':'کارخانه خاموش است';action.disabled=!on;action.onclick=()=>{modal.hidden=true;startFactoryGame(worldX);};modal.hidden=false;
   }
   function startFactoryGame(worldX){
@@ -1312,7 +1312,7 @@
       x.fillStyle=city.unlockedDistricts.includes(ids[i])?d[1]:"#39434a";
       x.fillRect(i*seg,0,seg+1,c.height);
       x.fillStyle="#ffffff20";x.fillRect(i*seg+3,8,seg-6,20);
-      x.fillStyle="#f8fbff";x.font="10px Tahoma";x.textAlign="center";x.fillText(d[0],i*seg+seg/2,22);
+      x.fillStyle="#f8fbff";x.font="10px NotoGame,Tahoma";x.textAlign="center";x.fillText(d[0],i*seg+seg/2,22);
       if(i>0){x.strokeStyle="#ffffff55";x.setLineDash([4,4]);x.beginPath();x.moveTo(i*seg,0);x.lineTo(i*seg,c.height);x.stroke();x.setLineDash([]);}
     });
     x.fillStyle="#4a535b";x.fillRect(0,42,c.width,25);
@@ -1471,10 +1471,10 @@
       rect(signalX-3,g-154,6,154,"#3c4850");rect(signalX-15,g-190,30,62,"#26343b");
       ctx.beginPath();ctx.arc(signalX,g-176,8,0,Math.PI*2);ctx.fillStyle=signalRed?"#f04444":"#693b3b";ctx.fill();
       ctx.beginPath();ctx.arc(signalX,g-153,8,0,Math.PI*2);ctx.fillStyle=signalRed?"#3d684a":"#42d477";ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="10px Tahoma";ctx.textAlign="center";ctx.fillText(signalRed?"ایست":"حرکت",signalX,g-198);
+      ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(signalRed?"ایست":"حرکت",signalX,g-198);
     }
     // چراغ‌های راهنمایی تکرارشونده در تقاطع‌های شهر؛ خودروها در خط توقف می‌ایستند.
-    for(const worldX of [1200,3000,4400]){const sx=worldX-cam;const red=(city.elapsed%18)<8;if(sx>-45&&sx<w+45){rect(sx-3,g-154,6,154,"#3c4850");rect(sx-15,g-190,30,62,"#26343b");ctx.beginPath();ctx.arc(sx,g-176,8,0,Math.PI*2);ctx.fillStyle=red?"#f04444":"#693b3b";ctx.fill();ctx.beginPath();ctx.arc(sx,g-153,8,0,Math.PI*2);ctx.fillStyle=red?"#3d684a":"#42d477";ctx.fill();ctx.fillStyle="#fff";ctx.font="10px Tahoma";ctx.textAlign="center";ctx.fillText(red?"ایست":"حرکت",sx,g-198);}}
+    for(const worldX of [1200,3000,4400]){const sx=worldX-cam;const red=(city.elapsed%18)<8;if(sx>-45&&sx<w+45){rect(sx-3,g-154,6,154,"#3c4850");rect(sx-15,g-190,30,62,"#26343b");ctx.beginPath();ctx.arc(sx,g-176,8,0,Math.PI*2);ctx.fillStyle=red?"#f04444":"#693b3b";ctx.fill();ctx.beginPath();ctx.arc(sx,g-153,8,0,Math.PI*2);ctx.fillStyle=red?"#3d684a":"#42d477";ctx.fill();ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(red?"ایست":"حرکت",sx,g-198);}}
     // عناصر ثابت در مختصات دنیای شهر
     const items=[];
     for(let i=0;i<31;i++){const x=100+i*390;items.push({x,draw:()=>drawHouse(x-cam,g,i)});}
@@ -1498,7 +1498,7 @@
     for(const b of city.buildings||[]){const sx=b.x-cam;if(sx>-150&&sx<w+150){const col={park:"#4d9b61",recycling:"#4e9e9a",waste:"#647d83",clinic:"#e8e8df",hospital:"#f4f0e9",station:"#4e91aa",housing:"#c98c6a",admin:"#778ca8",service:"#b56d52",school:"#e8bd58",education:"#77a9c8",fire:"#c95d4f",police:"#547b9e",bin:"#4b9b79",community:"#8f9bb7"}[b.id]||"#8c9ca3";rect(sx-38,g-82,76,82,col);rect(sx-30,g-72,60,18,"#d7e8e7");rect(sx-12,g-43,24,43,"#4a5a64");
       if(["hospital","clinic","community"].includes(b.id)){rect(sx-9,g-68,18,5,"#d84a4a");rect(sx-3,g-74,6,17,"#d84a4a");}
       if(b.id==="school"){for(let k=0;k<3;k++)rect(sx-27+k*19,g-61,12,12,"#9dd9ed");rect(sx-8,g-91,16,10,"#c94f43");}
-      if(b.id==="fire"||b.id==="police"){ctx.fillStyle=b.id==="fire"?"#f6c14a":"#dbeaf3";ctx.font="bold 19px Tahoma";ctx.textAlign="center";ctx.fillText(b.id==="fire"?"✚":"★",sx,g-50);}
+      if(b.id==="fire"||b.id==="police"){ctx.fillStyle=b.id==="fire"?"#f6c14a":"#dbeaf3";ctx.font="bold 19px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(b.id==="fire"?"✚":"★",sx,g-50);}
       if(b.id==="bin"){rect(sx-18,g-55,36,38,"#287a9d");rect(sx-21,g-59,42,6,"#a9d9e5");}
       if(b.id==="hospital"){rect(sx+35,g-27,48,18,"#f2f4f5");rect(sx+39,g-24,17,8,"#9bd0e0");rect(sx+58,g-24,17,8,"#9bd0e0");ctx.fillStyle="#d84a4a";ctx.fillRect(sx+55,g-30,5,15);ctx.fillRect(sx+50,g-25,15,5);ctx.fillStyle="#263b48";ctx.beginPath();ctx.arc(sx+45,g-8,5,0,Math.PI*2);ctx.arc(sx+73,g-8,5,0,Math.PI*2);ctx.fill();}
       if(b.id==="park"){rect(sx-29,g-17,58,4,"#815638");rect(sx-24,g-28,5,13,"#805a3e");rect(sx+20,g-28,5,13,"#805a3e");}
@@ -1512,8 +1512,8 @@
       else if(type===2){ctx.rotate(-.16);ctx.fillStyle="#f3eee0";ctx.fillRect(-12,-8,24,16);ctx.strokeStyle="#c3bda9";ctx.strokeRect(-12,-8,24,16);ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(5,5);ctx.stroke();}
       else if(type===3){ctx.fillStyle="#e9d8b7";ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(8,-10);ctx.lineTo(13,8);ctx.lineTo(0,13);ctx.lineTo(-13,5);ctx.closePath();ctx.fill();ctx.strokeStyle="#b9a887";ctx.stroke();}
       else{ctx.fillStyle="#d6aa45";ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f4d778";ctx.fillRect(-5,-3,10,4);}
-      ctx.restore();ctx.fillStyle="#102333";ctx.font="bold 12px Tahoma";ctx.textAlign="center";ctx.fillText("E",sx,g+57);
-      if(Math.abs(city.x-tx)<150){ctx.fillStyle="#fff";ctx.font="bold 11px Tahoma";ctx.fillText("زباله · با E بردار",sx,g+76);}
+      ctx.restore();ctx.fillStyle="#102333";ctx.font="bold 12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("E",sx,g+57);
+      if(Math.abs(city.x-tx)<150){const item=TRASH_TYPES[i%TRASH_TYPES.length];const label=`${item.icon} ${item.name}`;ctx.font="bold 11px NotoGame,Tahoma,Arial,sans-serif";ctx.textAlign="center";const labelWidth=ctx.measureText(label).width+18;ctx.fillStyle="#102d35e8";ctx.fillRect(sx-labelWidth/2,g+59,labelWidth,23);ctx.strokeStyle="#bcebd0a0";ctx.lineWidth=1;ctx.strokeRect(sx-labelWidth/2,g+59,labelWidth,23);ctx.fillStyle="#fff";ctx.fillText(label,sx,g+75);}
     }});
     if(city.litterEffect&&performance.now()<city.litterEffect.until){const lx=city.litterEffect.x-cam;const t=1-(city.litterEffect.until-performance.now())/900;ctx.fillStyle="#f4d36e";ctx.beginPath();ctx.arc(lx,g+8-Math.sin(t*Math.PI)*30,4,0,Math.PI*2);ctx.fill();}
     // شهروندان در لایهٔ جلویی پیاده‌رو رسم می‌شوند تا پشت درخت‌ها پنهان نشوند.
@@ -1534,19 +1534,19 @@
       ctx.fillStyle=grad;ctx.beginPath();ctx.arc(sx,q.y,radius,0,Math.PI*2);ctx.fill();
     }
     // اعلان تعاملی بالای نزدیک‌ترین زباله
-    const trashNear=nearestTrashIndex();if(trashNear>=0){const tx=city.trashPositions[trashNear]-cam;if(tx>-30&&tx<w+30){ctx.fillStyle="#102333eF";ctx.fillRect(tx-76,g+64,152,24);ctx.fillStyle="#fff";ctx.font="bold 11px Tahoma";ctx.textAlign="center";ctx.fillText("E · جمع‌آوری زباله",tx,g+81);}}
+    const trashNear=nearestTrashIndex();if(trashNear>=0){const tx=city.trashPositions[trashNear]-cam;if(tx>-30&&tx<w+30){ctx.fillStyle="#102333eF";ctx.fillRect(tx-76,g+64,152,24);ctx.fillStyle="#fff";ctx.font="bold 11px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("E · جمع‌آوری زباله",tx,g+81);}}
     // شخصیت بازیکن
     const px=city.x-cam,py=city.y;
     drawPlayer(px,py);
     // نشانگر نزدیک کارخانه
-    if(Math.abs(city.x-1530)<210){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ شاخص‌ها را مدیریت کن",w/2,g-206);}
+    if(Math.abs(city.x-1530)<210){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ شاخص‌ها را مدیریت کن",w/2,g-206);}
     // لایهٔ نور شب پس از رسم شهر اعمال می‌شود تا تمام ساختمان‌ها و خیابان واقعاً تاریک شوند.
     if(phaseInfo.light<.98){ctx.fillStyle=`rgba(8,15,38,${(1-phaseInfo.light)*.36})`;ctx.fillRect(0,0,w,h);}
     if(phaseInfo.key==="night"||phaseInfo.key==="twilight"){
       for(let x=250;x<12000;x+=520){const sx=x-cam;if(sx>-50&&sx<w+50){ctx.fillStyle="rgba(255,218,132,.16)";ctx.beginPath();ctx.arc(sx+12,g-120,42,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(255,231,170,.8)";ctx.fillRect(sx+7,g-126,12,4);}}
     }
     ctx.restore();
-    if(city.focusEffect&&performance.now()<city.focusEffect.until){const sx=city.focusEffect.x-cam,sy=g+5;const pulse=1+Math.sin(city.elapsed*7)*.08;const grad=ctx.createRadialGradient(sx,sy,45,sx,sy,Math.max(w,h)*.72);grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(.28,"rgba(0,0,0,.08)");grad.addColorStop(1,"rgba(0,0,0,.66)");ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.strokeStyle="#ffe27a";ctx.lineWidth=4;ctx.beginPath();ctx.arc(sx,sy-20,48*pulse,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#102333";ctx.fillRect(Math.max(8,Math.min(w-220,sx-105)),Math.max(55,sy-105),210,30);ctx.fillStyle="#fff";ctx.font="bold 12px Tahoma";ctx.textAlign="center";ctx.fillText(city.focusEffect.label,Math.max(8,Math.min(w-220,sx-105))+105,sy-85);}
+    if(city.focusEffect&&performance.now()<city.focusEffect.until){const sx=city.focusEffect.x-cam,sy=g+5;const pulse=1+Math.sin(city.elapsed*7)*.08;const grad=ctx.createRadialGradient(sx,sy,45,sx,sy,Math.max(w,h)*.72);grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(.28,"rgba(0,0,0,.08)");grad.addColorStop(1,"rgba(0,0,0,.66)");ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.strokeStyle="#ffe27a";ctx.lineWidth=4;ctx.beginPath();ctx.arc(sx,sy-20,48*pulse,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#102333";ctx.fillRect(Math.max(8,Math.min(w-220,sx-105)),Math.max(55,sy-105),210,30);ctx.fillStyle="#fff";ctx.font="bold 12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(city.focusEffect.label,Math.max(8,Math.min(w-220,sx-105))+105,sy-85);}
   }
   function update(dt) {
     city.elapsed+=dt;city.saveClock+=dt;

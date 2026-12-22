@@ -8,13 +8,13 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-192.png?v=39">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=39">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=39">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-192.png?v=40">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=40">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=40">
   <meta name="description" content="ماینکرفت دوبعدی؛ بازی ساخت‌وساز و ماجراجویی در دنیای بلوکی">
   <meta name="google-site-verification" content="zb-4Wvr7DXLQzDY0GIVp4xlPROYqOCzNad2AIF42dX8" />
   <title>ماینکرفت دوبعدی | Minecraft2D</title>
-  <link rel="manifest" href="./manifest.json?v=39">
+  <link rel="manifest" href="./manifest.json?v=40">
   <link rel="stylesheet" href="./style.css?v=44">
   <link rel="stylesheet" href="./city.css?v=49">
 </head>
@@ -107,7 +107,7 @@
           <button id="menu-new-button" type="button">جهان جدید</button>
           <button id="menu-guide-button" type="button">راهنمای کامل بازی</button>
           <button id="menu-save-button" type="button">ذخیرهٔ جهان</button>
-          <button id="menu-city-button" type="button">نَفَسِ شهر · ورود به شهر</button>
+          <button id="menu-city-button" type="button" disabled>🌿 نفس شهر</button><small id="city-portal-hint" class="city-portal-hint" role="status">در دنیا دنبال دروازه بگرد</small>
         </div>
         <p id="menu-save-status" class="menu-save-status" role="status" aria-live="polite"></p>
         <button id="sound-toggle" class="sound-toggle" type="button">♫ صدا روشن</button>
@@ -165,12 +165,12 @@
       </div>
     </nav>
   </main>
-  <script src="./world.js?v=39"></script>
-  <script src="./survival.js?v=39"></script>
+  <script src="./world.js?v=40"></script>
+  <script src="./survival.js?v=40"></script>
   <script src="./community.js?v=1"></script>
   <script src="./script.js?v=43"></script>
   <script src="./city.js?v=50" defer></script>
-  <script src="./feedback.js?v=39" defer></script>
+  <script src="./feedback.js?v=40" defer></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=62', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));

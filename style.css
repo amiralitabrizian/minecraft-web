@@ -1304,3 +1304,11 @@ body.city-mode #city-interface { z-index: 80 !important; }
     min-height:42px !important; padding:8px 7px !important; font-size:clamp(11px,2.4vw,14px) !important;
   }
 }
+
+/* Persian typography and portal discovery state */
+
+@font-face{font-family:NotoGame;src:url("./fonts/NotoSansArabic-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoGame;src:url("./fonts/NotoSansArabic-Bold.ttf") format("truetype");font-style:normal;font-weight:700 900;font-display:swap}
+html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-serif}
+#menu-city-button:disabled{opacity:.55;filter:saturate(.55);cursor:not-allowed;box-shadow:none}
+.city-portal-hint{display:block;margin:4px auto 0;color:#d4e8d6;font:700 12px/1.8 NotoGame,Tahoma,sans-serif;text-align:center;text-shadow:0 1px 3px #10251c}
