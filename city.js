@@ -195,7 +195,7 @@
     <section id="city-trash-game" class="city-report city-skill-game" hidden role="dialog" aria-modal="true" aria-label="تفکیک زباله">
       <div class="city-report-card city-skill-card">
         <div class="city-report-heading"><h2>♻️ عملیات پاک‌سازی شهر</h2><button type="button" data-trash-close aria-label="بستن">×</button></div>
-        <p id="trash-game-item">زباله را در سطل درست قرار بده.</p><div class="trash-sort-bins"><button type="button" data-bin="plastic">🟦 پلاستیک</button><button type="button" data-bin="paper">🟨 کاغذ</button><button type="button" data-bin="metal">⬜ فلز</button><button type="button" data-bin="organic">🟩 تر</button></div>
+        <div class="trash-item-card"><span id="trash-game-icon" aria-hidden="true">♻️</span><p id="trash-game-item">زباله را در سطل درست قرار بده.</p></div><div class="trash-sort-bins"><button type="button" data-bin="plastic"><span>🧴</span><b>پلاستیک</b><small>بطری و بسته‌بندی</small></button><button type="button" data-bin="paper"><span>📄</span><b>کاغذ</b><small>روزنامه و مقوا</small></button><button type="button" data-bin="metal"><span>🥫</span><b>فلز</b><small>قوطی و کنسرو</small></button><button type="button" data-bin="organic"><span>🍃</span><b>پسماند تر</b><small>پوست میوه و غذا</small></button><button type="button" data-bin="glass"><span>🍾</span><b>شیشه</b><small>ظرف شیشه‌ای</small></button><button type="button" data-bin="dry"><span>🗑️</span><b>پسماند خشک</b><small>مواد غیرقابل‌بازیافت</small></button></div>
         <p id="trash-game-feedback" class="skill-feedback" aria-live="polite">با انتخاب سطل درست، پاکیزگی و XP می‌گیری.</p>
       </div>
     </section>`);
@@ -212,8 +212,23 @@
     .city-build-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;margin:6px 0;border-radius:8px;background:#ffffff10}.city-build-card button{background:#397b65;color:white;border:0;border-radius:7px;padding:6px 8px;font-weight:bold}.city-build-card button:disabled{opacity:.4}
     .city-minimap{width:100%;height:88px;border-radius:8px;background:#263f4a;border:1px solid #ffffff33}.city-achievements{margin-top:10px;padding-top:8px;border-top:1px solid #ffffff25}.city-achievements>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.city-achievements span{padding:4px 6px;border-radius:7px;background:#ffffff0b;color:#9eafb8;font-size:10px}.city-achievements span.earned{background:#356e4b;color:#f1ffe7}.city-district-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.city-district-list span{padding:4px 6px;border-radius:6px;background:#ffffff12}.city-district-list .locked{opacity:.45}
     @media(max-width:760px){.city-progression{top:auto;bottom:92px;left:8px;width:min(250px,58vw);max-height:34vh;padding:8px}.city-topbar{flex-wrap:wrap;gap:6px}.city-metrics{overflow-x:auto;max-width:100%;order:3}.city-brand{min-width:80px}.city-save-controls{margin-right:auto}.city-progression-head{font-size:11px}.city-level-title{font-size:14px}}
-    #city-interface{display:none;position:absolute;inset:0;z-index:36;pointer-events:none;direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#f8fafc}
+    #city-interface{display:none;position:absolute;inset:0;z-index:36;pointer-events:none;direction:rtl;font-family:Vazirmatn,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;color:#f8fafc}
     #city-interface button{pointer-events:auto;font-family:inherit;cursor:pointer}
+    .trash-item-card{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:10px 0 14px;border-radius:14px;background:linear-gradient(135deg,#e8f5e9,#d9edf0);color:#173b36;border:1px solid #b9d9c8}
+    #trash-game-icon{font-size:38px;filter:drop-shadow(0 3px 2px #173b3622)}
+    .trash-item-card p{margin:0;font-weight:800;font-size:15px}
+    .trash-sort-bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+    .trash-sort-bins button{min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #ffffff55;border-radius:13px;color:#fff;padding:8px;background:linear-gradient(145deg,#247c9a,#18556d);box-shadow:0 5px 12px #10233330;transition:transform .16s,border-color .16s}
+    .trash-sort-bins button:nth-child(2){background:linear-gradient(145deg,#c49a32,#8a681d)}
+    .trash-sort-bins button:nth-child(3){background:linear-gradient(145deg,#66747d,#39464e)}
+    .trash-sort-bins button:nth-child(4){background:linear-gradient(145deg,#32945d,#1e6542)}
+    .trash-sort-bins button:nth-child(5){background:linear-gradient(145deg,#6487bb,#405e91)}
+    .trash-sort-bins button:nth-child(6){background:linear-gradient(145deg,#7b6c91,#504461)}
+    .trash-sort-bins button:active{transform:translateY(2px) scale(.98);border-color:#fff}
+    .trash-sort-bins button span{font-size:25px;line-height:1.1}
+    .trash-sort-bins button b{font-size:13px}
+    .trash-sort-bins button small{font-size:10px;color:#ffffffd9}
+    @media(max-width:560px){.trash-sort-bins{grid-template-columns:repeat(2,minmax(0,1fr))}.trash-sort-bins button{min-height:78px}}
     .city-topbar{position:absolute;top:max(9px,env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid #ffffff30;border-radius:14px;background:#102333eF;box-shadow:0 8px 24px #06111c55}
     .city-brand{min-width:105px;display:flex;flex-direction:column;gap:3px}.city-brand strong{font-size:19px;color:#c9f5a8}.city-brand small{font-size:10px;color:#b7cbd4}
     .city-metrics{display:flex;align-items:center;gap:10px;flex:1}.city-metric{min-width:82px;display:flex;flex-direction:column;gap:4px}.city-metric span{font-size:10px;color:#c6d7df}.city-metric strong{font-size:14px;font-variant-numeric:tabular-nums}.city-metric i{height:5px;border-radius:8px;background:#ffffff25;overflow:hidden}.city-metric i b{display:block;height:100%;width:70%;background:#8ed66e;border-radius:8px}
@@ -587,7 +602,7 @@
     city.trashPositions.forEach((x,i)=>{if(city.trashCollectedFlags?.[i])return;const d=Math.abs(x-city.x);if(d<distance){distance=d;index=i;}});
     return distance<=105?index:-1;
   }
-  const TRASH_TYPES=[{type:'plastic',name:'بطری پلاستیکی'},{type:'metal',name:'قوطی فلزی'},{type:'paper',name:'کاغذ'},{type:'plastic',name:'کیسه پلاستیکی'},{type:'organic',name:'زباله تر'}];
+  const TRASH_TYPES=[{type:'plastic',name:'بطری پلاستیکی',icon:'🧴'},{type:'metal',name:'قوطی فلزی',icon:'🥫'},{type:'paper',name:'کاغذ باطله',icon:'📄'},{type:'plastic',name:'کیسه پلاستیکی',icon:'🛍️'},{type:'organic',name:'پوست میوه',icon:'🍌'},{type:'glass',name:'بطری شیشه‌ای',icon:'🍾'},{type:'dry',name:'زباله خشک',icon:'🗑️'}];
   function collectTrash() {
     if(!city.active)return;
     const idx=nearestTrashIndex();
@@ -595,12 +610,17 @@
     if(city.trashCollectedFlags?.[idx])return;
     const item=TRASH_TYPES[idx%TRASH_TYPES.length];city.trashMini={index:idx,type:item.type,name:item.name};
     $('trash-game-item').textContent=`${item.name} را در سطل مناسب قرار بده.`;
-    $('trash-game-feedback').textContent='یک سطل را انتخاب کن؛ انتخاب اشتباه امتیاز ندارد.';
+    $('trash-game-icon').textContent=item.icon;
+    $('trash-game-feedback').textContent='یک سطل را انتخاب کن؛ اگر اشتباه باشد راهنمایی می‌شوی و می‌توانی دوباره تلاش کنی.';
     $('city-trash-game').hidden=false;
   }
-  function finishTrashSort(correct){
+  function finishTrashSort(selectedBin){
     const mini=city.trashMini;if(!mini)return;
-    if(!correct){$('trash-game-feedback').textContent='این سطل مناسب نیست؛ امتیازی کم نمی‌شود. جنس زباله را دوباره بررسی کن.';city.trashMini.mistakes=(city.trashMini.mistakes||0)+1;return;}
+    if(selectedBin!==mini.type){
+      const binNames={plastic:'پلاستیک',paper:'کاغذ',metal:'فلز',organic:'پسماند تر',glass:'شیشه',dry:'پسماند خشک'};
+      $('trash-game-feedback').textContent=`این سطل مناسب نیست. ${mini.name} باید داخل سطل «${binNames[mini.type]||'مناسب'}» قرار بگیرد. امتیازی کم نمی‌شود؛ دوباره تلاش کن.`;
+      city.trashMini.mistakes=(city.trashMini.mistakes||0)+1;return;
+    }
     const idx=mini.index;if(city.trashCollectedFlags?.[idx]){$('city-trash-game').hidden=true;return;}
     city.trashCollectedFlags=city.trashCollectedFlags||[];city.trashCollectedFlags[idx]=true;city.trashCollected++;city.trashSortCount++;
     city.cleanCity=clamp((city.cleanCity||70)+1.1,0,100);city.happiness=clamp(city.happiness+.25,0,100);
@@ -1764,7 +1784,7 @@
   $('factory-game-start').addEventListener('click',()=>{const label=$('factory-game-start').textContent;if(label==='پایان'){$('city-factory-game').hidden=true;city.factoryMini=null;return;}if(label==='تلاش دوباره'){startFactoryGame(city.factoryMini?.worldX??city.selectedFactory);return;}beginFactorySequence();});
   $('city-factory-game').addEventListener('click',e=>{const c=e.target.closest('[data-circuit]');if(c)circuitPick(Number(c.dataset.circuit));const v=e.target.closest('[data-valve]');if(v)valvePick(Number(v.dataset.valve));if(e.target.closest('[data-skill-close]')){if(city.factoryMini?.pressureFrame)cancelAnimationFrame(city.factoryMini.pressureFrame);if(city.factoryMini?.timer)clearInterval(city.factoryMini.timer);$('city-factory-game').hidden=true;city.factoryMini=null;}});
   $('factory-pressure-stop').addEventListener('click',stopPressure);
-  $('city-trash-game').addEventListener('click',e=>{const b=e.target.closest('[data-bin]');if(b&&city.trashMini)finishTrashSort(b.dataset.bin===city.trashMini.type);if(e.target.closest('[data-trash-close]')){$('city-trash-game').hidden=true;city.trashMini=null;}});
+  $('city-trash-game').addEventListener('click',e=>{const b=e.target.closest('[data-bin]');if(b&&city.trashMini)finishTrashSort(b.dataset.bin);if(e.target.closest('[data-trash-close]')){$('city-trash-game').hidden=true;city.trashMini=null;}});
   const actionsToggle=$("city-actions-toggle"), actionsPanel=$("city-actions");
   if(actionsToggle&&actionsPanel){
     actionsToggle.addEventListener("click",()=>{

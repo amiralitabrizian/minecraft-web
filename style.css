@@ -940,7 +940,7 @@ body.needs-landscape #rotate-screen { display:flex; }
   direction: rtl;
   text-align: right;
 }
-#crafting-panel, #furnace-panel, #inventory-panel { font-family: Tahoma, Arial, sans-serif; }
+#crafting-panel, #furnace-panel, #inventory-panel { font-family: Vazirmatn, "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, Arial, sans-serif; }
 #crafting-panel button, #furnace-panel button, #inventory-panel button { font-family: inherit; }
 #debug-status { direction: rtl; }
 

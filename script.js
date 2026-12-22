@@ -51,6 +51,34 @@
   const { World, BLOCK_SIZE, COLORS, rectanglesOverlap, surfaceY } = window.MinecraftWorld;
   const Systems = window.MinecraftSystems;
   const { TOOL_INFO, RECIPES, ITEM_NAMES, FOOD_VALUES, SMELT_RECIPES, BLOCK_HARDNESS, GameClock, MobSystem, furnaceState, updateFurnace } = Systems;
+  // A persistent landmark that connects the block world to the city module.
+  const CITY_PORTAL_X = 900;
+  function isNearCityPortal() {
+    return Math.abs((player?.x || 0) - CITY_PORTAL_X) < 132;
+  }
+  function enterCityFromPortal() {
+    if (!isNearCityPortal()) return false;
+    const cityButton = document.getElementById("menu-city-button");
+    if (cityButton) {
+      Sound.unlock();
+      let veil = document.getElementById("city-portal-transition");
+      if (!veil) {
+        veil = document.createElement("div");
+        veil.id = "city-portal-transition";
+        veil.setAttribute("aria-hidden", "true");
+        veil.style.cssText = "position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;background:radial-gradient(circle at center,#8affd8 0%,#167e83 38%,#071b2b 100%);transition:opacity .42s ease";
+        document.body.appendChild(veil);
+      }
+      veil.style.opacity = "1";
+      window.setTimeout(() => {
+        cityButton.click();
+        window.setTimeout(() => { veil.style.opacity = "0"; }, 100);
+      }, 420);
+      return true;
+    }
+    setStatus("درگاه نفس شهر هنوز آماده نیست؛ صفحه را دوباره بارگذاری کن.");
+    return true;
+  }
 
   // Sound is unlocked only after the first user gesture (browser autoplay policy).
   const Sound = (() => {
@@ -359,7 +387,7 @@
     if (!event.repeat && (key === "e" || code === "KeyE")) { event.preventDefault(); if (!anyPanelOpen()) { inventoryOpen = !inventoryOpen; renderInventory(); } else closeAllPanels(); return; }
     if (!event.repeat && (key === "f" || code === "KeyF")) { event.preventDefault(); attackAtPointer(); }
     if (!event.repeat && (key === "r" || code === "KeyR")) { event.preventDefault(); eatSelectedFood(); }
-    if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); interactAtPointer(); }
+    if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); if (!enterCityFromPortal()) interactAtPointer(); }
     if (!event.repeat && (key === "c" || code === "KeyC")) { event.preventDefault(); if (anyPanelOpen()) closeAllPanels(); else openCraftingMenu(false); }
     if (!event.repeat && /^[1-9]$/.test(key)) { selectedSlot = Number(key) - 1; renderInventory(); }
     if (!event.repeat && (code === "Backspace" || code === "Delete")) { event.preventDefault(); startBreaking(hoveredBlock || selectedBlock); }
@@ -1544,6 +1572,35 @@
     gradient.addColorStop(0, rgb(skyTop)); gradient.addColorStop(1, rgb(skyBottom));
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
 
+    // Distant pixel-art mountain silhouettes add depth while staying inexpensive to render.
+    const mountainDrift = camera.x * .12;
+    for (let layer = 0; layer < 3; layer++) {
+      const baseY = height * (.57 + layer * .055);
+      const step = 260 + layer * 95;
+      const offset = ((mountainDrift * (1 + layer * .65)) % step + step) % step;
+      ctx.fillStyle = ["#8bb2bd55", "#587f8e88", "#355e6cbb"][layer];
+      for (let i = -2; i < Math.ceil(width / step) + 3; i++) {
+        const mx = i * step - offset;
+        const peak = 95 + ((i * 47 + layer * 31) % 75);
+        ctx.beginPath();
+        ctx.moveTo(mx - step * .62, baseY);
+        ctx.lineTo(mx, baseY - peak);
+        ctx.lineTo(mx + step * .58, baseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = layer === 0 ? "#e9f5f455" : layer === 1 ? "#d4e6e044" : "#b5d2d044";
+        ctx.beginPath();
+        ctx.moveTo(mx - 28, baseY - peak + 35);
+        ctx.lineTo(mx, baseY - peak);
+        ctx.lineTo(mx + 31, baseY - peak + 37);
+        ctx.lineTo(mx + 9, baseY - peak + 28);
+        ctx.lineTo(mx, baseY - peak + 40);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = ["#8bb2bd55", "#587f8e88", "#355e6cbb"][layer];
+      }
+    }
+
     // Stars fade around dawn and dusk; their positions remain deterministic.
     if (clock.night || clock.phase === "sunrise" || clock.phase === "sunset") {
       const starAlpha = clock.night ? 0.88 : 0.88 * (1 - clock.light) * 1.6;
@@ -1598,6 +1655,48 @@
     );
     visibleBlocksForLighting = visibleBlocks;
     for (const block of visibleBlocks) drawBlock(block, width, height);
+
+    // Animated emerald/teal portal, anchored to the terrain so it remains part of the world.
+    {
+      const portalGround = surfaceY(CITY_PORTAL_X);
+      const portalX = Math.round(CITY_PORTAL_X - camera.x);
+      const portalY = Math.round(portalGround - camera.y);
+      if (portalX > -120 && portalX < width + 120) {
+        const pulse = .5 + .5 * Math.sin(performance.now() * .0032);
+        ctx.save();
+        ctx.globalAlpha = .28 + pulse * .18;
+        const glow = ctx.createRadialGradient(portalX, portalY - 65, 8, portalX, portalY - 65, 100);
+        glow.addColorStop(0, "#7effd9aa"); glow.addColorStop(1, "#20c9a000");
+        ctx.fillStyle = glow; ctx.fillRect(portalX - 110, portalY - 175, 220, 180);
+        ctx.restore();
+        // Block-built frame
+        const bx = portalX - 43, by = portalY - 126;
+        ctx.fillStyle = "#244f50"; ctx.fillRect(bx - 9, by - 9, 104, 139);
+        ctx.fillStyle = "#4e9b78"; ctx.fillRect(bx, by, 86, 121);
+        ctx.fillStyle = "#a6e8b1"; ctx.fillRect(bx + 9, by + 9, 68, 103);
+        ctx.fillStyle = "#174b59"; ctx.fillRect(bx + 17, by + 17, 52, 87);
+        const shimmer = ctx.createLinearGradient(bx, by, bx + 86, by + 121);
+        shimmer.addColorStop(0, `rgba(75,255,206,${.28 + pulse * .28})`);
+        shimmer.addColorStop(.5, `rgba(31,177,190,${.48 + pulse * .2})`);
+        shimmer.addColorStop(1, `rgba(12,90,126,${.55 + pulse * .2})`);
+        ctx.fillStyle = shimmer; ctx.fillRect(bx + 17, by + 17, 52, 87);
+        for (let i = 0; i < 7; i++) {
+          const py = by + 20 + ((performance.now() * (.025 + i * .001) + i * 19) % 78);
+          ctx.fillStyle = `rgba(205,255,226,${.45 + .5 * Math.sin(performance.now() * .004 + i) ** 2})`;
+          ctx.fillRect(bx + 22 + ((i * 13) % 38), py, 3, 5);
+        }
+        ctx.fillStyle = "#f1fff7"; ctx.textAlign = "center"; ctx.font = "bold 13px Tahoma,Arial,sans-serif";
+        ctx.shadowColor = "#073c37"; ctx.shadowBlur = 7;
+        ctx.fillText("ورود به نفس شهر", portalX, by - 18);
+        ctx.shadowBlur = 0;
+        if (isNearCityPortal()) {
+          ctx.fillStyle = "#102c35dd"; ctx.fillRect(portalX - 96, by - 48, 192, 22);
+          ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px Tahoma,Arial,sans-serif";
+          ctx.fillText("برای ورود کلید G را بزن", portalX, by - 33);
+        }
+        ctx.restore();
+      }
+    }
     drawDrops();
     mobs.draw(ctx, camera, width, height);
 
