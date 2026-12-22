@@ -47,7 +47,7 @@
         <div class="city-metric"><span>🌦 آب‌وهوا</span><strong id="city-weather">آفتابی</strong></div>
         <div class="city-metric"><span>💨 باد</span><strong id="city-wind">۱۴ · →</strong></div>
       </div>
-      <div class="city-save-controls"><button type="button" id="city-save-button" class="city-ui-button">ذخیره</button><button type="button" id="city-load-button" class="city-ui-button">بارگذاری</button><button type="button" id="city-menu-button" class="city-ui-button">بازگشت به Minecraft2D</button><button type="button" id="city-new-world-button" class="city-ui-button">جهان جدید</button><button type="button" id="city-guide-button" class="city-ui-button">راهنمای بازی</button></div>
+      <div class="city-save-controls"><button type="button" id="city-save-button" class="city-ui-button">ذخیره</button><button type="button" id="city-load-button" class="city-ui-button">بارگذاری</button><button type="button" id="city-menu-button" class="city-ui-button">بازگشت به منو</button><button type="button" id="city-new-world-button" class="city-ui-button">جهان جدید</button><button type="button" id="city-guide-button" class="city-ui-button">راهنمای بازی</button></div>
     </div>
     <button type="button" id="city-actions-toggle" class="city-actions-toggle" aria-expanded="false">☰ همهٔ امکانات شهر</button>
     <div class="city-actions" id="city-actions">
@@ -1515,18 +1515,6 @@
     }
     // اعلان تعاملی بالای نزدیک‌ترین زباله
     const trashNear=nearestTrashIndex();if(trashNear>=0){const tx=city.trashPositions[trashNear]-cam;if(tx>-30&&tx<w+30){ctx.fillStyle="#102333eF";ctx.fillRect(tx-76,g+64,152,24);ctx.fillStyle="#fff";ctx.font="bold 11px Tahoma";ctx.textAlign="center";ctx.fillText("E · جمع‌آوری زباله",tx,g+81);}}
-    // دروازهٔ بازگشت به Minecraft2D در همان سبک بلوکی شهر
-    const backGateX=430, bgx=backGateX-cam, bgy=g;
-    if(bgx>-170&&bgx<w+170){
-      const pulse=.5+.5*Math.sin(city.elapsed*2.5);
-      const halo=ctx.createRadialGradient(bgx+38,bgy-92,8,bgx+38,bgy-92,112);
-      halo.addColorStop(0,`rgba(63,255,151,${.22+pulse*.16})`);halo.addColorStop(1,"rgba(35,220,125,0)");ctx.fillStyle=halo;ctx.fillRect(bgx-90,bgy-220,260,230);
-      ctx.fillStyle="#465d52";ctx.fillRect(bgx-8,bgy-178,26,178);ctx.fillRect(bgx+58,bgy-178,26,178);ctx.fillRect(bgx-20,bgy-192,110,25);
-      ctx.fillStyle="#1a3d31";ctx.fillRect(bgx+8,bgy-164,60,164);ctx.fillStyle=`rgba(42,255,143,${.42+pulse*.2})`;ctx.fillRect(bgx+13,bgy-158,50,158);
-      ctx.strokeStyle="#aaffc6";ctx.lineWidth=4;ctx.strokeRect(bgx+8,bgy-164,60,164);
-      ctx.fillStyle="#d5ff9b";ctx.fillRect(bgx+34,bgy-111,12,29);ctx.fillRect(bgx+23,bgy-104,11,10);ctx.fillRect(bgx+46,bgy-119,11,10);
-      if(Math.abs(city.x-backGateX)<145){ctx.fillStyle="#102333eF";ctx.fillRect(bgx-77,bgy-230,194,27);ctx.fillStyle="#fff";ctx.font="bold 12px Tahoma";ctx.textAlign="center";ctx.fillText("E · بازگشت به Minecraft2D",bgx+20,bgy-212);}
-    }
     // شخصیت بازیکن
     const px=city.x-cam,py=city.y;
     drawPlayer(px,py);
@@ -1717,9 +1705,7 @@
     if(!city.paused)update(dt);
     render();renderProgression();city.raf=requestAnimationFrame(loop);
   }
-  let portalReturnMode = false;
-  function enterCity(options = {}) {
-    portalReturnMode = options.fromPortal === true;
+  function enterCity() {
     document.body.classList.add("city-mode");
     loadCity();
     // هر بار ورود، یک دور تازه با خط مبنای واقعی همین وضعیت ذخیره‌شده آغاز می‌شود.
@@ -1728,15 +1714,14 @@
     if(!city.baselineSet){city.startAir=city.air;city.startCars=city.cars.length;city.baselineSet=true;}
     city.scenarioBaseline=snapshotCity();
     city.active=true;city.paused=false;city.last=0;city.ground=Math.round(shell.clientHeight*.62);
-    city.x=clamp(Number(city.x)||150,40,11920);city.y=city.ground+42-63;city.vy=0;city.camera=clamp(city.x-city.width/2,0,12000-city.width);
+    city.x=150;city.y=city.ground+42-63;city.vy=0;city.camera=0;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="hidden";
     ["top-hud","quick-tools","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="hidden";});
     canvas.style.display="block";panel.style.display="block";$("city-report").hidden=true;
     // منوی اصلی را باز نگه می‌داریم تا حلقهٔ بازی اصلی متوقف بماند؛ فقط آن را پنهان می‌کنیم.
     if(mainMenu){mainMenu.hidden=false;mainMenu.style.visibility="hidden";mainMenu.style.pointerEvents="none";}
     updateMetrics();resize();cancelAnimationFrame(city.raf);city.raf=requestAnimationFrame(loop);
-    setMessage("🌿 دنیای جدید کشف شد! مأموریت جدید: نفس شهر · برای نجات شهر و بازگرداندن هوای پاک آماده‌ای؟");
-    if(portalReturnMode) showCityNotice("🌿 دنیای جدید کشف شد! مأموریت جدید: نفس شهر · برای نجات شهر و بازگرداندن هوای پاک آماده‌ای؟","good");
+    setMessage("شهر آماده است؛ با کلیدهای حرکت در خیابان‌ها بگرد.");
     try{if(!localStorage.getItem("nfas-city-guide-seen-v1"))setTimeout(()=>{if(city.active)openCityGuide();},180);}catch(e){openCityGuide();}
   }
   function exitCity() {
@@ -1746,14 +1731,8 @@
     canvas.style.display="none";panel.style.display="none";$("city-report").hidden=true;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="";
     ["top-hud","quick-tools","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="";});
-    if(mainMenu){mainMenu.style.visibility="";mainMenu.style.pointerEvents="";mainMenu.hidden=portalReturnMode;}
-    if(portalReturnMode){portalReturnMode=false;window.dispatchEvent(new CustomEvent("minecraft2d:return-from-city"));}
+    if(mainMenu){mainMenu.style.visibility="";mainMenu.style.pointerEvents="";mainMenu.hidden=false;}
   }
-  window.MinecraftCity = {
-    enterFromPortal(options={}) { enterCity({...options, fromPortal:true}); },
-    exitToMainWorld() { if(city.active) exitCity(); },
-    isActive() { return city.active; }
-  };
 
   const cityMenuButton=$("menu-city-button");
   if(cityMenuButton)cityMenuButton.addEventListener("click",enterCity);
@@ -1864,7 +1843,7 @@
   window.addEventListener("keydown",e=>{
     if(!city.active)return;
     if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();
-    if(e.code==="KeyE"&&!e.repeat){if(Math.abs(city.x-430)<145){exitCity();return;}collectTrash();return;}
+    if(e.code==="KeyE"&&!e.repeat){collectTrash();return;}
     city.keys[e.code]=true;
   },{passive:false});
   window.addEventListener("keyup",e=>{if(city.active)city.keys[e.code]=false;});
