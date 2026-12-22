@@ -141,6 +141,7 @@
         case "attack": tone(190, 0.06, "sawtooth", 0.035, 95); break;
         case "hurt": tone(115, 0.16, "sawtooth", 0.055, 55); break;
         case "food": file("food", 0.55); tone(580, 0.07, "sine", 0.018, 760); break;
+        case "portal": noise(0.22, 0.055); tone(330, 0.42, "sine", 0.045, 880); tone(660, 0.28, "triangle", 0.025, 1320); break;
         case "sheep": file("sheep", 0.65); break;
         case "cow": file("cow", 0.65); break;
         case "zombie": file("zombie", 0.48); break;
@@ -179,6 +180,9 @@
     regenTimer: 0, fallStartY: null, alive: true, damageTimer: 0 };
   const camera = { x: 0, y: 0 };
   let cameraInitialized = false;
+  const CITY_GATE_X = 1800;
+  let gateNear = false, gateTransition = false, gatePulse = 0;
+  let returnPlayerX = CITY_GATE_X + 150;
   const keys = { left: false, right: false, sprint: false, sprintLeft: false, sprintRight: false };
   const touch = { left: false, right: false, sprintLeft: false, sprintRight: false };
   let lastLeftPress = 0, lastRightPress = 0;
@@ -343,6 +347,27 @@
     }
   }
 
+  function enterCityThroughGate() {
+    if (gateTransition || !window.MinecraftCity?.enterFromPortal) return;
+    gateTransition = true; gateNear=false; player.vx=0;player.vy=0;keys.left=keys.right=false;saveGame(false);
+    const overlay=document.getElementById('world-transition');
+    if(overlay){overlay.classList.add('transition-active');overlay.querySelector('.transition-title').textContent='دروازهٔ نفس شهر فعال شد';}
+    Sound.play('portal');
+    window.setTimeout(()=>{
+      returnPlayerX=player.x;
+      window.MinecraftCity.enterFromPortal({returnX:returnPlayerX});
+      if(overlay){overlay.classList.remove('transition-active');}
+      gateTransition=false;
+    },1050);
+  }
+  window.addEventListener('minecraft2d:return-from-city',()=>{
+    player.x=returnPlayerX;player.y=surfaceY(player.x)-player.height;player.vx=0;player.vy=0;player.onGround=false;
+    camera.x=Math.max(0,player.x-gameShell.clientWidth*.35);updateCamera(true,1);gateNear=false;
+    const overlay=document.getElementById('world-transition');
+    if(overlay){overlay.classList.add('transition-active');overlay.querySelector('.transition-title').textContent='به دنیای اصلی خوش برگشتی';setTimeout(()=>overlay.classList.remove('transition-active'),850);}
+    saveGame(false);setStatus('به Minecraft2D برگشتی؛ ماجراجویی ادامه دارد.');
+  });
+
   function keyDown(event) {
     const code = event.code;
     const key = event.key.toLowerCase();
@@ -356,7 +381,9 @@
     }
     if (code === "ShiftLeft" || code === "ShiftRight") keys.sprint = true;
     if (code === "Space" || code === "ArrowUp" || key === "w") { event.preventDefault(); if (!event.repeat) jump("keyboard"); }
-    if (!event.repeat && (key === "e" || code === "KeyE")) { event.preventDefault(); if (!anyPanelOpen()) { inventoryOpen = !inventoryOpen; renderInventory(); } else closeAllPanels(); return; }
+    if (!event.repeat && (key === "e" || code === "KeyE")) { event.preventDefault();
+      if (gateNear && window.MinecraftCity?.enterFromPortal) { enterCityThroughGate(); return; }
+      if (!anyPanelOpen()) { inventoryOpen = !inventoryOpen; renderInventory(); } else closeAllPanels(); return; }
     if (!event.repeat && (key === "f" || code === "KeyF")) { event.preventDefault(); attackAtPointer(); }
     if (!event.repeat && (key === "r" || code === "KeyR")) { event.preventDefault(); eatSelectedFood(); }
     if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); interactAtPointer(); }
@@ -1316,6 +1343,10 @@
 
   function update(dt) {
     if (mainMenuPanel && !mainMenuPanel.hidden) return;
+    gatePulse += dt;
+    const gateDistance = Math.abs((player.x + player.width / 2) - (CITY_GATE_X + 64));
+    gateNear = gateDistance < 155 && player.alive && !gateTransition;
+    if (gateNear) { player.vx = 0; keys.left = keys.right = keys.sprint = false; }
     if (window.MinecraftCommunity) window.MinecraftCommunity.tick(dt);
     clock.update(dt);
     hudRefreshTimer += dt; if (hudRefreshTimer >= .2) { hudRefreshTimer = 0; renderHud(); }
@@ -1324,7 +1355,7 @@
     autoSaveTimer += dt;
     if (autoSaveTimer >= 25) { autoSaveTimer = 0; saveGame(false); }
 
-    if (player.alive) {
+    if (player.alive && !gateTransition) {
       const direction = anyPanelOpen() ? 0 : (keys.left || touch.left ? -1 : 0) + (keys.right || touch.right ? 1 : 0);
       const sprinting = !anyPanelOpen() && (keys.sprint || (direction < 0 && (keys.sprintLeft || touch.sprintLeft)) || (direction > 0 && (keys.sprintRight || touch.sprintRight)));
       player.vx = direction * MOVE_SPEED * (sprinting ? 2 : 1);
@@ -1518,6 +1549,33 @@
     ctx.restore();
   }
 
+  function drawCityGate(width, height) {
+    const gx = Math.round(CITY_GATE_X - camera.x), gy = Math.round(surfaceY(CITY_GATE_X) - camera.y);
+    if (gx < -180 || gx > width + 180) return;
+    const pulse = .5 + .5 * Math.sin(gatePulse * 2.4);
+    ctx.save();
+    const glow = ctx.createRadialGradient(gx + 64, gy - 82, 8, gx + 64, gy - 82, gateNear ? 150 : 112);
+    glow.addColorStop(0, `rgba(65,255,151,${gateNear ? .38 + pulse*.13 : .18})`); glow.addColorStop(1, 'rgba(35,220,125,0)');
+    ctx.fillStyle = glow; ctx.fillRect(gx - 90, gy - 230, 310, 250);
+    // سنگ‌چین بلوکی با خزه و برگ‌های سبز
+    const stone = '#64766b', dark = '#35483f', moss = '#5d9b55', light = '#9bc879';
+    for (let row=0; row<5; row++) { ctx.fillStyle = row%2 ? dark : stone; ctx.fillRect(gx-12, gy-190+row*38, 34, 38); ctx.fillRect(gx+106, gy-190+row*38, 34, 38); }
+    ctx.fillStyle=dark; ctx.fillRect(gx-28,gy-204,178,28); ctx.fillRect(gx-18,gy-218,158,14);
+    ctx.fillStyle=moss; ctx.fillRect(gx-20,gy-207,26,9);ctx.fillRect(gx+112,gy-207,28,9);ctx.fillRect(gx+3,gy-223,24,7);
+    ctx.fillStyle='#152d28';ctx.fillRect(gx+22,gy-174,78,174);
+    ctx.fillStyle=`rgba(35,255,133,${.42+pulse*.22})`;ctx.fillRect(gx+28,gy-168,66,168);
+    ctx.strokeStyle=`rgba(160,255,190,${.72+pulse*.25})`;ctx.lineWidth=5;ctx.strokeRect(gx+24,gy-172,74,172);
+    // برگ مرکزی پیکسلی
+    ctx.fillStyle='#baff8c';ctx.fillRect(gx+54,gy-111,18,34);ctx.fillRect(gx+39,gy-104,15,12);ctx.fillRect(gx+72,gy-119,15,12);ctx.fillRect(gx+43,gy-91,13,12);ctx.fillRect(gx+70,gy-91,13,12);
+    ctx.fillStyle='#eaffd9';ctx.fillRect(gx+62,gy-124,4,51);
+    ctx.fillStyle='#2c5940';ctx.fillRect(gx-23,gy-8,168,8);
+    // ذرات شناور
+    for(let i=0;i<10;i++){const t=gatePulse*1.3+i*1.7, px=gx+64+Math.sin(t*1.4)* (40+i%3*8), py=gy-38-((t*19+i*13)%160);ctx.globalAlpha=.35+.55*pulse;ctx.fillStyle=i%2?'#a8ffbd':'#45ed91';ctx.fillRect(Math.round(px),Math.round(py),4,4);}
+    ctx.globalAlpha=1;
+    if(gateNear){ctx.fillStyle='rgba(8,24,20,.88)';ctx.fillRect(gx-58,gy-255,236,32);ctx.strokeStyle='#7bffae';ctx.lineWidth=2;ctx.strokeRect(gx-58,gy-255,236,32);ctx.fillStyle='#eaffef';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('برای ورود به نفس شهر، E / ✋ را بزن',gx+60,gy-234);}
+    ctx.restore();
+  }
+
   function render() {
     const width = gameShell.clientWidth;
     const height = gameShell.clientHeight;
@@ -1600,6 +1658,7 @@
     for (const block of visibleBlocks) drawBlock(block, width, height);
     drawDrops();
     mobs.draw(ctx, camera, width, height);
+    drawCityGate(width, height);
 
     // Pixel-art player adapted directly from player_draw.py (32x72 proportions).
     const px = Math.round(player.x - camera.x), py = Math.round(player.y - camera.y);
@@ -1734,6 +1793,7 @@
     }
   }, { passive: false });
   window.addEventListener("keydown", event => {
+    if (window.MinecraftCity?.isActive?.()) return;
     if (event.key === "Escape" && mainMenuPanel && !mainMenuPanel.hidden) { event.preventDefault(); mainMenuPanel.hidden = true; return; }
     if (event.key === "Escape" && anyPanelOpen()) { event.preventDefault(); closeAllPanels(); return; }
     keyDown(event);
@@ -1750,7 +1810,7 @@
   if (touchPlaceButton) touchPlaceButton.addEventListener("click", placeBlockNearSelection);
   if (touchAttackButton) touchAttackButton.addEventListener("click", attackAtPointer);
   if (touchEatButton) touchEatButton.addEventListener("click", eatSelectedFood);
-  if (touchInteractButton) touchInteractButton.addEventListener("click", interactAtPointer);
+  if (touchInteractButton) touchInteractButton.addEventListener("click", () => { if (gateNear) enterCityThroughGate(); else interactAtPointer(); });
   if (touchPickupButton) touchPickupButton.addEventListener("click", collectNearbyDrops);
   if (craftingToggle) craftingToggle.addEventListener("click", () => { if (anyPanelOpen()) closeAllPanels(); else openCraftingMenu(false); });
   inventoryToggle.addEventListener("click", () => {
