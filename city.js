@@ -91,10 +91,10 @@
       <div class="city-guide-card" role="dialog" aria-modal="true" aria-labelledby="city-guide-title">
         <div class="city-guide-head"><span>🎮 آموزش تصویری</span><span id="city-guide-count">۱ از ۶</span><button id="city-guide-x" type="button" aria-label="بستن راهنما">×</button></div>
         <h2 id="city-guide-title">به نفس شهر خوش آمدی!</h2>
-        <div class="city-guide-art" id="city-guide-art"><span class="guide-player">🧍</span><span class="guide-trash">🗞️</span><span class="guide-key">E</span></div>
+        <div class="city-guide-art" id="city-guide-art"><img id="city-guide-image" src="./guide/city-guide-1.svg" alt="تصویر آموزش حرکت در شهر"></div><div class="city-guide-progress-track" aria-hidden="true"><i id="city-guide-progress"></i></div>
         <p id="city-guide-text">زباله‌های روی زمین را پیدا کن و نزدیکشان با کلید E بردار.</p>
         <div class="city-guide-actions"><button id="city-guide-prev" type="button">قبلی</button><button id="city-guide-next" type="button">بعدی</button></div>
-        <button id="city-guide-close" class="city-guide-close" type="button">شروع بازی</button>
+        <div class="city-guide-footer"><button id="city-guide-skip" type="button">رد کردن آموزش</button><button id="city-guide-close" class="city-guide-close" type="button">شروع بازی</button></div>
       </div>
     </section>
     <div id="city-notice" class="city-notice" role="status" aria-live="polite" hidden></div>
@@ -955,15 +955,15 @@
   }
 
   const cityGuideSteps=[
-    {title:"زباله را پیدا کن",text:"روی زمین کاغذ مچاله یا پوست موز می‌بینی. نزدیکش برو؛ علامت E بالای آن ظاهر می‌شود. با زدن E زباله جمع می‌شود و برای پاک‌سازی سکه می‌گیری.",art:"🧍　🗞️　⌨️ E"},
-    {title:"با پاک‌سازی هوا را بهتر کن",text:"زباله‌ها را جمع کن و از دکمهٔ «پاک‌سازی هوا» استفاده کن. با خاموش‌کردن کارخانه‌ها هم جلوی تولید دود تازه را می‌گیری.",art:"🧍　🗑️　🍃"},
-    {title:"درخت بکار و رشدش را ببین",text:"از دکمهٔ «کاشت درخت» استفاده کن. ۲۰ سکه هزینه دارد؛ درخت نزدیک بازیکن کاشته می‌شود و به‌تدریج بزرگ می‌شود و کیفیت هوا را بهتر می‌کند.",art:"🌱　➡️　🌳"},
-    {title:"ایستگاه و اتوبوس بساز",text:"با دکمهٔ ساخت ایستگاه، ایستگاه اتوبوس و اتوبوس در نزدیکی ادمک ساخته می‌شوند. بخشی از خودروها از خیابان کم می‌شوند و آلودگی کاهش می‌یابد.",art:"🧍　🚏　🚌"},
-    {title:"شهر را مدیریت کن",text:"از پنل مأموریت‌ها، ساخت‌وساز و نقشه استفاده کن. هر تصمیم هزینه و پیامد دارد؛ شاخص هوا، سلامت، ترافیک و بودجه را زیر نظر بگیر.",art:"🗺️　🏙️　📋"},
-    {title:"کنترل‌ها",text:"در رایانه با A و D یا کلیدهای جهت‌دار حرکت کن، با Space بپر و با E زباله را بردار. در موبایل از جوی‌استیک و دکمهٔ جمع‌آوری استفاده کن.",art:"A　D　␣　E"}
+    {title:"با لباس پارکبانی در شهر حرکت کن",text:"با همان قهرمان دنیای Minecraft2D وارد شهر شده‌ای؛ با A و D یا کلیدهای جهت‌دار حرکت کن. در موبایل از جوی‌استیک پایین صفحه استفاده کن.",image:"./guide/city-guide-1.svg",alt:"پارکبان پیکسلی در حال حرکت در شهر"},
+    {title:"زباله‌ها را از زمین جمع کن",text:"به زباله‌های روی زمین نزدیک شو. وقتی نشانگر جمع‌آوری فعال شد، کلید E یا دکمهٔ سطل زباله در موبایل را بزن.",image:"./guide/city-guide-2.svg",alt:"پارکبان در حال جمع‌آوری زباله"},
+    {title:"هر زباله را در سطل مناسب بینداز",text:"پس از برداشتن زباله، کارت آن را بررسی کن و با توجه به جنس زباله، سطل درست را انتخاب کن؛ تفکیک درست به بازیافت کمک می‌کند.",image:"./guide/city-guide-3.svg",alt:"تفکیک زباله در سطل‌های بازیافت رنگی"},
+    {title:"درخت بکار و فضای سبز بساز",text:"از گزینهٔ کاشت درخت استفاده کن. هزینهٔ کاشت ۲۰ سکه است و درخت‌ها به بهبود تدریجی کیفیت هوای شهر کمک می‌کنند.",image:"./guide/city-guide-4.svg",alt:"کاشت نهال در پارک شهری"},
+    {title:"با دود کارخانه‌ها مقابله کن",text:"دودکش‌ها و آلودگی هوا را زیر نظر بگیر. با خاموش‌کردن کارخانه‌ها، نصب فیلتر و گسترش فضای سبز جلوی آلودگی را بگیر.",image:"./guide/city-guide-5.svg",alt:"کارخانه آلاینده و دودکش در کنار راهکارهای پاک"},
+    {title:"مأموریت‌ها را انجام بده و شهر را نجات بده",text:"از پنل مأموریت‌ها، ساخت‌وساز و نقشه کمک بگیر. بودجه و شاخص‌های هوا، سلامت مردم و ترافیک را بررسی کن و برای شهری سالم‌تر تصمیم بگیر.",image:"./guide/city-guide-6.svg",alt:"شهر پاک با درختان و نشان مأموریت"}
   ];
   let cityGuideIndex=0, guidePreviousPaused=false;
-  function renderCityGuide(){const step=cityGuideSteps[cityGuideIndex];$("city-guide-count").textContent=`${fa(cityGuideIndex+1)} از ${fa(cityGuideSteps.length)}`;$("city-guide-title").textContent=step.title;$("city-guide-text").textContent=step.text;$("city-guide-art").textContent=step.art;$("city-guide-prev").disabled=cityGuideIndex===0;$("city-guide-next").textContent=cityGuideIndex===cityGuideSteps.length-1?"پایان آموزش":"بعدی";}
+  function renderCityGuide(){const step=cityGuideSteps[cityGuideIndex];$("city-guide-count").textContent=`${fa(cityGuideIndex+1)} از ${fa(cityGuideSteps.length)}`;$("city-guide-title").textContent=step.title;$("city-guide-text").textContent=step.text;const image=$("city-guide-image");if(image){image.src=step.image;image.alt=step.alt;}const progress=$("city-guide-progress");if(progress)progress.style.width=`${((cityGuideIndex+1)/cityGuideSteps.length)*100}%`;$("city-guide-prev").disabled=cityGuideIndex===0;$("city-guide-next").textContent=cityGuideIndex===cityGuideSteps.length-1?"پایان آموزش":"بعدی";}
   function openCityGuide(){guidePreviousPaused=city.paused;city.paused=true;city.keys=Object.create(null);cityGuideIndex=0;renderCityGuide();$("city-guide-overlay").hidden=false;}
   function showContextGuide(title, text){showCityNotice(`📘 ${title}: ${text}`,"info");}
   function closeCityGuide(){$("city-guide-overlay").hidden=true;city.paused=guidePreviousPaused;try{localStorage.setItem("nfas-city-guide-seen-v1","1");}catch(e){}}
@@ -1002,27 +1002,23 @@
   }
 
   function drawPlayer(x, y) {
-    // همان آدمک بلوکی قبلی، با کت‌وشلوار سرمه‌ای تا از شهروندان مشخص باشد.
+    // همان آدمک بلوکی شهر با چهره و تناسبات ثابت؛ فقط لباس به یونیفرم پارکبانی تغییر کرده است.
     const walk=city.onGround && Math.abs(city.vx)>0 ? Math.sin(city.elapsed*13)*3 : 0;
     ctx.fillStyle="#17252b55";ctx.beginPath();ctx.ellipse(x+18,y+64,15,4,0,0,Math.PI*2);ctx.fill();
-    // شلوار رسمی و کفش
-    rect(x+8,y+49+walk,9,13,"#172d46");rect(x+19,y+49-walk,9,13,"#203b58");
-    rect(x+6,y+60+walk,12,4,"#17212b");rect(x+19,y+60-walk,12,4,"#17212b");
-    // کت سرمه‌ای، پیراهن سفید، یقه و کراوات
-    rect(x+8,y+25,20,26,"#183b60");
-    rect(x+14,y+25,9,21,"#f2eee3");
-    ctx.fillStyle="#d6e2e9";ctx.beginPath();ctx.moveTo(x+12,y+25);ctx.lineTo(x+18,y+31);ctx.lineTo(x+24,y+25);ctx.fill();
-    rect(x+17,y+30,3,12,"#b94d48");rect(x+16,y+41,5,4,"#963c3b");
-    // لبه‌های کت و جیب کوچک
-    ctx.fillStyle="#8fb0c9";ctx.beginPath();ctx.moveTo(x+9,y+27);ctx.lineTo(x+16,y+34);ctx.lineTo(x+13,y+43);ctx.fill();
-    ctx.beginPath();ctx.moveTo(x+27,y+27);ctx.lineTo(x+21,y+34);ctx.lineTo(x+24,y+43);ctx.fill();
-    rect(x+23,y+43,3,4,"#d8e4ec");rect(x+17,y+45,2,2,"#d5c28b");
-    // آستین‌ها و دست‌ها
-    rect(x+3,y+28+walk,6,19,"#244b70");rect(x+27,y+28-walk,6,19,"#244b70");
+    rect(x+8,y+49+walk,9,13,"#31543a");rect(x+19,y+49-walk,9,13,"#274832");
+    rect(x+6,y+60+walk,12,4,"#26352c");rect(x+19,y+60-walk,12,4,"#26352c");
+    rect(x+8,y+25,20,26,"#287448");
+    rect(x+14,y+25,8,21,"#d9e8d2");
+    rect(x+17,y+30,3,12,"#e3c85e");
+    rect(x+10,y+34,4,6,"#d6e7c9");rect(x+23,y+34,3,6,"#d6e7c9");
+    rect(x+23,y+43,3,4,"#e8d58a");rect(x+17,y+45,2,2,"#e8d58a");
+    rect(x+3,y+28+walk,6,19,"#347e4b");rect(x+27,y+28-walk,6,19,"#347e4b");
     rect(x+3,y+46+walk,6,4,"#dcae88");rect(x+27,y+46-walk,6,4,"#dcae88");
-    // سر و مو؛ چهره همان سبک آدمک اصلی
-    rect(x+7,y+4,22,21,"#e7b88f");rect(x+5,y+1,25,8,"#49372e");rect(x+5,y+7,5,9,"#49372e");
+    // چهره و مو بدون تغییر؛ کلاه سبز پارکبانی تنها افزودهٔ ظاهری است.
+    rect(x+7,y+4,22,21,"#e7b88f");rect(x+5,y+5,25,5,"#49372e");rect(x+5,y+9,5,8,"#49372e");
     rect(x+23,y+12,3,3,"#24313a");rect(x+11,y+12,3,3,"#24313a");rect(x+15,y+19,7,2,"#a96e58");
+    rect(x+5,y+1,25,4,"#267344");rect(x+9,y-3,17,5,"#398b50");rect(x+2,y+4,31,3,"#1b6038");
+    rect(x+16,y-1,4,2,"#f0d56f");
   }
 
   function drawDistrictLandmark(x, ground, type) {
@@ -1759,6 +1755,7 @@
   $("city-menu-button").addEventListener("click",exitCity);
   $("city-guide-button").addEventListener("click",openCityGuide);
   $("city-guide-close").addEventListener("click",closeCityGuide);
+  $("city-guide-skip").addEventListener("click",closeCityGuide);
   $("city-guide-x").addEventListener("click",closeCityGuide);
   $("city-guide-prev").addEventListener("click",()=>{cityGuideIndex=Math.max(0,cityGuideIndex-1);renderCityGuide();});
   $("city-guide-next").addEventListener("click",()=>{if(cityGuideIndex>=cityGuideSteps.length-1){closeCityGuide();return;}cityGuideIndex++;renderCityGuide();});

@@ -1312,3 +1312,35 @@ body.city-mode #city-interface { z-index: 80 !important; }
 html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-serif}
 #menu-city-button:disabled{opacity:.55;filter:saturate(.55);cursor:not-allowed;box-shadow:none}
 .city-portal-hint{display:block;margin:4px auto 0;color:#d4e8d6;font:700 12px/1.8 NotoGame,Tahoma,sans-serif;text-align:center;text-shadow:0 1px 3px #10251c}
+
+
+/* v45 — Persian HUD typography and responsive top navigation */
+#top-hud,#top-hud button,#top-hud #help,#quick-tools,#quick-tools button,#city-portal-hold-progress{
+  font-family:Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;
+  font-kerning:normal;
+  text-rendering:optimizeLegibility;
+}
+#top-hud{gap:10px;align-items:flex-start}
+#top-hud #help{direction:rtl;text-align:right;line-height:1.9;letter-spacing:0;word-spacing:0;max-width:min(56vw,780px);white-space:normal;overflow-wrap:anywhere}
+#top-hud .hud-right{min-width:0}
+#top-hud .save-controls{display:flex;flex-wrap:wrap;gap:6px}
+#top-hud .save-controls button{font-size:clamp(10px,1vw,13px);line-height:1.5;white-space:nowrap}
+#quick-tools{gap:7px}
+#quick-tools button{line-height:1.45;white-space:nowrap}
+#city-portal-hold-progress{direction:rtl}
+@media(max-width:760px){
+ #top-hud{gap:5px;padding:calc(5px + env(safe-area-inset-top)) 7px 5px;align-items:flex-start}
+ #top-hud #help{max-width:48vw;font-size:clamp(9px,2.2vw,11px);line-height:1.65}
+ #top-hud .hud-right{max-width:50vw;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+ #top-hud .save-controls{gap:4px}
+ #top-hud .save-controls button{padding:5px 7px;font-size:10px}
+ #top-hud #debug-status{font-size:9px;max-width:45vw;overflow-wrap:anywhere}
+ #quick-tools{max-width:calc(100vw - 12px);gap:4px}
+ #quick-tools button{min-width:0;padding:6px 8px;font-size:10px}
+}
+@media(max-width:430px){
+ #top-hud #help{max-width:43vw;font-size:8px}
+ #top-hud .hud-right{max-width:55vw}
+ #top-hud .save-controls button{font-size:9px;padding:4px 5px}
+ #quick-tools .quick-tool-label{font-size:9px}
+}

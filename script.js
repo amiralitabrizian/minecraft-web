@@ -53,6 +53,10 @@
   const { TOOL_INFO, RECIPES, ITEM_NAMES, FOOD_VALUES, SMELT_RECIPES, BLOCK_HARDNESS, GameClock, MobSystem, furnaceState, updateFurnace } = Systems;
   // A persistent landmark that connects the block world to the city module.
   const CITY_PORTAL_X = 2400;
+  let cityPortalHoldStarted = 0;
+  let cityPortalAutoEntering = false;
+  const CITY_PORTAL_HOLD_MS = 2600;
+  const isTouchPortalDevice = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
   function isNearCityPortal() {
     return Math.abs((player?.x || 0) - CITY_PORTAL_X) < 132;
   }
@@ -60,12 +64,46 @@
     const button = document.getElementById("menu-city-button");
     const hint = document.getElementById("city-portal-hint");
     const near = isNearCityPortal();
+    const mobile = isTouchPortalDevice();
     if (button) {
       button.disabled = !near;
       button.textContent = near ? "🌿 ورود به نفس شهر" : "🌿 نفس شهر 🔒";
       button.setAttribute("aria-label", near ? "ورود به نفس شهر" : "برای ورود، دروازه را در دنیا پیدا کن");
     }
-    if (hint) hint.textContent = near ? "دروازه پیدا شد؛ کلید G را بزن یا وارد شهر شو" : "در دنیا دنبال دروازه بگرد";
+    if (hint) hint.textContent = near
+      ? (mobile ? "داخل دروازه بمان تا انتقال کامل شود…" : "دروازه پیدا شد؛ کلید G را بزن یا وارد شهر شو")
+      : "در دنیا دنبال دروازه بگرد";
+
+    if (!mobile) {
+      cityPortalHoldStarted = 0;
+      cityPortalAutoEntering = false;
+      const oldProgress = document.getElementById("city-portal-hold-progress");
+      if (oldProgress) oldProgress.remove();
+      return;
+    }
+    let progress = document.getElementById("city-portal-hold-progress");
+    if (near && !cityPortalAutoEntering) {
+      if (!progress) {
+        progress = document.createElement("div");
+        progress.id = "city-portal-hold-progress";
+        progress.innerHTML = '<span>برای ورود، داخل دروازه بمان</span><i><b></b></i>';
+        progress.style.cssText = "position:fixed;z-index:9998;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(300px,82vw);padding:12px 16px;border:1px solid #a8ffe1;border-radius:16px;background:#082b32ed;color:#fff;text-align:center;font:700 13px/1.7 Tahoma,Arial,sans-serif;box-shadow:0 8px 30px #0008;pointer-events:none";
+        progress.querySelector("i").style.cssText = "display:block;height:8px;margin-top:7px;border-radius:20px;background:#ffffff35;overflow:hidden";
+        progress.querySelector("b").style.cssText = "display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#65e6a0,#a6f3e8);transition:width .08s linear";
+        document.body.appendChild(progress);
+      }
+      if (!cityPortalHoldStarted) cityPortalHoldStarted = performance.now();
+      const ratio = Math.min(1, (performance.now() - cityPortalHoldStarted) / CITY_PORTAL_HOLD_MS);
+      progress.querySelector("b").style.width = `${ratio * 100}%`;
+      if (ratio >= 1) {
+        cityPortalAutoEntering = true;
+        progress.querySelector("span").textContent = "در حال انتقال به نفس شهر…";
+        enterCityFromPortal();
+      }
+    } else {
+      cityPortalHoldStarted = 0;
+      if (progress) progress.remove();
+    }
   }
   function enterCityFromPortal() {
     if (!isNearCityPortal()) return false;
@@ -398,7 +436,7 @@
     if (!event.repeat && (key === "e" || code === "KeyE")) { event.preventDefault(); if (!anyPanelOpen()) { inventoryOpen = !inventoryOpen; renderInventory(); } else closeAllPanels(); return; }
     if (!event.repeat && (key === "f" || code === "KeyF")) { event.preventDefault(); attackAtPointer(); }
     if (!event.repeat && (key === "r" || code === "KeyR")) { event.preventDefault(); eatSelectedFood(); }
-    if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); if (!enterCityFromPortal()) interactAtPointer(); }
+    if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); if (!isTouchPortalDevice() && !enterCityFromPortal()) interactAtPointer(); }
     if (!event.repeat && (key === "c" || code === "KeyC")) { event.preventDefault(); if (anyPanelOpen()) closeAllPanels(); else openCraftingMenu(false); }
     if (!event.repeat && /^[1-9]$/.test(key)) { selectedSlot = Number(key) - 1; renderInventory(); }
     if (!event.repeat && (code === "Backspace" || code === "Delete")) { event.preventDefault(); startBreaking(hoveredBlock || selectedBlock); }
