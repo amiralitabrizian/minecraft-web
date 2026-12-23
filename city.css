@@ -271,3 +271,15 @@ body.city-mode #block-panel { display:none !important; }
   #city-interface .city-touch-actions button,
   #city-interface .city-touch-actions button:first-child { width:40px !important;height:40px !important;min-width:40px !important;min-height:40px !important;max-width:40px !important;max-height:40px !important; }
 }
+
+
+/* City scene finishing layer — visual hierarchy and responsive overflow guard. */
+#city-interface .city-advanced-body { z-index:2147483000 !important; }
+#city-interface .city-advanced-body[hidden] { display:none !important; }
+#city-interface .city-actions { box-sizing:border-box !important; }
+#city-interface .city-report-card,
+#city-interface .city-guide-card,
+#city-interface .city-skill-card { max-width:calc(100vw - 20px) !important; }
+#city-interface button { -webkit-tap-highlight-color:transparent; }
+#city-interface .city-actions > .city-primary-action { text-shadow:0 1px 2px #00131e88; }
+#city-interface .city-metric { overflow:hidden; }

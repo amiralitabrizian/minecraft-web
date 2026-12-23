@@ -155,6 +155,9 @@
     });
     actionBar.appendChild(advanced);
     const advancedBody=advanced.querySelector('.city-advanced-body');
+    // Keep save/load and guide controls accessible without occupying the main city HUD.
+    const saveControls=panel.querySelector('.city-save-controls');
+    if(saveControls) advancedBody.prepend(saveControls);
     advanced.addEventListener('toggle',()=>{
       if(!advanced.open)return;
       const r=advanced.querySelector('summary').getBoundingClientRect();
@@ -554,6 +557,190 @@
       #city-interface .city-advanced-body{right:8px!important;left:8px!important;width:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;max-height:62dvh!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:10px!important}
       #city-interface .city-advanced-body button{min-height:42px!important;font-size:11px!important}
       #city-interface .city-actions{overflow:visible!important}
+    }
+  `;
+
+
+  style.textContent += `
+    /* Final city presentation: clean scene, compact HUD and a reliably anchored tools popup. */
+    #city-interface {
+      overflow:hidden !important;
+      background:transparent !important;
+      isolation:isolate !important;
+    }
+    #city-interface .city-topbar {
+      position:absolute !important;
+      top:max(10px,env(safe-area-inset-top)) !important;
+      left:12px !important; right:12px !important;
+      width:auto !important; max-width:none !important;
+      min-height:0 !important;
+      display:flex !important; align-items:center !important;
+      padding:7px 10px !important; gap:10px !important;
+      border-radius:14px !important;
+      background:linear-gradient(110deg,rgba(8,29,43,.88),rgba(17,61,68,.82)) !important;
+      box-shadow:0 6px 22px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.12) !important;
+      backdrop-filter:blur(8px) !important;
+      pointer-events:auto !important;
+    }
+    #city-interface .city-brand { display:none !important; }
+    #city-interface .city-metrics {
+      display:grid !important; grid-template-columns:repeat(5,minmax(78px,1fr)) !important;
+      flex:1 1 auto !important; width:auto !important; min-width:0 !important; gap:6px !important;
+    }
+    #city-interface .city-metric {
+      min-width:0 !important; padding:5px 7px !important;
+      background:rgba(255,255,255,.075) !important;
+      border:1px solid rgba(255,255,255,.13) !important;
+      border-radius:9px !important;
+    }
+    #city-interface .city-metric:nth-child(n+6) { display:none !important; }
+    #city-interface .city-metric span { font-size:10px !important; }
+    #city-interface .city-metric strong { font-size:13px !important; }
+    #city-interface .city-save-controls { display:none !important; }
+
+    #city-interface .city-actions {
+      position:absolute !important;
+      top:auto !important; right:50% !important; left:auto !important;
+      bottom:max(10px,env(safe-area-inset-bottom)) !important;
+      transform:translateX(50%) !important;
+      display:grid !important;
+      grid-template-columns:repeat(5,minmax(0,1fr)) minmax(112px,.85fr) !important;
+      width:min(820px,calc(100% - 28px)) !important;
+      max-width:820px !important; max-height:none !important;
+      gap:7px !important; padding:7px !important;
+      border:1px solid rgba(215,239,238,.20) !important;
+      border-radius:15px !important;
+      background:rgba(7,25,37,.78) !important;
+      box-shadow:0 8px 26px rgba(0,0,0,.23) !important;
+      backdrop-filter:blur(9px) !important;
+      overflow:visible !important;
+      z-index:42 !important;
+    }
+    #city-interface .city-actions > .city-primary-action {
+      min-width:0 !important; min-height:54px !important;
+      padding:6px 8px !important; gap:6px !important;
+      border-radius:10px !important; box-shadow:0 2px 0 rgba(0,0,0,.22) !important;
+    }
+    #city-interface .city-action-icon { font-size:23px !important; }
+    #city-interface .city-action-copy b { font-size:10px !important; }
+    #city-interface .city-action-copy small { font-size:9px !important; }
+    #city-interface .city-advanced-tools { min-width:0 !important; width:100% !important; }
+    #city-interface .city-advanced-tools summary {
+      min-height:54px !important; height:100% !important;
+      border-radius:10px !important; font-size:11px !important;
+    }
+    #city-interface .city-advanced-body {
+      position:fixed !important;
+      top:auto !important; right:14px !important; left:auto !important;
+      bottom:86px !important;
+      width:min(390px,calc(100vw - 28px)) !important;
+      max-height:min(66vh,540px) !important;
+      display:none !important;
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      overflow:auto !important; overscroll-behavior:contain !important;
+      z-index:2147483000 !important;
+      background:linear-gradient(145deg,rgba(14,48,62,.99),rgba(6,25,38,.99)) !important;
+    }
+    #city-interface .city-advanced-tools[open] .city-advanced-body { display:grid !important; }
+    #city-interface .city-advanced-body .city-save-controls {
+      display:flex !important; grid-column:1/-1 !important;
+      flex-wrap:wrap !important; gap:6px !important; width:100% !important;
+    }
+    #city-interface .city-advanced-body .city-save-controls button {
+      flex:1 1 42% !important; min-height:40px !important;
+      font-size:11px !important; white-space:normal !important;
+    }
+    #city-interface .city-advanced-close { grid-column:1/-1 !important; }
+    #city-interface .city-progression {
+      display:none !important; top:82px !important; right:12px !important;
+      left:auto !important; width:min(270px,calc(100vw - 24px)) !important;
+      max-height:48vh !important; overflow:auto !important; z-index:48 !important;
+    }
+    #city-interface .city-progression.city-progression-open { display:block !important; }
+    #city-interface .city-progression-toggle {
+      display:block !important; top:82px !important; right:12px !important;
+      left:auto !important; z-index:49 !important;
+    }
+    #city-interface .city-help { display:none !important; }
+    #city-interface .city-notice {
+      top:82px !important; left:12px !important; right:auto !important;
+      max-width:min(300px,34vw) !important; font-size:10px !important;
+    }
+
+    @media (max-width:760px), (hover:none) and (pointer:coarse) {
+      #city-interface .city-topbar {
+        top:max(5px,env(safe-area-inset-top)) !important;
+        left:6px !important; right:6px !important;
+        padding:4px 5px !important; gap:3px !important;
+      }
+      #city-interface .city-metrics {
+        grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+        gap:3px !important;
+      }
+      #city-interface .city-metric { padding:3px 4px !important; }
+      #city-interface .city-metric:nth-child(n+4) { display:none !important; }
+      #city-interface .city-metric span { font-size:8px !important; }
+      #city-interface .city-metric strong { font-size:10px !important; }
+      #city-interface .city-actions {
+        bottom:max(6px,env(safe-area-inset-bottom)) !important;
+        width:min(286px,calc(100% - 112px)) !important;
+        min-width:220px !important;
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        gap:3px !important; padding:4px !important;
+        border-radius:12px !important;
+      }
+      #city-interface .city-actions > .city-primary-action {
+        min-height:40px !important; height:40px !important;
+        padding:3px !important; flex-direction:column !important;
+        justify-content:center !important; gap:0 !important;
+      }
+      #city-interface .city-action-icon { font-size:18px !important; }
+      #city-interface .city-action-copy { display:none !important; }
+      #city-interface .city-advanced-tools { grid-column:auto !important; }
+      #city-interface .city-advanced-tools summary {
+        min-height:40px !important; height:40px !important;
+        padding:3px !important; font-size:8px !important;
+      }
+      #city-interface .city-advanced-body {
+        top:auto !important; right:7px !important; left:7px !important;
+        bottom:calc(54px + env(safe-area-inset-bottom)) !important;
+        width:auto !important; max-height:58dvh !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      }
+      #city-interface .city-progression-toggle {
+        top:calc(78px + env(safe-area-inset-top)) !important;
+        right:7px !important; padding:6px 9px !important;
+        min-height:32px !important; font-size:10px !important;
+      }
+      #city-interface .city-progression {
+        top:calc(116px + env(safe-area-inset-top)) !important;
+        right:7px !important; width:min(250px,82vw) !important;
+        max-height:42dvh !important;
+      }
+      #city-interface .city-notice {
+        top:calc(78px + env(safe-area-inset-top)) !important;
+        left:7px !important; max-width:42vw !important;
+        padding:5px 7px !important; font-size:8px !important;
+      }
+      #city-interface .city-touch {
+        bottom:max(8px,env(safe-area-inset-bottom)) !important;
+        left:7px !important; right:7px !important;
+        z-index:2147482000 !important;
+      }
+    }
+    @media (max-width:420px) {
+      #city-interface .city-actions { width:calc(100% - 104px) !important; min-width:0 !important; }
+      #city-interface .city-advanced-tools summary { font-size:7px !important; }
+    }
+    @media (max-height:500px) and (orientation:landscape) {
+      #city-interface .city-topbar { padding:3px 5px !important; }
+      #city-interface .city-metric { padding:2px 4px !important; }
+      #city-interface .city-metric span { font-size:7px !important; }
+      #city-interface .city-metric strong { font-size:9px !important; }
+      #city-interface .city-actions { bottom:4px !important; }
+      #city-interface .city-actions > .city-primary-action,
+      #city-interface .city-advanced-tools summary { min-height:36px !important; height:36px !important; }
+      #city-interface .city-advanced-body { bottom:46px !important; max-height:60dvh !important; }
     }
   `;
 

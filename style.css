@@ -1379,3 +1379,96 @@ html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-se
   #touch-controls { bottom:calc(38px + env(safe-area-inset-bottom,0px)) !important; }
   #touch-controls button { width:38px !important;height:38px !important;min-width:38px !important;min-height:38px !important;max-width:38px !important;max-height:38px !important; }
 }
+
+
+/* Final HUD repair: prevent the desktop help text and status cluster from overflowing. */
+#top-hud {
+  box-sizing:border-box !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(300px,auto) !important;
+  align-items:start !important;
+  gap:12px !important;
+  width:100% !important;
+  max-width:100% !important;
+  padding:8px 12px !important;
+  overflow:visible !important;
+}
+#top-hud #help {
+  grid-column:1 !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  font-size:clamp(10px,.82vw,12px) !important;
+  line-height:1.65 !important;
+  padding:7px 10px !important;
+  direction:rtl !important;
+  text-align:right !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  word-break:normal !important;
+}
+#top-hud .hud-right {
+  grid-column:2 !important;
+  display:flex !important;
+  flex-wrap:wrap !important;
+  justify-content:flex-end !important;
+  align-items:flex-start !important;
+  gap:5px !important;
+  width:auto !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  overflow:visible !important;
+}
+#top-hud #clock-hud,#top-hud #vitals-hud,#top-hud .save-controls button {
+  max-width:100% !important;
+  box-sizing:border-box !important;
+}
+#top-hud .save-controls {
+  display:flex !important;
+  flex-wrap:wrap !important;
+  justify-content:flex-end !important;
+  gap:4px !important;
+  min-width:0 !important;
+}
+#top-hud .save-controls button {
+  min-height:30px !important;
+  padding:4px 7px !important;
+  font-size:10px !important;
+  white-space:nowrap !important;
+}
+#top-hud #debug-status {
+  flex:1 1 100% !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  font-size:10px !important;
+  line-height:1.5 !important;
+  text-align:right !important;
+  overflow-wrap:anywhere !important;
+}
+@media (min-width:761px) {
+  #top-hud #help { max-width:min(48vw,760px) !important; }
+  #top-hud .hud-right { max-width:min(48vw,680px) !important; }
+}
+@media (max-width:760px) {
+  #top-hud {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    gap:5px !important;
+    padding:calc(4px + env(safe-area-inset-top)) 6px 4px !important;
+  }
+  #top-hud #help {
+    grid-column:1 !important;
+    max-width:100% !important;
+    font-size:clamp(8px,1.8vw,10px) !important;
+    padding:4px 5px !important;
+  }
+  #top-hud .hud-right {
+    grid-column:2 !important;
+    max-width:100% !important;
+    gap:3px !important;
+  }
+  #top-hud .save-controls { display:none !important; }
+  #top-hud #debug-status { display:none !important; }
+}
