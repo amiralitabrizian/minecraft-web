@@ -62,7 +62,7 @@
       <button type="button" id="city-resolve-event-button" disabled>مدیریت بحران</button>
       <button type="button" id="city-recycle-button" disabled>♻️ بازیافت زباله‌ها</button>
       <span id="city-event-status" role="status">فعلاً بحران فعالی وجود ندارد.</span>
-      <span id="city-mission-status" role="status">زباله‌ها را پیدا کن و با E جمع کن · ۰/۵</span>
+      <span id="city-mission-status" role="status">زباله‌ها را پیدا کن و با دکمهٔ جمع‌آوری بردار · ۰/۵</span>
       <span id="city-message" role="status">${city.message}</span>
     </div>
     <section id="city-report" class="city-report" hidden aria-labelledby="city-report-title">
@@ -92,7 +92,7 @@
         <div class="city-guide-head"><span>🎮 آموزش تصویری</span><span id="city-guide-count">۱ از ۶</span><button id="city-guide-x" type="button" aria-label="بستن راهنما">×</button></div>
         <h2 id="city-guide-title">به نفس شهر خوش آمدی!</h2>
         <div class="city-guide-art" id="city-guide-art"><img id="city-guide-image" src="./guide/city-guide-1.svg" alt="تصویر آموزش حرکت در شهر"></div><div class="city-guide-progress-track" aria-hidden="true"><i id="city-guide-progress"></i></div>
-        <p id="city-guide-text">زباله‌های روی زمین را پیدا کن و نزدیکشان با کلید E بردار.</p>
+        <p id="city-guide-text">زباله‌های روی زمین را پیدا کن و نزدیکشان با دکمهٔ «جمع‌آوری زباله» بردار.</p>
         <div class="city-guide-actions"><button id="city-guide-prev" type="button">قبلی</button><button id="city-guide-next" type="button">بعدی</button></div>
         <div class="city-guide-footer"><button id="city-guide-skip" type="button">رد کردن آموزش</button><button id="city-guide-close" class="city-guide-close" type="button">شروع بازی</button></div>
       </div>
@@ -113,7 +113,7 @@
       <div id="city-build-view" class="city-progression-view" hidden></div>
       <div id="city-map-view" class="city-progression-view" hidden></div>
     </aside>
-    <div class="city-help">حرکت: A / D یا ← / → · پرش: Space · جمع‌آوری زباله: E · نقشه بزرگ، مأموریت‌های مرحله‌ای و ساخت‌وساز فعال‌اند</div>
+    <div class="city-help">حرکت: A / D یا ← / → · پرش: Space · جمع‌آوری زباله: دکمهٔ جمع‌آوری</div>
   `;
 
   // Rebuild the city toolbar from the existing functional controls; keep advanced tools accessible.
@@ -171,6 +171,12 @@
     document.addEventListener('pointerdown',e=>{if(advanced.open&&!advanced.contains(e.target)){advanced.open=false;}},{capture:true});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&advanced.open){advanced.open=false;}});
     collectAction.addEventListener("click", collectTrash);
+    // Prevent the canvas layer from swallowing clicks on the city action bar.
+    actionBar.style.pointerEvents = "auto";
+    actionBar.querySelectorAll("button, summary").forEach(control => {
+      control.style.pointerEvents = "auto";
+      control.style.touchAction = "manipulation";
+    });
   }
 
   panel.insertAdjacentHTML("beforeend", `
@@ -231,7 +237,8 @@
     #city-interface{display:none;position:absolute;inset:0;z-index:36;pointer-events:none;direction:rtl;font-family:Vazirmatn,"Noto Sans Arabic","Noto Naskh Arabic",NotoGame,Tahoma,Arial,sans-serif;color:#f8fafc}
     #city-interface button{pointer-events:auto;font-family:inherit;cursor:pointer}
     .trash-item-card{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:10px 0 14px;border-radius:14px;background:linear-gradient(135deg,#e8f5e9,#d9edf0);color:#173b36;border:1px solid #b9d9c8}
-    #trash-game-icon{font-size:38px;filter:drop-shadow(0 3px 2px #173b3622)}
+    #trash-game-icon{display:grid;place-items:center;flex:0 0 76px;width:76px;height:76px;border-radius:14px;background:linear-gradient(145deg,#ffffff,#cce5d8);font-size:48px;line-height:1;filter:drop-shadow(0 3px 2px #173b3622)}
+    @media(min-width:701px){.city-skill-card .trash-item-card{min-height:112px;padding:16px 20px;gap:20px}.city-skill-card #trash-game-icon{flex-basis:96px;width:96px;height:96px;font-size:62px}.city-skill-card .trash-item-card p{font-size:17px;line-height:1.9}.city-skill-card .trash-sort-bins button{min-height:112px}.city-skill-card .trash-sort-bins button span{font-size:34px}}
     .trash-item-card p{margin:0;font-weight:800;font-size:15px}
     .trash-sort-bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
     .trash-sort-bins button{min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #ffffff55;border-radius:13px;color:#fff;padding:8px;background:linear-gradient(145deg,#247c9a,#18556d);box-shadow:0 5px 12px #10233330;transition:transform .16s,border-color .16s}
@@ -399,10 +406,10 @@
       width:100% !important; max-width:100% !important; max-height:none !important;
       overflow:visible !important; padding:0 !important; border:0 !important;
       border-radius:0 !important; background:transparent !important; box-shadow:none !important;
-      pointer-events:auto !important;
+      pointer-events:auto !important; touch-action:manipulation !important;
     }
     #city-interface .city-actions > .city-primary-action {
-      display:flex !important; align-items:center !important; justify-content:flex-start !important;
+      display:flex !important; align-items:center !important; justify-content:flex-start !important; pointer-events:auto !important; touch-action:manipulation !important;
       gap:clamp(7px,.8vw,12px) !important; min-width:0 !important; min-height:68px !important;
       padding:9px clamp(8px,1vw,15px) !important; box-sizing:border-box !important;
       border:1px solid #d4ecff !important; border-radius:14px !important;
@@ -803,7 +810,7 @@
   function updateMissionStatus() {
     const left = city.trashPositions.length-city.trashCollected;
     const el=$("city-mission-status");
-    if(el) el.textContent=`📋 مأموریت‌ها: زباله ${fa(city.trashCollected)}/${fa(city.trashPositions.length)} | ۵ زباله: ${city.missions.trash5?"✓":"+۲۵ سکه"} | ۲۰ زباله: ${city.missions.trash20?"✓":"+۷۵ سکه"} | درخت اول: ${city.missions.firstTree?"✓":"+۱۰ سکه"} | ۳ درخت: ${city.missions.trees3?"✓":"+۳۰ سکه"} | هوای پاک: ${city.missions.airTarget?"✓":"+۱۵ سکه در هوای ۷۵"} | آزمون: ${city.missions.quiz?"✓":"+۱۰ سکه"} · ${left?"نزدیک زباله شو و E یا دکمه 🗑 را بزن":"همه زباله‌ها جمع شد ✓"}`;
+    if(el) el.textContent=`📋 مأموریت‌ها: زباله ${fa(city.trashCollected)}/${fa(city.trashPositions.length)} | ۵ زباله: ${city.missions.trash5?"✓":"+۲۵ سکه"} | ۲۰ زباله: ${city.missions.trash20?"✓":"+۷۵ سکه"} | درخت اول: ${city.missions.firstTree?"✓":"+۱۰ سکه"} | ۳ درخت: ${city.missions.trees3?"✓":"+۳۰ سکه"} | هوای پاک: ${city.missions.airTarget?"✓":"+۱۵ سکه در هوای ۷۵"} | آزمون: ${city.missions.quiz?"✓":"+۱۰ سکه"} · ${left?"به زباله نزدیک شو و دکمهٔ جمع‌آوری را بزن":"همه زباله‌ها جمع شد ✓"}`;
     const clean=$("city-clean-air-button");
     if(clean){clean.disabled=!city.eventStarted||city.missions.cleanAir;clean.textContent=city.missions.cleanAir?"پاک‌سازی هوا انجام شد ✓":"پاک‌سازی هوا · مأموریت +۱۵";}
     city.factoryOn=FACTORY_LOCATIONS.some(x=>city.factoryStates?.[String(x)]!==false);
@@ -825,7 +832,7 @@
   function collectTrash() {
     if(!city.active)return;
     const idx=nearestTrashIndex();
-    if(idx<0){setMessage('برای جمع‌آوری، به زباله نزدیک شو؛ سپس E یا دکمه جمع‌آوری را بزن.');return;}
+    if(idx<0){setMessage('برای جمع‌آوری، به زباله نزدیک شو و دکمهٔ جمع‌آوری را بزن.');return;}
     if(city.trashCollectedFlags?.[idx])return;
     const item=TRASH_TYPES[idx%TRASH_TYPES.length];city.trashMini={index:idx,type:item.type,name:item.name};
     $('trash-game-item').textContent=`${item.name} را در سطل مناسب قرار بده.`;
@@ -1255,7 +1262,7 @@
     if(type==="park"){
       rect(x-88,ground-7,176,7,"#4f9656");rect(x-70,ground-23,140,4,"#d8c99a");
       ctx.fillStyle="#6fc5dc";ctx.beginPath();ctx.ellipse(x+34,ground-24,34,11,0,0,Math.PI*2);ctx.fill();
-      drawTree(x-48,ground,1.18);drawTree(x+76,ground,.92);
+      // فضای پارک در شروع خالی است تا بازیکن خودش درخت بکارد.
       ctx.fillStyle="#f5d477";ctx.beginPath();ctx.arc(x+34,ground-24,5,0,Math.PI*2);ctx.fill();
     } else if(type==="commercial"){
       rect(x-80,ground-150,66,150,"#bd8066");rect(x-6,ground-112,86,112,"#648ba8");
@@ -1566,7 +1573,7 @@
     // سازه‌های ثابت، ورودی محله‌ها و نوارهای عبور خودرو/پیاده‌رو رزرو هستند.
     Array.from({length:31},(_,i)=>100+i*390).forEach(x=>items.push({x,width:130,depth:70,lane:1,kind:'road'}));
     [900,1800,3900,4800,6600,7500,8400,11800].forEach(x=>items.push({x,width:210,depth:110,lane:1,kind:'landmark'}));
-    Array.from({length:45},(_,i)=>55+i*270).forEach(x=>items.push({x,width:72,depth:100,lane:1,kind:'decor-tree'}));
+    // درختی از ابتدا در شهر وجود ندارد؛ جای کاشت برای بازیکن آزاد است.
     if(city.stationBuilt)items.push({x:city.stationX,width:160,depth:95,lane:1,kind:'station'});
     return items;
   }
@@ -1581,7 +1588,17 @@
     return true;
   }
   function canPlaceBuildingAt(x,width=112){return canPlaceFootprint(x,width,92,'building');}
-  function canPlantTreeAt(x){return canPlaceFootprint(x,100,108,'tree');}
+  function canPlantTreeAt(x){
+    const f=footprintCells(x,82,108,1);
+    if(f.left<WORLD_GRID.minX||f.right>WORLD_GRID.maxX)return false;
+    // Only real structures, factories, roads and previously planted trees block planting.
+    for(const o of worldObstacles()){
+      if(!["building","player-tree","factory","road","landmark","station"].includes(o.kind))continue;
+      const other=footprintCells(o.x,o.width+12,o.depth,o.lane);
+      if(other.cells.some(cell=>f.cells.includes(cell)))return false;
+    }
+    return true;
+  }
   function repairBuildingOverlaps(){
     const saved=[...(city.buildings||[])].sort((a,b)=>(a.x||0)-(b.x||0));
     city.buildings=[];
@@ -1729,7 +1746,7 @@
     ];
     for(const [wx,type] of districtLandmarks)items.push({x:wx,draw:()=>drawDistrictLandmark(wx-cam,g,type)});
     if(city.stationBuilt)items.push({x:city.stationX,draw:()=>drawStation(city.stationX-cam,g)});
-    for(let i=0;i<45;i++){const x=55+i*270;items.push({x,draw:()=>drawTree(x-cam,g,0.9+(i%3)*.12)});}
+    // درخت‌ها فقط پس از کاشت بازیکن رسم می‌شوند.
 
     city.plantedTrees && Array.from({length:city.plantedTrees},(_,i)=>{const x=city.plantedTreePositions[i] ?? (220+i*215);const growth=city.treeGrowth[i]?.age ?? 5;const scale=.12+.98*clamp(growth/2,0,1);items.push({x,draw:()=>{
       // باغچهٔ کوچک، محل کاشت بازیکن را از درخت‌های تزئینی شهر متمایز می‌کند.
@@ -1755,7 +1772,7 @@
       else if(type===2){ctx.rotate(-.16);ctx.fillStyle="#f3eee0";ctx.fillRect(-12,-8,24,16);ctx.strokeStyle="#c3bda9";ctx.strokeRect(-12,-8,24,16);ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(5,5);ctx.stroke();}
       else if(type===3){ctx.fillStyle="#e9d8b7";ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(8,-10);ctx.lineTo(13,8);ctx.lineTo(0,13);ctx.lineTo(-13,5);ctx.closePath();ctx.fill();ctx.strokeStyle="#b9a887";ctx.stroke();}
       else{ctx.fillStyle="#d6aa45";ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f4d778";ctx.fillRect(-5,-3,10,4);}
-      ctx.restore();ctx.fillStyle="#102333";ctx.font="bold 12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("E",sx,g+57);
+      ctx.restore();if(!window.matchMedia("(pointer: coarse)").matches){ctx.fillStyle="#102333";ctx.font="bold 12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("E",sx,g+57);}
       if(Math.abs(city.x-tx)<150){const item=TRASH_TYPES[i%TRASH_TYPES.length];const label=`${item.icon} ${item.name}`;ctx.font="bold 11px NotoGame,Tahoma,Arial,sans-serif";ctx.textAlign="center";const labelWidth=ctx.measureText(label).width+18;ctx.fillStyle="#102d35e8";ctx.fillRect(sx-labelWidth/2,g+59,labelWidth,23);ctx.strokeStyle="#bcebd0a0";ctx.lineWidth=1;ctx.strokeRect(sx-labelWidth/2,g+59,labelWidth,23);ctx.fillStyle="#fff";ctx.fillText(label,sx,g+75);}
     }});
     if(city.litterEffect&&performance.now()<city.litterEffect.until){const lx=city.litterEffect.x-cam;const t=1-(city.litterEffect.until-performance.now())/900;ctx.fillStyle="#f4d36e";ctx.beginPath();ctx.arc(lx,g+8-Math.sin(t*Math.PI)*30,4,0,Math.PI*2);ctx.fill();}
@@ -1777,7 +1794,7 @@
       ctx.fillStyle=grad;ctx.beginPath();ctx.arc(sx,q.y,radius,0,Math.PI*2);ctx.fill();
     }
     // اعلان تعاملی بالای نزدیک‌ترین زباله
-    const trashNear=nearestTrashIndex();if(trashNear>=0){const tx=city.trashPositions[trashNear]-cam;if(tx>-30&&tx<w+30){ctx.fillStyle="#102333eF";ctx.fillRect(tx-76,g+64,152,24);ctx.fillStyle="#fff";ctx.font="bold 11px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("E · جمع‌آوری زباله",tx,g+81);}}
+    const trashNear=nearestTrashIndex();if(trashNear>=0){const tx=city.trashPositions[trashNear]-cam;if(tx>-30&&tx<w+30){ctx.fillStyle="#102333eF";ctx.fillRect(tx-76,g+64,152,24);ctx.fillStyle="#fff";ctx.font="bold 11px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(window.matchMedia("(pointer: coarse)").matches?"دکمهٔ جمع‌آوری را بزن":"E · جمع‌آوری زباله",tx,g+81);}}
     // شخصیت بازیکن
     const px=city.x-cam,py=city.y;
     drawPlayer(px,py);
@@ -1829,7 +1846,7 @@
     city.vy+=1300*dt;city.y+=city.vy*dt;
     const floor=city.ground+42-63;if(city.y>=floor){city.y=floor;city.vy=0;city.onGround=true;}
     city.camera=clamp(city.x-city.width/(2*(city.zoom||1)),0,12000-city.width/(city.zoom||1));
-    const collectControl=$("city-collect-button");if(collectControl){const ready=nearestTrashIndex()>=0;collectControl.disabled=!ready;collectControl.textContent=ready?"🗑 جمع‌آوری زباله · E":"زباله‌ای نزدیک نیست";collectControl.classList.toggle("city-collect-ready",ready);}
+    const collectControl=$("city-collect-button");if(collectControl){const ready=nearestTrashIndex()>=0;collectControl.disabled=!ready;collectControl.textContent=ready?"🗑 جمع‌آوری زباله":"زباله‌ای نزدیک نیست";collectControl.classList.toggle("city-collect-ready",ready);}
 
     // حرکت ایمن خودروها: دو خط یک‌طرفهٔ مخالف، فاصلهٔ حداقل ۱۲۲ پیکسل.
     const roadStart=95,roadEnd=8905,minGap=140;
@@ -2116,7 +2133,7 @@
   window.addEventListener("keydown",e=>{
     if(!city.active)return;
     if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();
-    if(e.code==="KeyE"&&!e.repeat){collectTrash();return;}
+    if(e.code==="KeyE"&&!e.repeat&&!window.matchMedia("(pointer: coarse)").matches){collectTrash();return;}
     city.keys[e.code]=true;
   },{passive:false});
   window.addEventListener("keyup",e=>{if(city.active)city.keys[e.code]=false;});

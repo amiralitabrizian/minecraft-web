@@ -1570,3 +1570,20 @@ html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-se
   #hotbar { max-width:calc(100vw - 116px) !important; gap:1px !important; }
   #hotbar .inventory-slot { flex-basis:20px !important; width:20px !important; min-width:18px !important; height:24px !important; min-height:24px !important; }
 }
+
+
+/* v48 — unclutter the desktop HUD: clock/day upper-left, quick tools upper-right. */
+@media (min-width: 901px) and (hover:hover) and (pointer:fine) {
+  #top-hud { left:10px !important; right:auto !important; top:10px !important; width:auto !important; max-width:220px !important; }
+  #top-hud .hud-right { flex-direction:column !important; align-items:flex-start !important; gap:5px !important; }
+  #clock-hud { order:0 !important; }
+  #vitals-hud { order:1 !important; }
+  #quick-tools { left:auto !important; right:12px !important; top:12px !important; z-index:40 !important; }
+  #quick-tools button { min-width:38px !important; width:38px !important; height:36px !important; }
+}
+/* Keep every hotbar slot and its icon/count inside the nine-slot strip. */
+#hotbar { display:flex; flex-wrap:nowrap; align-items:stretch; justify-content:center; width:max-content; max-width:calc(100vw - 12px); overflow:hidden; }
+#hotbar .inventory-slot { flex:0 1 42px; min-width:0 !important; max-width:42px; overflow:hidden; position:relative; }
+#hotbar .slot-icon { max-width:70%; max-height:70%; object-fit:contain; pointer-events:none; }
+#hotbar .slot-count, #hotbar .slot-number { max-width:100%; overflow:hidden; line-height:1; }
+@media (min-width:701px) { #hotbar { gap:3px !important; padding:4px !important; } #hotbar .inventory-slot { width:42px !important; height:44px !important; flex:0 0 42px !important; } }

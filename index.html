@@ -15,8 +15,8 @@
   <meta name="google-site-verification" content="zb-4Wvr7DXLQzDY0GIVp4xlPROYqOCzNad2AIF42dX8" />
   <title>ماینکرفت دوبعدی | Minecraft2D</title>
   <link rel="manifest" href="./manifest.json?v=40">
-  <link rel="stylesheet" href="./style.css?v=46">
-  <link rel="stylesheet" href="./city.css?v=50">
+  <link rel="stylesheet" href="./style.css?v=48">
+  <link rel="stylesheet" href="./city.css?v=52">
 </head>
 <body>
   <section id="rotate-screen" aria-live="polite">
@@ -35,7 +35,7 @@
   <main id="game-shell">
     <canvas id="game-canvas" aria-label="محیط بازی"></canvas>
     <header id="top-hud">
-      <div id="help">A / D یا ← / →: حرکت · Space: پرش · کلیک چپ: شکستن یا حمله · کلیک راست: ساختن یا تعامل · E: کیف ابزار · F: حمله · R: خوردن · G: تعامل · C: ساخت‌وساز · Shift: دویدن · ۱ تا ۹: نوار ابزار</div>
+      <div id="help"><span>حرکت</span> <b dir="ltr">A / D</b> <span>یا</span> <b dir="ltr">← / →</b> <span>· پرش</span> <b dir="ltr">Space</b> <span>· شکستن: کلیک چپ · ساختن: کلیک راست · کیف ابزار</span> <b dir="ltr">E</b> <span>· حمله</span> <b dir="ltr">F</b> <span>· خوردن</span> <b dir="ltr">R</b> <span>· تعامل</span> <b dir="ltr">G</b> <span>· ساخت‌وساز</span> <b dir="ltr">C</b> <span>· دویدن</span> <b dir="ltr">Shift</b> <span>· نوار ابزار</span> <b dir="ltr">1–9</b></div>
       <div class="hud-right">
         <div id="clock-hud" aria-live="polite"><span class="clock-icon">◷</span><span>06:00</span><small>روز</small></div>
         <div id="vitals-hud" aria-live="polite"></div>
@@ -163,11 +163,11 @@
   <script src="./survival.js?v=40"></script>
   <script src="./community.js?v=1"></script>
   <script src="./script.js?v=44"></script>
-  <script src="./city.js?v=51" defer></script>
+  <script src="./city.js?v=53" defer></script>
   <script src="./feedback.js?v=40" defer></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=62', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=63', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
     }
   </script>
 </body>
