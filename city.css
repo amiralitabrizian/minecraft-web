@@ -283,3 +283,104 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface button { -webkit-tap-highlight-color:transparent; }
 #city-interface .city-actions > .city-primary-action { text-shadow:0 1px 2px #00131e88; }
 #city-interface .city-metric { overflow:hidden; }
+
+/* City desktop visual hierarchy and touch-safe movement controls */
+#city-interface .city-quest-help{display:inline-grid;place-items:center;vertical-align:middle;box-shadow:0 2px 7px #0003;transition:transform .15s,background .15s}
+#city-interface .city-quest-help:hover{transform:scale(1.08);background:#d6f1dc}
+#city-interface .city-touch{z-index:2147482000!important;touch-action:none!important;pointer-events:auto!important}
+#city-interface .city-touch button{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-tap-highlight-color:transparent}
+@media(min-width:701px){
+ #city-interface .city-topbar{box-shadow:0 8px 24px #07131d55}
+ #city-interface .city-actions{z-index:50;max-width:min(760px,calc(100% - 24px));}
+ #city-interface .city-actions button{box-shadow:0 3px 10px #0003;transition:filter .15s,transform .15s}
+ #city-interface .city-actions button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+ #city-interface .city-report,#city-interface .city-mission-guide{z-index:200}
+}
+
+/* v53 — reliable left-side mobile movement controls and mission guide layout */
+#city-interface .city-touch {
+  display:none;
+  position:fixed;
+  left:max(10px,env(safe-area-inset-left));
+  right:max(10px,env(safe-area-inset-right));
+  bottom:max(10px,env(safe-area-inset-bottom));
+  z-index:2147483000;
+  direction:ltr;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  pointer-events:none;
+  touch-action:none;
+}
+#city-interface .city-move-buttons {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:8px;
+  pointer-events:auto;
+  touch-action:none;
+}
+#city-interface .city-move-buttons button {
+  display:grid;
+  place-items:center;
+  width:clamp(52px,10vw,68px);
+  height:clamp(52px,10vw,68px);
+  min-width:52px;
+  min-height:52px;
+  padding:0;
+  border:2px solid #d5f4e3;
+  border-radius:17px;
+  background:linear-gradient(145deg,#244f69f2,#102e43f2);
+  color:#fff;
+  font-size:clamp(20px,4vw,27px);
+  font-weight:900;
+  box-shadow:0 5px 16px #00131f88,inset 0 1px #ffffff55;
+  pointer-events:auto;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#city-interface .city-move-buttons button.is-pressed,
+#city-interface .city-touch-actions button.is-pressed {
+  transform:translateY(2px) scale(.94);
+  filter:brightness(1.35);
+  border-color:#fff;
+  box-shadow:0 0 0 3px #a5e8bd66,0 2px 8px #0008;
+}
+#city-interface .city-touch-actions {pointer-events:auto;touch-action:none}
+#city-interface .city-touch-actions button {touch-action:none!important}
+#city-interface .city-mission-guide {overflow:auto;overscroll-behavior:contain}
+#city-interface .city-mission-guide .city-guide-card {
+  width:min(600px,calc(100vw - 24px));
+  max-height:min(86dvh,760px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:clamp(14px,3vw,24px);
+}
+#city-interface .city-guide-tools,
+#city-interface .city-guide-result {
+  padding:10px 12px;
+  border-radius:11px;
+  background:#e4f2e9;
+  color:#234f3d;
+  line-height:1.9;
+}
+#city-interface .city-guide-steps {padding-right:24px}
+@media (max-width:760px), (pointer:coarse), (hover:none) {
+  #city-interface .city-touch {display:flex!important}
+  #city-interface .city-move-buttons {display:flex!important}
+  #city-interface .city-move-buttons button {width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);min-width:46px;min-height:46px}
+  #city-interface .city-touch-actions button {min-width:48px;min-height:48px}
+}
+@media (max-width:390px) {
+  #city-interface .city-touch {left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom));gap:5px}
+  #city-interface .city-move-buttons {gap:5px}
+  #city-interface .city-move-buttons button {width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px}
+  #city-interface .city-touch-actions {gap:5px}
+  #city-interface .city-touch-actions button {width:44px;height:44px;min-width:44px;min-height:44px;padding:3px;font-size:9px}
+}
+@media (orientation:landscape) and (max-height:480px) and (pointer:coarse) {
+  #city-interface .city-touch {bottom:max(5px,env(safe-area-inset-bottom))}
+  #city-interface .city-move-buttons button {width:42px;height:42px;min-width:42px;min-height:42px}
+}
