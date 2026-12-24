@@ -14,7 +14,7 @@
   <meta name="description" content="ماینکرفت دوبعدی؛ بازی ساخت‌وساز و ماجراجویی در دنیای بلوکی">
   <meta name="google-site-verification" content="zb-4Wvr7DXLQzDY0GIVp4xlPROYqOCzNad2AIF42dX8" />
   <title>ماینکرفت دوبعدی | Minecraft2D</title>
-  <link rel="manifest" href="./manifest.json?v=40">
+  <link rel="manifest" href="./manifest.webmanifest?v=1">
   <link rel="stylesheet" href="./style.css?v=48">
   <link rel="stylesheet" href="./city.css?v=52">
 </head>
@@ -158,17 +158,39 @@
         <button id="jump-button" type="button" aria-label="پرش" title="پرش">▲</button>
       </div>
     </nav>
+
+    <section id="pwa-install-panel" class="pwa-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="pwa-install-title">
+      <div class="pwa-dialog-card">
+        <button type="button" class="pwa-close" data-pwa-dismiss aria-label="بستن">×</button>
+        <div class="pwa-app-mark" aria-hidden="true">🌿</div>
+        <h2 id="pwa-install-title">نسخه جدید بازی آماده نصب است!</h2>
+        <p>بازی را روی گوشی خود نصب کن و بدون نیاز به بازکردن مرورگر، از دنیای Minecraft2D لذت ببر.</p>
+        <p id="pwa-ios-help" class="pwa-ios-help" hidden>از گزینهٔ Share مرورگر استفاده کن و سپس «Add to Home Screen» را انتخاب کن.</p>
+        <div class="pwa-dialog-actions">
+          <button type="button" id="pwa-install-button">نصب بازی</button>
+          <button type="button" data-pwa-dismiss class="pwa-later">بعداً</button>
+        </div>
+      </div>
+    </section>
+    <section id="pwa-update-panel" class="pwa-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="pwa-update-title">
+      <div class="pwa-dialog-card">
+        <div class="pwa-app-mark" aria-hidden="true">⬆</div>
+        <h2 id="pwa-update-title">به‌روزرسانی جدید آماده است</h2>
+        <p>نسخهٔ جدید بازی دانلود شده و می‌تواند بدون حذف ذخیره‌های شما فعال شود.</p>
+        <div class="pwa-dialog-actions">
+          <button type="button" id="pwa-update-button">به‌روزرسانی</button>
+          <button type="button" data-pwa-dismiss class="pwa-later">بعداً</button>
+        </div>
+      </div>
+    </section>
   </main>
-  <script src="./world.js?v=40"></script>
-  <script src="./survival.js?v=40"></script>
-  <script src="./community.js?v=1"></script>
-  <script src="./script.js?v=44"></script>
-  <script src="./city.js?v=53" defer></script>
-  <script src="./feedback.js?v=40" defer></script>
-  <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=63', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
-    }
-  </script>
+  <script src="./pwa.js?v=1"></script>
+  <script src="./world.js?v=41"></script>
+  <script src="./survival.js?v=41"></script>
+  <script src="./community.js?v=2"></script>
+  <script src="./script.js?v=45"></script>
+  <script src="./city.js?v=54" defer></script>
+  <script src="./feedback.js?v=41" defer></script>
+
 </body>
 </html>

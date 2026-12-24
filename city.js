@@ -11,7 +11,7 @@
     active: false, paused: false, x: 150, y: 0, vx: 0, vy: 0, zoom:1, plantingMode:false,
     level: 1, xp: 0, xpTotal: 0, buildingSequence: 0, claimedLevelRewards: [], claimedMissions:{}, buildings: [], unlockedDistricts: ["residential"], event:null, factoryStates:{}, factoryMissions:{}, factoryMini:null, trashMini:null, trashSortCount:0,
     completedObjectives: {}, event: null, eventClock: 0, citizenMood: [],
-    onGround: false, camera: 0, air: 58, citizenHealth: 68, happiness: 55,
+    onGround: false, camera: 0, air: 70, citizenHealth: 68, happiness: 55,
     budget: 100, factoryOn: true, factoryCount: 5, factoryFault:false, plantedTrees: 0, plantedTreePositions: [], stationBuilt: false, stationX: 0, focusEffect: null,
     coinsEarned: 0, trashCollected: 0, trashPositions: [260,360,560,820,1010,1190,1420,1650,1810,2050,2200,2450,2670,2910,3260,3480,3650,3890,4120,4380,4520,4750,4930,5150,5350,780,1570,2380,3470,4680,5650,5890,6120,6380,6620,6890,7130,7390,7650,7910,8170,8430,8690,11800],
     missions: {firstTree:false, cleanAir:false, quiz:false, airTarget:false, trash5:false, trash20:false, trees3:false, traffic:false},
@@ -42,7 +42,7 @@
         <div class="city-metric"><span>😊 رضایت مردم</span><strong id="city-happiness">۵۵٪</strong><i><b id="city-happiness-bar"></b></i></div>
         <div class="city-metric"><span>🚗 ترافیک</span><strong id="city-traffic">۶ خودرو</strong></div>
         <div class="city-metric"><span>🪙 بودجه</span><strong id="city-budget">۱۰۰ سکه</strong></div>
-        <div class="city-metric"><span>🏭 کارخانه‌ها</span><strong id="city-factories">۳ فعال</strong></div>
+        <div class="city-metric"><span>🏭 کارخانه‌ها</span><strong id="city-factories">۵ فعال</strong></div>
         <div class="city-metric"><span>🌗 زمان شهر</span><strong id="city-daytime">شب · روز ۱</strong></div>
         <div class="city-metric"><span>🌦 آب‌وهوا</span><strong id="city-weather">آفتابی</strong></div>
         <div class="city-metric"><span>💨 باد</span><strong id="city-wind">۱۴ · →</strong></div>
@@ -1143,10 +1143,19 @@
     city.ambientTrafficClock += dt;
     const target = city.air <= 20 ? 7 : city.air <= 35 ? 5 : city.air <= 50 ? 3 : city.air <= 60 ? 1 : 0;
     const active = city.cars.filter(car => car.ambient === true).length;
-    if (active >= target) return;
     const interval = city.air <= 20 ? 7 : city.air <= 35 ? 11 : city.air <= 50 ? 17 : 24;
     if (city.ambientTrafficClock < interval) return;
     city.ambientTrafficClock = 0;
+    if (active > target) {
+      // با بهترشدن هوا، خودروهای زمینه‌ای به‌تدریج از شهر خارج می‌شوند.
+      const index = city.cars.findIndex(car => car.ambient === true);
+      if (index >= 0) {
+        city.cars.splice(index, 1);
+        setMessage("کیفیت هوا بهتر شده؛ بخشی از ترافیک شهر کاهش یافت.");
+      }
+      return;
+    }
+    if (active >= target) return;
     const lane = city.cars.length % 2;
     const direction = lane === 0 ? 1 : -1;
     const edge = direction > 0 ? Math.max(100, city.camera - 100) : Math.min(8900, city.camera + city.width + 100);
@@ -1994,7 +2003,7 @@
     if(!city.baselineSet){city.startAir=city.air;city.startCars=0;city.baselineSet=true;}
     city.scenarioBaseline=snapshotCity();
     city.active=true;city.paused=false;city.last=0;city.ground=Math.round(shell.clientHeight*.62);
-    city.x=260;city.y=city.ground+42-63;city.vy=0;city.camera=0;
+    city.x=190;city.y=city.ground+42-63;city.vy=0;city.camera=0;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="hidden";
     ["top-hud","quick-tools","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="hidden";});
     canvas.style.display="block";panel.style.display="block";$("city-report").hidden=true;
@@ -2136,14 +2145,37 @@
   },{passive:false});
   window.addEventListener("keyup",e=>{if(city.active)city.keys[e.code]=false;});
   window.addEventListener("blur",()=>{city.keys=Object.create(null);});
+  // هر انگشت فقط کنترل خودش را آزاد می‌کند؛ رهاکردن یک انگشت، کلید انگشت دیگر را قطع نمی‌کند.
+  const cityPointerKeys = new Map();
+  const releaseCityPointer = pointerId => {
+    const held = cityPointerKeys.get(pointerId);
+    if (!held) return;
+    cityPointerKeys.delete(pointerId);
+    const stillHeld = Array.from(cityPointerKeys.values()).some(item => item.key === held.key);
+    if (!stillHeld) city.keys[held.key] = false;
+    held.button.classList.remove("is-pressed");
+  };
   panel.querySelectorAll("[data-city-key]").forEach(button=>{
     const key=button.dataset.cityKey;
-    button.addEventListener("pointerdown",e=>{e.preventDefault();city.keys[key]=true;button.setPointerCapture?.(e.pointerId);});
-    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>button.addEventListener(type,()=>{city.keys[key]=false;button.classList.remove("is-pressed");}));
-    button.addEventListener("pointerdown",()=>button.classList.add("is-pressed"));
-    window.addEventListener("pointerup",()=>{city.keys[key]=false;button.classList.remove("is-pressed");},{passive:true});
-    window.addEventListener("pointercancel",()=>{city.keys[key]=false;button.classList.remove("is-pressed");},{passive:true});
+    button.addEventListener("pointerdown",e=>{
+      if(!city.active)return;
+      e.preventDefault();
+      cityPointerKeys.set(e.pointerId,{key,button});
+      city.keys[key]=true;
+      button.classList.add("is-pressed");
+      try{button.setPointerCapture(e.pointerId);}catch(_){}
+    },{passive:false});
+    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>
+      button.addEventListener(type,e=>releaseCityPointer(e.pointerId),{passive:true}));
+    // Fallback برای مرورگرهای قدیمی فاقد Pointer Events
+    if(!window.PointerEvent){
+      button.addEventListener("touchstart",e=>{e.preventDefault();city.keys[key]=true;button.classList.add("is-pressed");},{passive:false});
+      ["touchend","touchcancel"].forEach(type=>button.addEventListener(type,()=>{city.keys[key]=false;button.classList.remove("is-pressed");},{passive:true}));
+    }
   });
+  window.addEventListener("pointerup",e=>releaseCityPointer(e.pointerId),{passive:true});
+  window.addEventListener("pointercancel",e=>releaseCityPointer(e.pointerId),{passive:true});
+  window.addEventListener("blur",()=>{cityPointerKeys.clear();city.keys=Object.create(null);panel.querySelectorAll("[data-city-key]").forEach(b=>b.classList.remove("is-pressed"));});
   // جوی‌استیک مجازی با پشتیبانی از لمس هم‌زمان و ماوس
   const joystick=$("city-joystick"), knob=$("city-joystick-knob");
   if(joystick&&knob){let joyPointer=null;const resetJoy=()=>{joyPointer=null;city.keys.ArrowLeft=false;city.keys.ArrowRight=false;knob.style.transform="translate(0,0)";};
@@ -2168,6 +2200,28 @@
   canvas.addEventListener("wheel",e=>{if(city.active)e.preventDefault();},{passive:false});
   window.addEventListener("resize",()=>{if(city.active)resize();});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)city.keys=Object.create(null);});
+  // اصلاحات نهایی رابط: استایل‌ها بعد از استایل‌های قدیمی اعمال می‌شوند تا ترتیب لایه‌ها پایدار بماند.
+  const cityPolishStyle=document.createElement("style");
+  cityPolishStyle.textContent=`
+    #city-interface .city-touch{z-index:2147482000!important;pointer-events:auto!important;touch-action:none!important}
+    #city-interface .city-touch button{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-tap-highlight-color:transparent}
+    #city-interface .city-quest-help{display:inline-grid;place-items:center;vertical-align:middle;box-shadow:0 2px 7px #0003;transition:transform .15s,background .15s}
+    #city-interface .city-quest-help:hover{transform:scale(1.08);background:#d6f1dc}
+    @media(min-width:701px){
+      #city-interface .city-topbar{box-shadow:0 8px 24px #07131d55!important;border:1px solid #ffffff20!important}
+      #city-interface .city-actions{z-index:50!important;max-width:min(760px,calc(100% - 24px))!important}
+      #city-interface .city-actions button{box-shadow:0 3px 10px #0003!important;transition:filter .15s,transform .15s}
+      #city-interface .city-actions button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+      #city-interface .city-report,#city-interface .city-mission-guide{z-index:200!important}
+      #city-interface .city-advanced-tools{z-index:10000!important;isolation:isolate!important}
+    }
+    @media(hover:none) and (pointer:coarse){
+      #city-interface .city-touch{left:8px!important;right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
+      #city-interface .city-touch button{min-height:46px}
+    }
+  `;
+  document.head.appendChild(cityPolishStyle);
+
   // در شروع، شاخص‌ها و دکمهٔ منو به‌صورت امن آماده می‌شوند.
   renderProgression();
   updateMetrics();

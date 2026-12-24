@@ -1,13 +1,14 @@
 {
   "id": "./",
-  "name": "ماینکرفت دوبعدی",
-  "short_name": "ماینکرفت ۲بعدی",
-  "description": "بازی دوبعدی ساخت‌وساز و ماجراجویی در دنیای بلوکی",
+  "name": "Minecraft2D | ماینکرفت دوبعدی",
+  "short_name": "Minecraft2D",
+  "description": "بازی دوبعدی ساخت‌وساز، بقا و ماجراجویی در دنیای بلوکی همراه با نفس شهر",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": [
-    "standalone"
+    "standalone",
+    "minimal-ui"
   ],
   "orientation": "landscape",
   "background_color": "#101827",
@@ -15,6 +16,7 @@
   "categories": [
     "games"
   ],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icons/icon-192.png",
@@ -29,7 +31,7 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-maskable-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

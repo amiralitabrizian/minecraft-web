@@ -1645,3 +1645,37 @@ html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-se
   #city-interface .city-quiz-overlay .city-quiz-option { min-height:48px !important; padding:10px 14px !important; border:1px solid #ffffff20 !important; border-radius:11px !important; background:#ffffff0c !important; transition:background .15s,border-color .15s,transform .15s !important; }
   #city-interface .city-quiz-overlay .city-quiz-option:hover { background:#b4e6b522 !important; border-color:#a8dfb0 !important; transform:translateX(-2px) !important; }
 }
+
+
+/* PWA install/update dialogs */
+.pwa-dialog{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:rgba(3,12,22,.72);backdrop-filter:blur(8px)}
+.pwa-dialog[hidden]{display:none}
+.pwa-dialog-card{position:relative;width:min(440px,94vw);padding:26px 22px 20px;border:1px solid #8fc9a4;border-radius:20px;background:linear-gradient(145deg,#173b4c,#0b202e);color:#f5fbff;box-shadow:0 24px 80px #000b;text-align:center;direction:rtl}
+.pwa-dialog-card h2{margin:8px 26px 10px;font-size:clamp(18px,4vw,23px);line-height:1.6}
+.pwa-dialog-card p{line-height:1.9;color:#d9e8ef;font-size:14px}
+.pwa-app-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 8px;border-radius:16px;background:#285b48;font-size:30px}
+.pwa-close{position:absolute;left:12px;top:12px;width:34px;height:34px;border:0;border-radius:9px;background:#ffffff20;color:white;font-size:22px}
+.pwa-dialog-actions{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.pwa-dialog-actions button{min-width:112px;min-height:44px;padding:9px 16px;border:0;border-radius:11px;background:#b9e58d;color:#173b2b;font-weight:800}
+.pwa-dialog-actions .pwa-later{background:#ffffff20;color:white;border:1px solid #ffffff35}
+.pwa-ios-help{padding:9px 12px;border-radius:10px;background:#ffffff12}
+@media(hover:none) and (pointer:coarse){.pwa-dialog-card{padding:22px 17px}.pwa-dialog-actions button{min-height:46px}}
+/* Compact mobile HUD: anchor player vitals and clock in the upper-left safe area. */
+@media(max-width:700px) and (hover:none) and (pointer:coarse){
+  #top-hud{position:absolute!important;top:max(7px,env(safe-area-inset-top))!important;left:max(7px,env(safe-area-inset-left))!important;right:auto!important;width:min(220px,48vw)!important;max-width:48vw!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;z-index:80!important;pointer-events:none!important}
+  #top-hud #help{display:none!important}
+  #top-hud .hud-right{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;width:100%!important}
+  #clock-hud,#vitals-hud{max-width:100%!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:4px!important;padding:4px 7px!important;font-size:10px!important;line-height:1.35!important}
+  #top-hud .save-controls,#debug-status{display:none!important}
+  #top-hud #clock-hud,#top-hud #vitals-hud{pointer-events:none!important}
+}
+@media(max-width:390px) and (hover:none) and (pointer:coarse){
+  #top-hud{width:min(185px,49vw)!important}
+  #clock-hud,#vitals-hud{font-size:9px!important;padding:3px 5px!important}
+}
+/* City touch controls remain above the scene and accept simultaneous pointer contacts. */
+#city-interface .city-touch{z-index:2147482000!important;pointer-events:auto!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}
+#city-interface .city-touch button{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;pointer-events:auto!important}
+#city-interface .city-touch button:active,#city-interface .city-touch button.is-pressed{filter:brightness(1.3);transform:translateY(1px);outline:2px solid #b9e58d}
+#city-interface .city-actions{z-index:45}
+#city-interface .city-quest-help{touch-action:manipulation}
