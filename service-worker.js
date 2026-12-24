@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_PREFIX = "minecraft2d-static-";
-const CACHE_NAME = CACHE_PREFIX + "v42";
+const CACHE_NAME = CACHE_PREFIX + "v43";
 const CORE_ASSETS = [
   "./", "./index.html", "./style.css", "./city.css", "./world.js",
   "./survival.js", "./community.js", "./script.js", "./city.js",

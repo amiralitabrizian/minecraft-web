@@ -962,6 +962,30 @@
     rect(x+101,ground-29,7,6,"#4c9a55");rect(x+114,ground-32,7,6,"#4c9a55");
   }
 
+  // چرخهٔ چراغ راهنمایی: قرمز، سبز و زرد؛ هر تقاطع اختلاف فاز کوچکی دارد.
+  function trafficSignalState(worldX){
+    const cycle=20, offset=([1200,3000,4400].indexOf(worldX)%3)*2.1;
+    const t=((city.elapsed+offset)%cycle+cycle)%cycle;
+    if(t<8)return 'red';
+    if(t<17)return 'green';
+    return 'yellow';
+  }
+  function drawTrafficSignal(sx,ground,worldX){
+    const state=trafficSignalState(worldX), lamps=[['red',ground-139],['yellow',ground-119],['green',ground-99]];
+    // پایه روی سطح آسفالت/پیاده‌رو می‌نشیند و بدنه کمی پایین‌تر از طرح قبلی است.
+    rect(sx-3,ground-91,6,91,'#35434a');rect(sx-5,ground-5,10,5,'#253238');
+    rect(sx-16,ground-158,32,68,'#202d33');rect(sx-13,ground-155,26,62,'#52616a');
+    for(const [color,y] of lamps){
+      const active=state===color;
+      if(active){ctx.save();ctx.shadowColor=color==='red'?'#ff3030':color==='yellow'?'#ffd43b':'#36e879';ctx.shadowBlur=13;ctx.fillStyle=ctx.shadowColor;ctx.beginPath();ctx.arc(sx,y,9,0,Math.PI*2);ctx.fill();ctx.restore();}
+      ctx.beginPath();ctx.arc(sx,y,6.5,0,Math.PI*2);
+      ctx.fillStyle=active?(color==='red'?'#ff4545':color==='yellow'?'#ffd34d':'#42e982'):'#26343a';ctx.fill();
+      ctx.strokeStyle='#182329';ctx.lineWidth=1.5;ctx.stroke();
+    }
+    ctx.fillStyle='#f7f4df';ctx.font='bold 9px NotoGame,Tahoma';ctx.textAlign='center';
+    ctx.fillText(state==='red'?'ایست':state==='yellow'?'آماده':'حرکت',sx,ground-166);
+  }
+
   function drawCar(car, ground) {
     const y=ground+51+car.lane*46, color=car.color;
     let x=car.x;
@@ -1763,16 +1787,8 @@
     // خط‌کشی عابر پیاده و چراغ‌های خیابان برای خواناتر شدن فضای شهر
     for(let x=260;x<12000;x+=720){const sx=x-cam;if(sx>-40&&sx<w+40){for(let k=0;k<6;k++)rect(sx+k*13,g+50,7,28,"#f4f1df");}}
     for(let x=250;x<12000;x+=520){const sx=x-cam;if(sx>-50&&sx<w+50){drawStreetLamp(sx,g);if(phaseInfo.key==="night"||phaseInfo.key==="twilight"){ctx.fillStyle="#ffe49a33";ctx.beginPath();ctx.arc(sx+12,g-120,48,0,Math.PI*2);ctx.fill();}}}
-    // چراغ راهنمایی با چرخهٔ سبز و قرمز در تقاطع مرکزی
-    const signalX=1200-cam, signalRed=(city.elapsed%18)<8;
-    if(signalX>-45&&signalX<w+45){
-      rect(signalX-3,g-154,6,154,"#3c4850");rect(signalX-15,g-190,30,62,"#26343b");
-      ctx.beginPath();ctx.arc(signalX,g-176,8,0,Math.PI*2);ctx.fillStyle=signalRed?"#f04444":"#693b3b";ctx.fill();
-      ctx.beginPath();ctx.arc(signalX,g-153,8,0,Math.PI*2);ctx.fillStyle=signalRed?"#3d684a":"#42d477";ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(signalRed?"ایست":"حرکت",signalX,g-198);
-    }
-    // چراغ‌های راهنمایی تکرارشونده در تقاطع‌های شهر؛ خودروها در خط توقف می‌ایستند.
-    for(const worldX of [1200,3000,4400]){const sx=worldX-cam;const red=(city.elapsed%18)<8;if(sx>-45&&sx<w+45){rect(sx-3,g-154,6,154,"#3c4850");rect(sx-15,g-190,30,62,"#26343b");ctx.beginPath();ctx.arc(sx,g-176,8,0,Math.PI*2);ctx.fillStyle=red?"#f04444":"#693b3b";ctx.fill();ctx.beginPath();ctx.arc(sx,g-153,8,0,Math.PI*2);ctx.fillStyle=red?"#3d684a":"#42d477";ctx.fill();ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(red?"ایست":"حرکت",sx,g-198);}}
+    // چراغ‌های سه‌حالته در تقاطع‌ها؛ هر چراغ دقیقاً با منطق توقف خودروها هماهنگ است.
+    for(const worldX of [1200,3000,4400]){const sx=worldX-cam;if(sx>-45&&sx<w+45)drawTrafficSignal(sx,g,worldX);}
     // عناصر ثابت در مختصات دنیای شهر
     const items=[];
     const fixedVisualStructures=[...FACTORY_LOCATIONS,900,1800,3900,4800,6600,7500,8400,11800];
@@ -1893,15 +1909,22 @@
     city.camera=clamp(city.x-city.width/(2*(city.zoom||1)),0,12000-city.width/(city.zoom||1));
     const collectControl=$("city-collect-button");if(collectControl){const ready=nearestTrashIndex()>=0;collectControl.disabled=!ready;collectControl.textContent=ready?"🗑 جمع‌آوری":"نزدیک شو";collectControl.setAttribute("aria-label",ready?"جمع‌آوری زباله":"برای جمع‌آوری به زباله نزدیک شو");collectControl.classList.toggle("city-collect-ready",ready);}
 
-    // حرکت ایمن خودروها: دو خط یک‌طرفهٔ مخالف، فاصلهٔ حداقل ۱۲۲ پیکسل.
+    // حرکت خودروها در دو خط یک‌طرفه؛ چراغ قرمز و زرد توقف ایجاد می‌کنند.
     const roadStart=95,roadEnd=8905,minGap=140;
-    const signalRed=(city.elapsed%18)<8;
     for(const car of city.cars){
       const signals=[1200,3000,4400];
-      const approaching=signals.some(stopLine=>car.direction>0
-        ? (car.x<stopLine&&car.x>stopLine-150)
-        : (car.x>stopLine&&car.x<stopLine+150));
-      car.speed = signalRed && approaching ? 0 : car.direction*82;
+      let mustStop=false;
+      for(const stopLine of signals){
+        const state=trafficSignalState(stopLine);
+        const distance=car.direction>0?stopLine-car.x:car.x-stopLine;
+        // جلوی خودرو پیش از خط توقف می‌ایستد؛ زرد نیز برای جلوگیری از عبور ناایمن توقف می‌دهد.
+        if((state==='red'||state==='yellow')&&distance>=0&&distance<=118){mustStop=true;break;}
+      }
+      car.targetSpeed=car.direction*82;
+      const desired=mustStop?0:car.targetSpeed;
+      const accel=260*dt;
+      car.speed=typeof car.speed==='number'?car.speed:desired;
+      car.speed+=Math.sign(desired-car.speed)*Math.min(Math.abs(desired-car.speed),accel);
       car.x+=car.speed*dt;
     }
     for(let lane=0;lane<2;lane++){
@@ -2089,6 +2112,8 @@
     setMessage(`${fa(amount)} زباله بازیافت شد و ${fa(reward)} سکه دریافت کردی.`);
     saveCity();updateMetrics();renderProgression();
   });
+  // فعال‌سازی مطمئن دکمه‌های کارخانه در لمس؛ رویداد click بومی حفظ می‌شود و pointerup فقط در صورت نبود click اجرا نمی‌شود.
+  ['city-factory-button','factory-game-start','factory-pressure-stop'].forEach(id=>{const el=$(id);if(!el)return;el.style.pointerEvents='auto';el.style.touchAction='manipulation';el.style.webkitTapHighlightColor='transparent';el.style.position=el.style.position||'relative';el.style.zIndex='30';});
   $('factory-game-start').addEventListener('click',()=>{const label=$('factory-game-start').textContent;if(label==='پایان'){$('city-factory-game').hidden=true;city.factoryMini=null;return;}if(label==='تلاش دوباره'){startFactoryGame(city.factoryMini?.worldX??city.selectedFactory);return;}beginFactorySequence();});
   $('city-factory-game').addEventListener('click',e=>{const c=e.target.closest('[data-circuit]');if(c)circuitPick(Number(c.dataset.circuit));const v=e.target.closest('[data-valve]');if(v)valvePick(Number(v.dataset.valve));if(e.target.closest('[data-skill-close]')){if(city.factoryMini?.pressureFrame)cancelAnimationFrame(city.factoryMini.pressureFrame);if(city.factoryMini?.timer)clearInterval(city.factoryMini.timer);$('city-factory-game').hidden=true;city.factoryMini=null;}});
   $('factory-pressure-stop').addEventListener('click',stopPressure);
@@ -2244,6 +2269,10 @@
   const cityPolishStyle=document.createElement("style");
   cityPolishStyle.textContent=`
     #city-interface .city-touch{z-index:2147482000!important;pointer-events:auto!important;touch-action:none!important}
+    #city-interface #city-factory-game,#city-interface #city-building-inspector{pointer-events:auto!important;touch-action:pan-y!important}
+    #city-interface #city-factory-game button,#city-interface #city-building-inspector button{pointer-events:auto!important;touch-action:manipulation!important;position:relative;z-index:5;-webkit-tap-highlight-color:transparent}
+    #city-interface #factory-game-start,#city-interface #factory-pressure-stop,#city-interface #city-factory-button{min-height:44px;cursor:pointer}
+    #city-interface .city-modal-backdrop{pointer-events:auto}
     #city-interface .city-touch button{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-tap-highlight-color:transparent}
     #city-interface .city-quest-help{display:inline-grid;place-items:center;vertical-align:middle;box-shadow:0 2px 7px #0003;transition:transform .15s,background .15s}
     #city-interface .city-quest-help:hover{transform:scale(1.08);background:#d6f1dc}
