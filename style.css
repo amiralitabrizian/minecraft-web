@@ -1587,3 +1587,61 @@ html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-se
 #hotbar .slot-icon { max-width:70%; max-height:70%; object-fit:contain; pointer-events:none; }
 #hotbar .slot-count, #hotbar .slot-number { max-width:100%; overflow:hidden; line-height:1; }
 @media (min-width:701px) { #hotbar { gap:3px !important; padding:4px !important; } #hotbar .inventory-slot { width:42px !important; height:44px !important; flex:0 0 42px !important; } }
+
+
+/* v49 — desktop HUD separation + dependable city touch controls and mission help bubbles. */
+@media (min-width: 901px) and (hover:hover) and (pointer:fine) {
+  #top-hud { position:fixed !important; left:12px !important; right:auto !important; top:10px !important; width:190px !important; max-width:190px !important; padding:7px !important; background:rgba(12,27,39,.78) !important; border-radius:12px !important; z-index:60 !important; pointer-events:none !important; }
+  #top-hud #help { display:none !important; }
+  #top-hud .hud-right { display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:5px !important; }
+  #clock-hud { order:0 !important; margin:0 !important; }
+  #vitals-hud { order:1 !important; }
+  #quick-tools { position:fixed !important; top:12px !important; right:12px !important; left:auto !important; display:flex !important; flex-direction:row !important; gap:8px !important; width:auto !important; z-index:100 !important; pointer-events:auto !important; }
+  #quick-tools button { position:relative !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:2px !important; width:54px !important; min-width:54px !important; height:58px !important; padding:4px !important; border-radius:11px !important; background:rgba(22,35,48,.94) !important; box-shadow:0 3px 10px #0006 !important; }
+  #quick-tools .quick-tool-icon { display:block !important; font-size:23px !important; line-height:1 !important; }
+  #quick-tools .quick-tool-label { display:block !important; position:static !important; transform:none !important; white-space:nowrap !important; font-size:10px !important; line-height:1.2 !important; color:#fff !important; text-shadow:0 1px 3px #000 !important; }
+}
+#city-interface .city-mission-guide { pointer-events:auto !important; }
+#city-interface .city-quest { position:relative !important; padding-right:38px !important; }
+#city-interface .city-quest-help { position:absolute !important; right:7px !important; top:8px !important; z-index:3 !important; display:grid !important; place-items:center !important; width:26px !important; height:26px !important; min-width:26px !important; padding:0 !important; border:2px solid #fff !important; border-radius:50% !important; background:linear-gradient(145deg,#fff5b5,#ffc94f) !important; color:#49340b !important; font-weight:1000 !important; font-size:16px !important; box-shadow:0 2px 7px #0005 !important; cursor:pointer !important; pointer-events:auto !important; }
+#city-interface .city-touch { left:10px !important; right:10px !important; bottom:max(12px,env(safe-area-inset-bottom)) !important; width:auto !important; display:none; align-items:center !important; justify-content:space-between !important; gap:12px !important; z-index:90 !important; pointer-events:none !important; direction:ltr !important; }
+#city-interface .city-move-buttons, #city-interface .city-touch-actions { display:flex !important; align-items:center !important; gap:8px !important; pointer-events:auto !important; }
+#city-interface .city-touch .city-move-buttons button, #city-interface .city-touch-actions button { min-width:58px !important; min-height:52px !important; padding:7px 10px !important; border:2px solid #ffffffa8 !important; border-radius:13px !important; background:linear-gradient(145deg,#245d78,#12364c) !important; color:#fff !important; font-size:16px !important; font-weight:900 !important; box-shadow:0 4px 12px #0007 !important; pointer-events:auto !important; touch-action:none !important; }
+#city-interface .city-touch button.is-pressed { filter:brightness(1.45) !important; transform:scale(.94) !important; }
+@media (max-width:900px), (pointer:coarse) {
+  #city-interface .city-touch { display:flex !important; }
+  #city-interface .city-actions, #city-interface .city-topbar, #city-interface .city-progression-toggle { pointer-events:auto !important; }
+}
+@media (max-width:560px) {
+  #city-interface .city-touch { left:6px !important; right:6px !important; bottom:max(7px,env(safe-area-inset-bottom)) !important; gap:5px !important; }
+  #city-interface .city-move-buttons, #city-interface .city-touch-actions { gap:5px !important; }
+  #city-interface .city-touch .city-move-buttons button { min-width:48px !important; min-height:48px !important; }
+  #city-interface .city-touch-actions button { min-width:54px !important; min-height:48px !important; font-size:11px !important; }
+}
+
+/* v49 — stronger desktop art direction for recycling and quiz overlays. */
+@media (min-width: 701px) and (hover:hover) and (pointer:fine) {
+  #city-interface .city-skill-card {
+    width:min(760px,86vw) !important; max-height:88vh !important; overflow:auto !important;
+    padding:26px !important; border:2px solid #9bd8a9 !important; border-radius:22px !important;
+    background:radial-gradient(circle at 10% 0%,#326b62 0,#173f4d 42%,#0b2433 100%) !important;
+    box-shadow:0 28px 90px #000c, inset 0 1px #ffffff25 !important;
+  }
+  #city-interface .city-skill-card .city-report-heading { display:flex !important; align-items:center !important; justify-content:space-between !important; padding-bottom:12px !important; border-bottom:1px solid #ffffff25 !important; }
+  #city-interface .city-skill-card .city-report-heading h2 { margin:0 !important; font-size:24px !important; color:#e7ffd7 !important; }
+  #city-interface .city-skill-card .trash-item-card { min-height:132px !important; border:2px solid #b5e5c2 !important; border-radius:18px !important; background:linear-gradient(120deg,#f2fff1,#d7f0e7) !important; box-shadow:0 8px 20px #0003 !important; }
+  #city-interface .city-skill-card #trash-game-icon { width:108px !important; height:108px !important; flex-basis:108px !important; border:2px solid #b5d9c5 !important; border-radius:18px !important; font-size:68px !important; }
+  #city-interface .city-skill-card .trash-item-kicker { display:block !important; margin-bottom:7px !important; color:#347454 !important; font-size:13px !important; }
+  #city-interface .city-skill-card .trash-item-card p { color:#173b36 !important; font-size:20px !important; font-weight:900 !important; }
+  #city-interface .city-skill-card .trash-sort-bins { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:13px !important; margin:18px 0 !important; }
+  #city-interface .city-skill-card .trash-sort-bins button { min-height:128px !important; border:2px solid #ffffff80 !important; border-radius:17px !important; box-shadow:0 7px 0 #061b2a55,0 12px 22px #0003 !important; }
+  #city-interface .city-skill-card .trash-sort-bins button:hover { transform:translateY(-3px) !important; filter:brightness(1.12) !important; border-color:#fff !important; }
+  #city-interface .city-skill-card .trash-sort-bins button span { font-size:43px !important; filter:drop-shadow(0 3px 2px #0004) !important; }
+  #city-interface .city-skill-card .trash-sort-bins button b { font-size:16px !important; }
+  #city-interface .city-skill-card .trash-sort-bins button small { font-size:12px !important; }
+  #city-interface .city-skill-card .skill-feedback { padding:13px 16px !important; border:1px solid #ffffff30 !important; border-radius:12px !important; font-size:14px !important; }
+  #city-interface .city-quiz-overlay .city-report-card { width:min(820px,88vw) !important; padding:28px !important; border:2px solid #b9e69b !important; border-radius:22px !important; background:radial-gradient(circle at 90% 0%,#345e59,#15384a 48%,#0a202f) !important; box-shadow:0 28px 90px #000d !important; }
+  #city-interface .city-quiz-overlay .city-quiz-question { padding:18px !important; border:1px solid #a9d8c055 !important; border-radius:15px !important; background:linear-gradient(120deg,#ffffff14,#ffffff08) !important; }
+  #city-interface .city-quiz-overlay .city-quiz-option { min-height:48px !important; padding:10px 14px !important; border:1px solid #ffffff20 !important; border-radius:11px !important; background:#ffffff0c !important; transition:background .15s,border-color .15s,transform .15s !important; }
+  #city-interface .city-quiz-overlay .city-quiz-option:hover { background:#b4e6b522 !important; border-color:#a8dfb0 !important; transform:translateX(-2px) !important; }
+}

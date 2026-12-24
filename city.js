@@ -20,7 +20,7 @@
     dustLevel: 0, citizenPopulation: 18, litterClock:0, buildingUpkeepClock:0, citizenLitterCount:0, binCapacity:0, cleanCity:72, education:20, security:30, sickCitizens:3, sicknessClock:0, binCapacity:0, binFill:0,
     smokeParticles: [], factoryFilterLevel: 0,
     noticeBand: null,
-    cars: [], bus: null, busPhase: 0, trafficAdded: 0, elapsed: 0, treeGrowth: [], eventStarted: false, startAir: 70, startCars: 6, baselineSet: false, saveClock: 0,
+    cars: [], bus: null, busPhase: 0, trafficAdded: 0, ambientTrafficClock: 0, elapsed: 0, treeGrowth: [], eventStarted: false, startAir: 70, startCars: 0, baselineSet: false, saveClock: 0,
     keys: Object.create(null), last: 0, raf: 0, width: 0, height: 0,
     scenarioBaseline: null, preQuizDone: false, preQuizScore: null, postQuizScore: null, quizWasPaused: false,
     ground: 0, winTimer: 0, gameEnded: false, message: "به نفس شهر خوش آمدی؛ شهر را بگرد و برای بهبود آن تصمیم بگیر.",
@@ -100,7 +100,7 @@
     <div id="city-notice" class="city-notice" role="status" aria-live="polite" hidden></div>
     <button id="city-progression-toggle" class="city-progression-toggle" type="button" aria-expanded="false">🏅 مأموریت‌ها</button>
     <div class="city-touch" aria-label="کنترل لمسی شهر">
-      <div id="city-joystick" class="city-joystick" role="group" aria-label="جوی‌استیک حرکت"><div class="city-joystick-ring"><div id="city-joystick-knob" class="city-joystick-knob"></div></div></div>
+      <div class="city-move-buttons" aria-label="حرکت بازیکن"><button type="button" data-city-key="ArrowLeft" aria-label="حرکت به چپ">◀</button><button type="button" data-city-key="ArrowRight" aria-label="حرکت به راست">▶</button></div>
       <div class="city-touch-actions"><button type="button" data-city-key="Space" aria-label="پرش">پرش ▲</button><button type="button" id="city-collect-button" aria-label="جمع‌آوری زباله">🗑 جمع‌آوری</button></div>
     </div>
     <aside id="city-progression" class="city-progression" aria-label="پیشرفت شهرداری">
@@ -777,7 +777,7 @@
       city.bus = city.stationBuilt ? {x:city.stationX-120,phase:0,stopTime:0} : null;
       city.eventStarted = s.eventStarted === true;
       city.startAir = clamp(Number(s.startAir) || 70, 0, 100);
-      city.startCars = clamp(Number(s.startCars) || 6, 0, 30);
+      city.startCars = clamp(Number(s.startCars) || 0, 0, 30);
       city.baselineSet = s.baselineSet === true;
       city.coinsEarned = Math.max(0, Number(s.coinsEarned)||0);
       city.trashPositions=Array.isArray(s.trashPositions)?s.trashPositions.slice(0,120):city.trashPositions;
@@ -1134,28 +1134,25 @@
   }
 
   function setupCars() {
-    const colors=["#d95f54","#4b83b7","#e0b34e","#4f9b79","#8b75b8"];
-    city.cars=[];
-    // هر خط فقط یک جهت دارد؛ خودروها از ابتدا فاصلهٔ امن دارند.
-    for(let lane=0;lane<2;lane++){
-      for(let n=0;n<(city.stationBuilt?2:4);n++){
-        city.cars.push({
-          x: lane===0 ? 300+n*310 : 11800-n*310,
-          speed: lane===0 ? 86+n*5 : -(86+n*5),
-          direction: lane===0 ? 1 : -1,
-          lane, color:colors[(n+lane*2)%colors.length], width:86
-        });
-      }
-    }
-    const activeExtra=city.stationBuilt?Math.ceil(city.trafficAdded*.5):city.trafficAdded;
-    for(let i=0;i<activeExtra;i++){
-      const lane=i%2, n=Math.floor(i/2)+1;
-      city.cars.push({
-        x:lane===0?170-n*150:5260+n*150,
-        speed:lane===0?82: -82, direction:lane===0?1:-1,
-        lane,color:colors[(i+2)%colors.length],width:86
-      });
-    }
+    // بازی با خیابان خلوت شروع می‌شود؛ خودروها فقط وقتی هوا آلوده شود ظاهر می‌شوند.
+    city.cars = [];
+    city.ambientTrafficClock = 0;
+  }
+
+  function updateAirDrivenTraffic(dt) {
+    city.ambientTrafficClock += dt;
+    const target = city.air <= 20 ? 7 : city.air <= 35 ? 5 : city.air <= 50 ? 3 : city.air <= 60 ? 1 : 0;
+    const active = city.cars.filter(car => car.ambient === true).length;
+    if (active >= target) return;
+    const interval = city.air <= 20 ? 7 : city.air <= 35 ? 11 : city.air <= 50 ? 17 : 24;
+    if (city.ambientTrafficClock < interval) return;
+    city.ambientTrafficClock = 0;
+    const lane = city.cars.length % 2;
+    const direction = lane === 0 ? 1 : -1;
+    const edge = direction > 0 ? Math.max(100, city.camera - 100) : Math.min(8900, city.camera + city.width + 100);
+    const colors = ["#d95f54", "#4b83b7", "#e0b34e", "#4f9b79", "#8b75b8"];
+    city.cars.push({x:edge,speed:direction*82,direction,lane,color:colors[city.cars.length%colors.length],width:86,ambient:true});
+    setMessage("کیفیت هوا کاهش یافته؛ خودروها کم‌کم وارد خیابان می‌شوند.");
   }
 
   const CITY_EVENTS = [
@@ -1521,7 +1518,7 @@
     const view=$("city-missions-view");
     if(view){
       const completed=level.quests.filter(q=>cityObjectiveValue(q[1])>=q[2]).length;
-      view.innerHTML=`<p>${level.story}</p><p><b>پیشرفت مرحله:</b> ${fa(completed)} از ۴ مأموریت</p>`+level.quests.map((q,i)=>{const val=cityObjectiveValue(q[1]),done=val>=q[2];return `<div class="city-quest ${done?"done":""}"><strong>${done?"✓":"◉"} ${q[0]} <button type="button" class="city-quest-help" data-mission-help="${q[0]}">؟</button></strong><progress max="${q[2]}" value="${Math.min(q[2],val)}"></progress><small>${fa(Math.min(val,q[2]))} / ${fa(q[2])}</small></div>`;}).join("")+`<small>پاداش مرحله: ${fa(level.reward)} سکه و ${fa(level.xp)} XP · تکمیل همه مأموریت‌ها برای رفتن به مرحله بعد</small>`+`<div class="city-achievements"><b>🏅 دستاوردهای شهر</b><div>${[
+      view.innerHTML=`<p>${level.story}</p><p><b>پیشرفت مرحله:</b> ${fa(completed)} از ۴ مأموریت</p>`+level.quests.map((q,i)=>{const val=cityObjectiveValue(q[1]),done=val>=q[2];return `<div class="city-quest ${done?"done":""}"><strong>${done?"✓":"◉"} ${q[0]} <button type="button" class="city-quest-help" data-mission-help="${q[0]}" aria-label="راهنمای ${q[0]}" title="برای دیدن راهنمای این مأموریت بزن">؟</button></strong><progress max="${q[2]}" value="${Math.min(q[2],val)}"></progress><small>${fa(Math.min(val,q[2]))} / ${fa(q[2])}</small></div>`;}).join("")+`<small>پاداش مرحله: ${fa(level.reward)} سکه و ${fa(level.xp)} XP · تکمیل همه مأموریت‌ها برای رفتن به مرحله بعد</small>`+`<div class="city-achievements"><b>🏅 دستاوردهای شهر</b><div>${[
         ["اولین درخت",city.plantedTrees>=1],["پاکبان حرفه‌ای",city.trashCollected>=20],["هوای پاک",city.air>=75],
         ["قهرمان حمل‌ونقل",city.stationBuilt],["خدمات شهری فعال",(city.buildings||[]).some(b=>["hospital","fire","police"].includes(b.id))],
         ["شهردار محبوب",city.happiness>=80],["شهر سبز",city.plantedTrees>=8],["شهردار افسانه‌ای",city.level>=10]
@@ -1810,6 +1807,7 @@
   }
   function update(dt) {
     city.elapsed+=dt;city.saveClock+=dt;
+    updateAirDrivenTraffic(dt);
     city.litterClock=(city.litterClock||0)+dt;city.sicknessClock=(city.sicknessClock||0)+dt;
     city.buildingUpkeepClock=(city.buildingUpkeepClock||0)+dt;
     // شهروندان گاهی زباله تولید می‌کنند؛ مراکز آموزشی و سطل‌ها احتمال رهاسازی را کم می‌کنند.
@@ -1993,10 +1991,10 @@
     // هر بار ورود، یک دور تازه با خط مبنای واقعی همین وضعیت ذخیره‌شده آغاز می‌شود.
     city.trafficAdded=0;city.eventStarted=false;city.gameEnded=false;city.paused=false;city.winTimer=0;city.preQuizDone=false;city.preQuizScore=null;city.postQuizScore=null;city.trashCollectedFlags=city.trashCollectedFlags||[];
     setupCars();
-    if(!city.baselineSet){city.startAir=city.air;city.startCars=city.cars.length;city.baselineSet=true;}
+    if(!city.baselineSet){city.startAir=city.air;city.startCars=0;city.baselineSet=true;}
     city.scenarioBaseline=snapshotCity();
     city.active=true;city.paused=false;city.last=0;city.ground=Math.round(shell.clientHeight*.62);
-    city.x=150;city.y=city.ground+42-63;city.vy=0;city.camera=0;
+    city.x=260;city.y=city.ground+42-63;city.vy=0;city.camera=0;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="hidden";
     ["top-hud","quick-tools","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="hidden";});
     canvas.style.display="block";panel.style.display="block";$("city-report").hidden=true;
@@ -2141,7 +2139,10 @@
   panel.querySelectorAll("[data-city-key]").forEach(button=>{
     const key=button.dataset.cityKey;
     button.addEventListener("pointerdown",e=>{e.preventDefault();city.keys[key]=true;button.setPointerCapture?.(e.pointerId);});
-    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>button.addEventListener(type,()=>{city.keys[key]=false;}));
+    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>button.addEventListener(type,()=>{city.keys[key]=false;button.classList.remove("is-pressed");}));
+    button.addEventListener("pointerdown",()=>button.classList.add("is-pressed"));
+    window.addEventListener("pointerup",()=>{city.keys[key]=false;button.classList.remove("is-pressed");},{passive:true});
+    window.addEventListener("pointercancel",()=>{city.keys[key]=false;button.classList.remove("is-pressed");},{passive:true});
   });
   // جوی‌استیک مجازی با پشتیبانی از لمس هم‌زمان و ماوس
   const joystick=$("city-joystick"), knob=$("city-joystick-knob");
