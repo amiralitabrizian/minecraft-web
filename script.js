@@ -381,6 +381,7 @@
 
   function releaseInputs() {
     keys.left = keys.right = keys.sprint = keys.sprintLeft = keys.sprintRight = touch.left = touch.right = touch.sprintLeft = touch.sprintRight = false;
+    [leftButton, rightButton, jumpButton].forEach(button => button && button.classList.remove("is-pressed"));
     cancelBreaking();
   }
 
@@ -454,20 +455,41 @@
 
   function connectHoldButton(button, direction) {
     if (!button) return;
-    const pointers = new Set();
+    const activePointers = new Set();
     let lastPress = 0;
-    button.addEventListener("pointerdown", event => {
+    const sprintKey = direction === "left" ? "sprintLeft" : "sprintRight";
+    const begin = event => {
       if (document.body.classList.contains("needs-landscape")) return;
-      event.preventDefault();
-      pointers.add(event.pointerId);
-      const now = performance.now(); if (now - lastPress < 350) touch[direction === "left" ? "sprintLeft" : "sprintRight"] = true; lastPress = now;
+      if (event.cancelable) event.preventDefault();
+      if (event.pointerId !== undefined) activePointers.add(event.pointerId);
+      const now = performance.now();
+      if (now - lastPress < 350) touch[sprintKey] = true;
+      lastPress = now;
       touch[direction] = true;
-      try { button.setPointerCapture(event.pointerId); } catch (_) {}
-    });
-    const stop = event => { pointers.delete(event.pointerId); touch[direction] = pointers.size > 0; if (!pointers.size) touch[direction === "left" ? "sprintLeft" : "sprintRight"] = false; };
-    button.addEventListener("pointerup", stop);
-    button.addEventListener("pointercancel", stop);
-    button.addEventListener("lostpointercapture", stop);
+      button.classList.add("is-pressed");
+    };
+    const finish = event => {
+      if (event && event.pointerId !== undefined) activePointers.delete(event.pointerId);
+      // The window-level release below also handles a finger leaving the button.
+      if (event && activePointers.size && event.pointerId !== undefined) return;
+      activePointers.clear();
+      touch[direction] = false;
+      touch[sprintKey] = false;
+      button.classList.remove("is-pressed");
+    };
+    button.addEventListener("pointerdown", begin, { passive: false });
+    window.addEventListener("pointerup", finish, { passive: true });
+    window.addEventListener("pointercancel", finish, { passive: true });
+    // Fallback for older mobile browsers without Pointer Events.
+    if (!window.PointerEvent) {
+      button.addEventListener("touchstart", begin, { passive: false });
+      window.addEventListener("touchend", finish, { passive: true });
+      window.addEventListener("touchcancel", finish, { passive: true });
+      button.addEventListener("mousedown", begin);
+      window.addEventListener("mouseup", finish);
+    }
+    button.addEventListener("contextmenu", event => event.preventDefault());
+    button.addEventListener("dragstart", event => event.preventDefault());
   }
 
   function screenToWorld(event) {
@@ -490,10 +512,38 @@
     render();
   }
 
+  function collectDropAtWorldPoint(point) {
+    if (!point || !player.alive || anyPanelOpen()) return false;
+    let bestIndex = -1, bestDistance = Infinity;
+    for (let i = 0; i < drops.length; i++) {
+      const drop = drops[i];
+      const dx = point.x - (drop.x + 9), dy = point.y - (drop.y + 9);
+      const distance = Math.hypot(dx, dy);
+      if (distance <= 25 && distance < bestDistance) { bestDistance = distance; bestIndex = i; }
+    }
+    if (bestIndex < 0) return false;
+    const drop = drops[bestIndex];
+    const added = addItemPartial(drop.type, Math.max(1, drop.count || 1), drop.durability ?? null, false);
+    if (added <= 0) { setStatus("کیف ابزار جا ندارد؛ ابتدا یک خانه را خالی کن"); return true; }
+    drop.count = Math.max(0, (drop.count || 1) - added);
+    if (drop.count <= 0) drops.splice(bestIndex, 1);
+    renderInventory();
+    Sound.play("pickup");
+    setStatus(`${typeName(drop.type)} جمع شد و وارد کیف ابزار شد`);
+    return true;
+  }
+
   function handleCanvasPointer(event) {
     if (document.body.classList.contains("needs-landscape") || anyPanelOpen() || !player.alive) return;
     pointerWorld = screenToWorld(event);
     const block = blockAtPoint(pointerWorld);
+
+    // A direct tap on a dropped item picks it up; the hotbar never blocks this action.
+    if (event.pointerType !== "mouse" && collectDropAtWorldPoint(pointerWorld)) {
+      event.preventDefault();
+      render();
+      return;
+    }
 
     // Desktop keeps the familiar mouse scheme: hold left to mine/hit, right to use/place.
     if (event.pointerType === "mouse") {
@@ -1893,7 +1943,20 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) { releaseInputs(); saveGame(false); } });
   connectHoldButton(leftButton, "left");
   connectHoldButton(rightButton, "right");
-  jumpButton.addEventListener("pointerdown", event => { event.preventDefault(); jump("touch"); });
+  if (jumpButton) {
+    const doJump = event => { if (event.cancelable) event.preventDefault(); jump("touch"); jumpButton.classList.add("is-pressed"); };
+    const endJump = () => jumpButton.classList.remove("is-pressed");
+    jumpButton.addEventListener("pointerdown", doJump, { passive: false });
+    window.addEventListener("pointerup", endJump, { passive: true });
+    window.addEventListener("pointercancel", endJump, { passive: true });
+    if (!window.PointerEvent) {
+      jumpButton.addEventListener("touchstart", doJump, { passive: false });
+      window.addEventListener("touchend", endJump, { passive: true });
+      window.addEventListener("touchcancel", endJump, { passive: true });
+      jumpButton.addEventListener("mousedown", doJump);
+      window.addEventListener("mouseup", endJump);
+    }
+  }
   connectBreakHold(breakButton);
   connectBreakHold(touchBreakButton);
   if (touchPlaceButton) touchPlaceButton.addEventListener("click", placeBlockNearSelection);
