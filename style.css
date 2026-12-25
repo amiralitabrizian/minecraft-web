@@ -1713,3 +1713,15 @@ html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-se
   #top-hud #clock-hud,#top-hud #vitals-hud { padding:3px 5px !important; }
   #top-hud #vitals-hud { gap:6px !important; }
 }
+
+
+/* Final day/night HUD: visible progress rail, grouped with the clock on mobile. */
+#clock-hud{position:relative;display:grid!important;grid-template-columns:auto auto auto;align-items:center;column-gap:6px;row-gap:4px;min-width:108px}
+#clock-hud .clock-progress{grid-column:1/-1;display:block!important;width:100%;height:4px;border-radius:8px;overflow:hidden;background:#ffffff30}
+#clock-hud .clock-progress b{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#8bd7ff,#ffe28b);box-shadow:0 0 7px #ffe28b88;transition:width .25s linear}
+@media(max-width:900px){
+  #top-hud{left:max(7px,env(safe-area-inset-left))!important;right:auto!important}
+  #top-hud .hud-right{align-items:flex-start!important}
+  #top-hud #clock-hud{order:0!important;min-width:108px!important;width:max-content!important;max-width:46vw!important}
+  #top-hud #vitals-hud{order:1!important}
+}

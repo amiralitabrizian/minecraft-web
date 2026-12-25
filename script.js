@@ -1137,7 +1137,8 @@
     }
     if (clockElement) {
       const phase = ({ night: "شب", sunrise: "سپیده‌دم", sunset: "غروب", day: "روز" })[clock.phase] || "روز";
-      clockElement.innerHTML = `<span class="clock-icon">${clock.phase === "night" ? "☾" : "☀"}</span><span>${clock.text}</span><small>${phase}</small>`;
+      const dayProgress = Math.max(0, Math.min(100, (clock.minutes / 1440) * 100));
+      clockElement.innerHTML = `<span class="clock-icon">${clock.phase === "night" ? "☾" : "☀"}</span><span class="clock-time">${clock.text}</span><small>${phase}</small><i class="clock-progress" aria-label="پیشرفت زمان روز"><b style="width:${dayProgress}%"></b></i>`;
     }
   }
   function damagePlayer(amount, source = "") {

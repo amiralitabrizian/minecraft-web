@@ -164,7 +164,16 @@
       if(!advanced.open)return;
       const r=advanced.querySelector('summary').getBoundingClientRect();
       advancedBody.style.position='fixed';
-      advancedBody.style.right=Math.max(8,Math.min(window.innerWidth-300,window.innerWidth-r.right))+'px';
+      const mobileTools=window.matchMedia('(max-width: 900px)').matches;
+      if(mobileTools){
+        advancedBody.style.left=Math.max(8,Math.min(window.innerWidth-190,r.left))+'px';
+        advancedBody.style.right='auto';
+        advancedBody.style.width='min(184px, calc(100vw - 20px))';
+      }else{
+        advancedBody.style.right=Math.max(8,Math.min(window.innerWidth-300,window.innerWidth-r.right))+'px';
+        advancedBody.style.left='auto';
+        advancedBody.style.width='';
+      }
       advancedBody.style.bottom=Math.max(8,window.innerHeight-r.top+8)+'px';
       advancedBody.style.top='auto';
       advancedBody.style.maxHeight=Math.max(150,Math.min(window.innerHeight-24,window.innerHeight-r.top-16))+'px';
@@ -1786,19 +1795,21 @@
     // ابرها با باد حرکت می‌کنند و در شب و هوای ابری روشنایی متناسب دارند.
     const cloudAlpha=(city.weather==="ابری"?.92:.72)*(.45+phaseInfo.light*.55);
     for(let i=0;i<6;i++){const drift=city.elapsed*city.windSpeed*.22*city.windDirection;const x=((i*310+drift-cam*.22)%(w+220)+w+220)%(w+220)-90;const y=65+(i%3)*38;ctx.globalAlpha=cloudAlpha;ctx.fillStyle=city.weather==="ابری"?"#cbd8df":"#ffffff";ctx.beginPath();ctx.ellipse(x,y+8,31,12,0,0,Math.PI*2);ctx.ellipse(x-17,y+5,18,12,0,0,Math.PI*2);ctx.ellipse(x+13,y,22,17,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
-    // خط آسمان چندلایه با خانه، برج، اداره و مغازه؛ پارالاکس عمق شهر را می‌سازد.
+    // افق طبیعی چندلایه؛ آسمان آبی باز و دورنمای کوهستانی جای پس‌زمینهٔ خانه‌مانند را می‌گیرد.
+    const horizonFade=ctx.createLinearGradient(0,g*.42,0,g);
+    horizonFade.addColorStop(0,"rgba(255,255,255,0)");
+    horizonFade.addColorStop(1,`rgba(218,239,244,${.12+pollution*.12})`);
+    ctx.fillStyle=horizonFade;ctx.fillRect(0,g*.35,w,g*.65);
     for(let layer=0;layer<3;layer++){
-      const parallax=[.18,.30,.43][layer],step=[142,188,238][layer];
-      for(let i=-2;i<Math.ceil(w/step)+3;i++){
-        const world=i*step+layer*57, sx=((world-cam*parallax)%(w+step*3)+w+step*3)%(w+step*3)-step;
-        const seed=(i*17+layer*31+900)%97,bh=[48,78,112][layer]+seed%[35,58,82][layer],bw=step-22;
-        const palette=["#91aeb4","#718f9c","#587887"];ctx.fillStyle=palette[layer];ctx.fillRect(sx,g-bh,bw,bh);
-        ctx.fillStyle=layer===2?"#425f70":"#c4d2cc";ctx.fillRect(sx+4,g-bh-4,bw-8,5);
-        if(seed%4===0){ctx.fillStyle="#526c79";ctx.fillRect(sx+bw*.36,g-bh-14,bw*.28,12);}
-        const cols=Math.max(2,Math.floor((bw-16)/17)),rows=Math.max(2,Math.floor((bh-18)/20));
-        for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const wx=sx+8+c*17,wy=g-bh+10+r*20;ctx.fillStyle=(phaseInfo.key==="night"||phaseInfo.key==="twilight")&&((seed+c*3+r*5)%4===0)?"#ffe39a":"#d5e9e5";ctx.fillRect(wx,wy,8,10);ctx.fillStyle="#ffffff35";ctx.fillRect(wx+1,wy+1,2,3);}
-        if(seed%5===0){ctx.fillStyle="#b6c8c8";ctx.fillRect(sx+bw*.5-2,g-bh-22,4,18);}
+      const drift=cam*[.08,.14,.22][layer],base=g-[18,10,2][layer];
+      ctx.beginPath();ctx.moveTo(0,g);
+      for(let x=-40;x<=w+60;x+=28){
+        const wx=x+drift, ridge=base-Math.max(0,Math.sin(wx*.004+layer*1.7))*[52,78,105][layer]
+          -Math.max(0,Math.sin(wx*.009+layer*2.4))*[12,20,26][layer];
+        ctx.lineTo(x,ridge);
       }
+      ctx.lineTo(w,g);ctx.closePath();
+      ctx.fillStyle=["#789b91","#638b78","#4e795f"][layer];ctx.globalAlpha=[.62,.78,.92][layer];ctx.fill();ctx.globalAlpha=1;
     }
     // فضای سبز و پیاده‌رو
     rect(0,g,w,h-g,"#79b96b");rect(0,g,w,12,"#4d8b51");rect(0,g+12,w,32,"#d6d4c5");
@@ -2392,7 +2403,72 @@
   `;
   document.head.appendChild(cityPolishStyle);
 
-  // در شروع، شاخص‌ها و دکمهٔ منو به‌صورت امن آماده می‌شوند.
+  // Final responsive pass: keep all city management controls in a dedicated LEFT rail on phones.
+  const cityResponsiveStyle = document.createElement("style");
+  cityResponsiveStyle.id = "city-responsive-final";
+  cityResponsiveStyle.textContent = `
+    #city-interface .city-actions-toggle{transition:transform .16s ease,filter .16s ease;touch-action:manipulation}
+    #city-interface .city-actions-toggle:active{transform:scale(.96);filter:brightness(1.25)}
+    #city-interface .city-actions button{transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;touch-action:manipulation}
+    #city-interface .city-actions button:active{transform:translateY(2px) scale(.98);filter:brightness(1.2)}
+    #city-interface .city-air-metric{border:1px solid #a7df9a!important;box-shadow:0 0 0 1px #163c2b66,0 3px 12px #0005!important}
+    #city-interface .city-air-metric #city-air-status{font-weight:1000;padding:1px 5px;border-radius:5px;background:#071b25aa}
+    #city-interface .city-air-track,#city-interface .city-pollution-meter i{overflow:hidden;border-radius:20px}
+    @media(max-width:900px){
+      #city-interface .city-actions-toggle{
+        display:block!important;position:absolute!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;
+        top:clamp(112px,17vh,154px)!important;z-index:2147482001!important;width:min(154px,34vw)!important;
+        min-height:44px!important;padding:8px 9px!important;border:1px solid #c9edb0!important;border-radius:12px!important;
+        background:linear-gradient(145deg,#285c43,#123629)!important;color:#f4ffe9!important;
+        box-shadow:0 4px 0 #09251b,0 8px 20px #0007!important;font-size:clamp(10px,2.5vw,13px)!important;
+      }
+      #city-interface .city-actions{
+        display:none!important;position:absolute!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;
+        top:calc(clamp(112px,17vh,154px) + 51px)!important;bottom:max(78px,env(safe-area-inset-bottom))!important;
+        width:min(178px,39vw)!important;max-width:39vw!important;max-height:none!important;overflow-y:auto!important;
+        overflow-x:hidden!important;z-index:2147482000!important;flex-direction:column!important;align-items:stretch!important;
+        flex-wrap:nowrap!important;gap:7px!important;padding:8px!important;border:1px solid #a7d98a!important;
+        border-radius:14px!important;background:linear-gradient(160deg,#102c34f5,#071a25f5)!important;
+        box-shadow:0 10px 28px #0009!important;overscroll-behavior:contain!important;
+      }
+      #city-interface .city-actions.city-actions-open{display:flex!important}
+      #city-interface .city-actions>button,#city-interface .city-actions .city-advanced-tools,
+      #city-interface .city-actions>span{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+      #city-interface .city-actions>button{min-height:46px!important;padding:7px 8px!important;font-size:clamp(10px,2.5vw,12px)!important;line-height:1.45!important;text-align:right!important;border:1px solid #ffffff45!important;border-radius:10px!important;box-shadow:0 3px 0 #071b20!important}
+      #city-interface .city-actions .city-action-copy{min-width:0!important}
+      #city-interface .city-actions .city-action-copy b{font-size:inherit!important;white-space:normal!important}
+      #city-interface .city-actions>span{font-size:10px!important;line-height:1.7!important}
+      #city-interface .city-topbar{left:auto!important;right:6px!important;width:min(66vw,520px)!important;max-width:66vw!important}
+      #city-interface .city-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+      #city-interface .city-metric{min-width:0!important;padding:5px 6px!important}
+      #city-interface .city-metric span{font-size:clamp(8px,1.9vw,10px)!important}
+      #city-interface .city-metric strong{font-size:clamp(10px,2.2vw,12px)!important}
+      #city-interface .city-air-metric{grid-column:1/-1!important}
+      #city-interface .city-progression{right:7px!important;left:auto!important;z-index:2147482002!important}
+    }
+    @media(max-width:480px){
+      #city-interface .city-topbar{width:min(64vw,330px)!important;max-width:64vw!important}
+      #city-interface .city-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      #city-interface .city-actions{width:min(166px,42vw)!important;max-width:42vw!important}
+      #city-interface .city-actions-toggle{width:min(145px,38vw)!important}
+      #city-interface .city-touch{left:auto!important;right:8px!important;width:auto!important;max-width:calc(100% - 180px)!important}
+    }
+    @media(max-height:520px) and (orientation:landscape) and (max-width:900px){
+      #city-interface .city-actions-toggle{top:82px!important}
+      #city-interface .city-actions{top:132px!important;bottom:60px!important}
+      #city-interface .city-topbar{max-height:78px!important;overflow:auto!important}
+    }
+    @media(min-width:901px){
+      #city-interface .city-actions{display:flex!important}
+      #city-interface .city-actions-toggle{display:none!important}
+      #city-interface .city-progression{z-index:2147482002!important}
+    }
+    #city-interface .city-guide-overlay,#city-interface .city-mission-guide,
+    #city-interface .city-report,#city-interface .city-pre-quiz{z-index:2147483000!important}
+  `;
+  document.head.appendChild(cityResponsiveStyle);
+
+  // در شروع، شاخص‌ها و دکمهٔ منو و دکمهٔ منو به‌صورت امن آماده می‌شوند.
   renderProgression();
   updateMetrics();
 })();

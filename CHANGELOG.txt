@@ -11,3 +11,12 @@ Minecraft2D / نفس شهر — اصلاحات نسخه ۵۴
 نصب: از پروژه نسخه پشتیبان بگیرید؛ فایل‌های ZIP را در ریشه پروژه با حفظ مسیرها جایگزین کنید؛ سپس هاست HTTPS را به‌روزرسانی کرده و یک بار صفحه را بارگذاری مجدد کنید.
 
 تست: بررسی نحوی JavaScript و ساختار ZIP انجام می‌شود. آزمایش واقعی لمس روی گوشی و رفتار بصری چراغ‌ها در مرورگر/دستگاه فیزیکی در این محیط قابل تضمین نیست و باید پس از انتشار بررسی شود.
+
+
+2026-12-25 — Mobile/desktop UI refinement
+- Added a visible in-game day/night progress rail to the Minecraft2D clock HUD and kept the clock grouped on the left above player vitals on mobile.
+- Reworked the NAFAS CITY mobile management dock into a left-side vertical panel with touch-sized buttons, clearer pressed states, and a left-anchored More Tools popup.
+- Improved air-quality meter emphasis and responsive placement for both mobile and desktop.
+- Replaced the distant house-like skyline silhouettes with layered natural mountain ridges while retaining the time-driven sun/moon, weather, factory smoke, and pollution rendering systems.
+- Confirmed NAFAS CITY starts the traffic event immediately on entry; its existing Guide overlay and management controls remain available.
+- Validation: JavaScript syntax checks passed for city.js, script.js, world.js, and survival.js; index.html parsed successfully; all 34 statically referenced city event-listener IDs were found in the project markup.
