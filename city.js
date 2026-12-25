@@ -148,39 +148,23 @@
       const count=city.binFill;city.binFill=0;city.cleanCity=clamp(city.cleanCity+Math.min(8,count*.4),0,100);
       earnCoins(Math.min(20,Math.floor(count/3)),"تخلیه و تحویل زباله‌های سطل");saveCity();updateMetrics();render();
     });
-    const advanced = document.createElement("details");
-    advanced.className = "city-advanced-tools";
-    advanced.innerHTML = '<summary>ابزارهای بیشتر <span>＋</span></summary><div class="city-advanced-body"><button type="button" class="city-advanced-close" aria-label="بستن ابزارها">× بستن</button></div>';
-    const primary = new Set(primaryIds);
-    [...actionBar.children].forEach((el) => {
-      if (el.id && !primary.has(el.id)) advanced.querySelector(".city-advanced-body").appendChild(el);
-    });
-    actionBar.appendChild(advanced);
-    const advancedBody=advanced.querySelector('.city-advanced-body');
-    // Keep save/load and guide controls accessible without occupying the main city HUD.
+    // Keep every existing management action directly available in the left rail.
+    // The previous details/advanced wrapper hid several working controls on phones.
     const saveControls=panel.querySelector('.city-save-controls');
-    if(saveControls) advancedBody.prepend(saveControls);
-    advanced.addEventListener('toggle',()=>{
-      if(!advanced.open)return;
-      const r=advanced.querySelector('summary').getBoundingClientRect();
-      advancedBody.style.position='fixed';
-      const mobileTools=window.matchMedia('(max-width: 900px)').matches;
-      if(mobileTools){
-        advancedBody.style.left=Math.max(8,Math.min(window.innerWidth-190,r.left))+'px';
-        advancedBody.style.right='auto';
-        advancedBody.style.width='min(184px, calc(100vw - 20px))';
-      }else{
-        advancedBody.style.right=Math.max(8,Math.min(window.innerWidth-300,window.innerWidth-r.right))+'px';
-        advancedBody.style.left='auto';
-        advancedBody.style.width='';
-      }
-      advancedBody.style.bottom=Math.max(8,window.innerHeight-r.top+8)+'px';
-      advancedBody.style.top='auto';
-      advancedBody.style.maxHeight=Math.max(150,Math.min(window.innerHeight-24,window.innerHeight-r.top-16))+'px';
+    const topbar=panel.querySelector('.city-topbar');
+    const legacyAdvanced=actionBar.querySelector('.city-advanced-tools');
+    const legacyAdvancedBody=legacyAdvanced?.querySelector('.city-advanced-body');
+    if(legacyAdvancedBody){
+      [...legacyAdvancedBody.children].forEach(control=>{
+        if(control!==saveControls && !control.classList.contains('city-advanced-close')) actionBar.insertBefore(control,legacyAdvanced);
+      });
+      legacyAdvanced.remove();
+    }
+    if(saveControls && topbar && saveControls.parentElement!==topbar) topbar.appendChild(saveControls);
+    actionBar.querySelectorAll('button,span').forEach(control=>{
+      control.style.pointerEvents='auto';
+      if(control.tagName==='BUTTON') control.style.touchAction='manipulation';
     });
-    advanced.querySelector('.city-advanced-close').addEventListener('click',()=>{advanced.open=false;});
-    document.addEventListener('pointerdown',e=>{if(advanced.open&&!advanced.contains(e.target)){advanced.open=false;}},{capture:true});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&advanced.open){advanced.open=false;}});
     collectAction.addEventListener("click", collectTrash);
     // Prevent the canvas layer from swallowing clicks on the city action bar.
     actionBar.style.pointerEvents = "auto";
@@ -879,6 +863,7 @@
     const pollution=clamp(100-city.air,0,100);
     const airStatus=city.air>=80?"پاک":city.air>=60?"قابل قبول":city.air>=40?"متوسط":city.air>=20?"ناسالم":"خطرناک";
     const airStatusEl=$("city-air-status");if(airStatusEl)airStatusEl.textContent=airStatus;
+    if(panel) panel.dataset.airBand=city.air>=75?"clean":city.air>=45?"moderate":"heavy";
     const pollutionValue=$("city-pollution");if(pollutionValue)pollutionValue.textContent=`${fa(Math.round(pollution))}٪`;
     const pollutionBar=$("city-pollution-bar");if(pollutionBar){pollutionBar.style.width=`${pollution}%`;pollutionBar.style.background=pollution>=80?"#e35e57":pollution>=55?"#e6a14e":pollution>=30?"#e5cf65":"#7ed18d";}
     const airStatusColor=city.air<20?"#ef7770":city.air<40?"#e99a5c":city.air<60?"#e8c66a":"#8ed66e";if(airStatusEl)airStatusEl.style.color=airStatusColor;
@@ -1757,7 +1742,13 @@
     let seg=0;while(seg<skyStops.length-1&&totalMinutes>skyStops[seg+1].t)seg++;
     const ka=skyStops[seg],kb=skyStops[Math.min(seg+1,skyStops.length-1)];
     const blend=(totalMinutes-ka.t)/Math.max(1,kb.t-ka.t);
-    const top=mixColor(ka.top,kb.top,blend),bottom=mixColor(ka.bottom,kb.bottom,blend);
+    const airQuality=clamp(Number(city.air)||0,0,100);
+    const pollution=1-airQuality/100;
+    const topBase=mixColor(ka.top,kb.top,blend),bottomBase=mixColor(ka.bottom,kb.bottom,blend);
+    const hazeTargetTop=phaseInfo.key==="night"?[30,37,48]:[112,119,122];
+    const hazeTargetBottom=phaseInfo.key==="night"?[48,55,66]:[145,151,151];
+    const top=mixColor(topBase,hazeTargetTop,pollution*.78);
+    const bottom=mixColor(bottomBase,hazeTargetBottom,pollution*.72);
     const sky=ctx.createLinearGradient(0,0,0,g);
     sky.addColorStop(0,`rgb(${top.join(",")})`);sky.addColorStop(1,`rgb(${bottom.join(",")})`);
     ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
@@ -1781,8 +1772,17 @@
       for(let i=0;i<58;i++){const sx=(i*97+23)%Math.max(1,w),sy=15+(i*41)%Math.max(30,g*.55);ctx.fillStyle=`rgba(255,255,225,${alpha*(.65+.35*Math.sin(city.elapsed*2+i))})`;ctx.fillRect(sx,sy,i%7===0?2:1,i%7===0?2:1);}
     }
     // مه آلودگی: با افت کیفیت هوا، لایهٔ خاکستری به‌آرامی پررنگ‌تر می‌شود.
-    const pollution=clamp((72-city.air)/72,0,1);
-    if(pollution>.02){ctx.fillStyle=`rgba(105,116,119,${pollution*.23})`;ctx.fillRect(0,0,w,h);}
+    // Haze is driven by the exact pollution value shown in the dashboard.
+    if(pollution>.015){
+      const hazeAlpha=Math.min(.48,Math.pow(pollution,1.15)*.48);
+      ctx.fillStyle=`rgba(91,101,108,${hazeAlpha})`;ctx.fillRect(0,0,w,h);
+      if(pollution>.48){
+        const veil=ctx.createLinearGradient(0,0,0,g);
+        veil.addColorStop(0,`rgba(76,84,91,${pollution*.18})`);
+        veil.addColorStop(1,`rgba(126,130,128,${pollution*.27})`);
+        ctx.fillStyle=veil;ctx.fillRect(0,0,w,g);
+      }
+    }
     if(city.weather==="گردوغبار"){ctx.fillStyle="#c69a5b25";ctx.fillRect(0,0,w,g);}
     if(city.weather==="مه‌آلود"){ctx.fillStyle="rgba(220,232,235,.22)";ctx.fillRect(0,0,w,h);}
     if(city.weather==="بارانی"||city.weather==="طوفانی"){
@@ -2007,8 +2007,10 @@
     city.windSpeed=clamp(city.windSpeed+Math.sin(city.elapsed*.17)*.025,5,38);
     // تولید ذرات دود فقط هنگام روشن بودن کارخانه؛ ذرات قبلی با باد جابه‌جا و محو می‌شوند.
     // دود واقعیِ ذره‌ای: هر دودکش منبع مستقل دارد؛ نرخ و تیرگی بر پایهٔ آلودگی است.
-    const pollution=100-city.air;
-    const activeFactorySources=FACTORY_LOCATIONS.filter(x=>city.factoryStates?.[String(x)]!==false);const activeFactoryCount=activeFactorySources.length;const smokeRate=activeFactoryCount?activeFactoryCount/3*(.45+pollution/100*5.2)*(1-city.factoryFilterLevel*.22)*(city.factoryFault?1.55:1):0;
+    const pollution=clamp(100-city.air,0,100)/100;
+    const activeFactorySources=FACTORY_LOCATIONS.filter(x=>city.factoryStates?.[String(x)]!==false);
+    const activeFactoryCount=activeFactorySources.length;
+    const smokeRate=activeFactoryCount?activeFactoryCount/3*(.22+pollution*5.8)*(1-city.factoryFilterLevel*.24)*(city.factoryFault?1.55:1):0;
     city.smokeEmitClock=(city.smokeEmitClock||0)+dt*smokeRate;
     const chimneys=FACTORY_LOCATIONS.flatMap(fx=>[{x:fx+43,y:city.ground-194},{x:fx+160,y:city.ground-222}]);
     while(city.smokeEmitClock>=1 && activeFactoryCount>0){
@@ -2016,7 +2018,7 @@
       if(city.smokeParticles.length>190)city.smokeParticles.splice(0,city.smokeParticles.length-190);
       const sourcePool=chimneys.filter(ch=>activeFactorySources.some(fx=>Math.abs(ch.x-(fx+43))<10||Math.abs(ch.x-(fx+160))<10));const source=sourcePool[Math.floor(Math.random()*Math.max(1,sourcePool.length))]||chimneys[0];
       const dark=city.air<20?48:city.air<40?62:city.air<60?76:city.air<80?94:125;
-      city.smokeParticles.push({factoryX:activeFactorySources.find(fx=>Math.abs(source.x-(fx+43))<10||Math.abs(source.x-(fx+160))<10),x:source.x+(Math.random()-.5)*7,y:source.y,vx:city.windDirection*(5+city.windSpeed*.42)+(Math.random()-.5)*9,vy:-(20+Math.random()*17),life:6+Math.random()*4,max:10,r:8+Math.random()*11,alpha:.42+pollution/100*.36,tone:dark});
+      city.smokeParticles.push({factoryX:activeFactorySources.find(fx=>Math.abs(source.x-(fx+43))<10||Math.abs(source.x-(fx+160))<10),x:source.x+(Math.random()-.5)*7,y:source.y,vx:city.windDirection*(4+city.windSpeed*.42)+(Math.random()-.5)*7,vy:-(22+Math.random()*20),life:6+Math.random()*4,max:10,r:8+Math.random()*11,alpha:.20+pollution*.62,tone:dark});
     }
     for(let i=city.smokeParticles.length-1;i>=0;i--){const q=city.smokeParticles[i];q.x+=(q.vx+city.windDirection*city.windSpeed*.24)*dt;q.y+=q.vy*dt;q.life-=dt;q.r+=dt*(2.4+pollution*.018);q.alpha=Math.max(0,(q.alpha||.42)-dt*.018);if(q.life<=0||q.alpha<=.015)city.smokeParticles.splice(i,1);}
     const minutes=(city.daySeconds/city.dayLength)*1440;
@@ -2029,7 +2031,7 @@
     const litterLoad=Math.max(0,city.trashPositions.length-city.trashCollected);city.air=clamp(city.air-Math.max(0,litterLoad-35)*.0018*dt,0,100);
     // هر خودروی فعال آلایندگی واقعی ایجاد می‌کند؛ ایستگاه حمل‌ونقل با کم‌کردن خودروها اثر مستقیم دارد.
     city.air=clamp(city.air-trafficEmission*((city.stationBuilt ? 0.018 : 0.028))*dt,0,100);
-    if(city.plantedTrees>0)city.air=clamp(city.air+Math.min(.18,city.plantedTrees*.012)*dt,0,100);
+    if(city.plantedTrees>0)city.air=clamp(city.air+Math.min(.42,city.plantedTrees*.035)*dt,0,100);
     if(city.weather==="بارانی")city.air=clamp(city.air+.12*dt,0,100);
     if(city.weather==="طوفانی")city.air=clamp(city.air+.05*dt,0,100);
     if(city.weather==="گردوغبار")city.air=clamp(city.air-(.10+city.windSpeed*.002)*dt,0,100);
@@ -2155,13 +2157,8 @@
   $('factory-pressure-stop').addEventListener('click',stopPressure);
   $('city-trash-game').addEventListener('click',e=>{const b=e.target.closest('[data-bin]');if(b&&city.trashMini)finishTrashSort(b.dataset.bin);if(e.target.closest('[data-trash-close]')){$('city-trash-game').hidden=true;city.trashMini=null;}});
   const actionsToggle=$("city-actions-toggle"), actionsPanel=$("city-actions");
-  if(actionsToggle&&actionsPanel){
-    actionsToggle.addEventListener("click",()=>{
-      const open=actionsPanel.classList.toggle("city-actions-open");
-      actionsToggle.setAttribute("aria-expanded",String(open));
-      actionsToggle.textContent=open?"✕ بستن امکانات":"☰ همهٔ امکانات شهر";
-    });
-  }
+  if(actionsPanel) actionsPanel.classList.add("city-actions-open");
+  if(actionsToggle){actionsToggle.hidden=true;actionsToggle.setAttribute("aria-expanded","true");}
   $("city-collect-button").addEventListener("click",collectTrash);
   $("city-clean-air-button").addEventListener("click",()=>{
     showContextGuide("راهنمای پاک‌سازی هوا","با کنترل کارخانه، ترافیک و توسعهٔ فضای سبز، کیفیت هوا را بهبود بده.");
@@ -2224,6 +2221,7 @@
     const spot=findNearestPlantingSpot();
     if(spot===null){city.plantingMode=false;setMessage("در اطراف بازیکن فضای خالی مناسبی پیدا نشد. کمی در مسیر شهر حرکت کن و دوباره امتحان کن.");showCityNotice("فضای مناسب برای کاشت پیدا نشد","warning");return true;}
     city.budget-=20;city.plantedTreePositions=city.plantedTreePositions||[];city.plantedTreePositions.push(spot);city.plantedTrees++;
+    city.air=clamp(city.air+.7,0,100);
     city.treeGrowth=city.treeGrowth||[];city.treeGrowth.push({x:spot,age:0});city.focusEffect={x:spot,until:performance.now()+2200,label:"نهال در نزدیک‌ترین فضای خالی کاشته شد"};
     city.plantingMode=false;cityAddXP(15,"کاشت درخت");
     if(city.plantedTrees>=3&&!city.missions.trees3){city.missions.trees3=true;city.budget+=30;city.coinsEarned+=30;setMessage("مأموریت کاشت ۳ درخت کامل شد؛ ۳۰ سکه جایزه گرفتی.");}
@@ -2468,7 +2466,64 @@
   `;
   document.head.appendChild(cityResponsiveStyle);
 
-  // در شروع، شاخص‌ها و دکمهٔ منو و دکمهٔ منو به‌صورت امن آماده می‌شوند.
+  const cityDashboardFix=document.createElement("style");
+  cityDashboardFix.id="city-dashboard-accessibility-fix";
+  cityDashboardFix.textContent=`
+    #city-interface .city-topbar{position:absolute!important;top:max(6px,env(safe-area-inset-top))!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important;max-height:none!important;overflow:visible!important;z-index:2147482003!important}
+    #city-interface .city-metrics{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;flex:1 1 100%!important;min-width:0!important;overflow:visible!important;gap:5px!important}
+    #city-interface .city-metric{display:flex!important;min-width:0!important;min-height:42px!important;padding:5px 6px!important;box-sizing:border-box!important}
+    #city-interface .city-metric span{font-size:clamp(8px,.72vw,11px)!important;white-space:normal!important}
+    #city-interface .city-metric strong{font-size:clamp(10px,.9vw,13px)!important;white-space:nowrap!important}
+    #city-interface .city-save-controls{display:flex!important;flex-wrap:wrap!important;gap:5px!important;max-width:100%!important}
+    #city-interface .city-actions{position:absolute!important;top:142px!important;left:10px!important;right:auto!important;bottom:72px!important;width:min(230px,23vw)!important;max-width:230px!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:7px!important;padding:9px!important;z-index:2147482001!important;pointer-events:auto!important}
+    #city-interface .city-actions>button{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-height:44px!important;flex:0 0 auto!important;box-sizing:border-box!important;text-align:right!important;white-space:normal!important}
+    #city-interface .city-actions>span{display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;line-height:1.6!important}
+    #city-interface .city-actions-toggle{display:none!important}
+    #city-interface .city-advanced-tools{display:none!important}
+    #city-interface .city-air-metric{grid-column:auto!important}
+    #city-interface .city-progression{top:142px!important;right:10px!important;left:auto!important;max-height:calc(100% - 220px)!important;z-index:2147482002!important}
+    #city-interface .city-help{display:none!important}
+    #city-interface .city-actions button:focus-visible,#city-interface button:focus-visible{outline:3px solid #ffe28a!important;outline-offset:2px!important}
+    #city-interface[data-air-band="clean"] .city-air-metric{border-color:#7be39b!important;box-shadow:0 0 0 1px #7be39b55,0 4px 14px #0005!important}
+    #city-interface[data-air-band="moderate"] .city-air-metric{border-color:#e8c66a!important}
+    #city-interface[data-air-band="heavy"] .city-air-metric{border-color:#f07870!important;box-shadow:0 0 0 1px #f0787055,0 4px 14px #0005!important}
+    @media(max-width:900px){
+      #city-interface .city-topbar{left:5px!important;right:5px!important;top:max(5px,env(safe-area-inset-top))!important;padding:5px!important;gap:5px!important}
+      #city-interface .city-brand{display:none!important}
+      #city-interface .city-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+      #city-interface .city-metric{min-height:36px!important;padding:4px 5px!important;border-radius:8px!important}
+      #city-interface .city-metric span{font-size:clamp(8px,2vw,10px)!important;line-height:1.25!important}
+      #city-interface .city-metric strong{font-size:clamp(10px,2.4vw,12px)!important}
+      #city-interface .city-metric i{height:4px!important}
+      #city-interface .city-save-controls{gap:3px!important;justify-content:center!important;width:100%!important}
+      #city-interface .city-save-controls button{min-height:30px!important;padding:4px 6px!important;font-size:9px!important}
+      #city-interface .city-actions{top:clamp(142px,23vh,178px)!important;left:max(5px,env(safe-area-inset-left))!important;right:auto!important;bottom:max(72px,env(safe-area-inset-bottom))!important;width:min(154px,40vw)!important;max-width:40vw!important;max-height:none!important;overflow-y:auto!important;gap:5px!important;padding:6px!important}
+      #city-interface .city-actions>button{min-height:42px!important;padding:6px!important;font-size:clamp(9px,2.5vw,11px)!important;line-height:1.35!important;border-radius:9px!important}
+      #city-interface .city-actions>span{font-size:9px!important;padding:5px!important}
+      #city-interface .city-progression{top:clamp(142px,23vh,178px)!important;right:5px!important;left:auto!important;width:min(190px,49vw)!important;max-height:calc(100% - 245px)!important}
+      #city-interface .city-touch{left:auto!important;right:7px!important;bottom:max(7px,env(safe-area-inset-bottom))!important;width:auto!important;max-width:calc(100% - 170px)!important;gap:5px!important}
+      #city-interface .city-touch .city-move-buttons button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+      #city-interface .city-touch-actions button{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;font-size:10px!important}
+    }
+    @media(max-width:390px){
+      #city-interface .city-actions{width:min(142px,39vw)!important;max-width:39vw!important}
+      #city-interface .city-actions>button{min-height:40px!important;font-size:9px!important}
+      #city-interface .city-progression{width:min(174px,47vw)!important}
+      #city-interface .city-touch{max-width:calc(100% - 154px)!important}
+    }
+    @media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+      #city-interface .city-topbar{left:5px!important;right:5px!important;padding:3px!important}
+      #city-interface .city-metrics{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+      #city-interface .city-metric{min-height:29px!important;padding:2px 4px!important}
+      #city-interface .city-save-controls button{min-height:25px!important}
+      #city-interface .city-actions{top:112px!important;bottom:56px!important;width:138px!important}
+      #city-interface .city-progression{top:112px!important;max-height:calc(100% - 170px)!important}
+    }
+    @media(min-width:901px){#city-interface .city-actions{display:flex!important;left:12px!important;right:auto!important;width:min(230px,21vw)!important}#city-interface .city-progression{right:12px!important}}
+  `;
+  document.head.appendChild(cityDashboardFix);
+
+  // در شروع، شاخص‌ها و دکمهٔ منو به‌صورت امن آماده می‌شوند.
   renderProgression();
   updateMetrics();
 })();
