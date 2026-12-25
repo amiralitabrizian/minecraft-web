@@ -1679,3 +1679,37 @@ html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-se
 #city-interface .city-touch button:active,#city-interface .city-touch button.is-pressed{filter:brightness(1.3);transform:translateY(1px);outline:2px solid #b9e58d}
 #city-interface .city-actions{z-index:45}
 #city-interface .city-quest-help{touch-action:manipulation}
+
+
+/* Major update: compact left-side mobile HUD. Hearts and hunger share one row. */
+@media (max-width:900px) and (pointer:coarse), (max-width:760px) {
+  #top-hud {
+    position:absolute !important; top:max(7px,env(safe-area-inset-top,0px)) !important;
+    left:max(7px,env(safe-area-inset-left,0px)) !important; right:auto !important;
+    width:min(214px,46vw) !important; max-width:46vw !important;
+    display:flex !important; flex-direction:column !important; align-items:stretch !important;
+    gap:4px !important; padding:0 !important; background:transparent !important;
+    z-index:85 !important; pointer-events:none !important;
+  }
+  #top-hud #help,#top-hud #debug-status,#top-hud .save-controls { display:none !important; }
+  #top-hud .hud-right {
+    display:flex !important; flex-direction:column !important; align-items:stretch !important;
+    gap:4px !important; width:100% !important; max-width:100% !important; min-width:0 !important;
+  }
+  #top-hud #clock-hud,#top-hud #vitals-hud {
+    width:max-content !important; max-width:100% !important; min-width:0 !important;
+    margin:0 !important; padding:4px 7px !important; border:1px solid #ffffff55 !important;
+    border-radius:8px !important; background:rgba(13,25,38,.84) !important;
+    box-shadow:0 2px 8px #0006 !important; transform:none !important;
+  }
+  #top-hud #vitals-hud { display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:9px !important; }
+  #top-hud #vitals-hud .health-row,#top-hud #vitals-hud .hunger-row { display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:center !important; gap:1px !important; white-space:nowrap !important; }
+  #top-hud #vitals-hud .stat-heart,#top-hud #vitals-hud .stat-food { font-size:clamp(9px,2.1vw,13px) !important; line-height:1 !important; }
+  #top-hud #clock-hud { order:0 !important; font-size:clamp(9px,2.1vw,12px) !important; line-height:1.25 !important; }
+  #top-hud #vitals-hud { order:1 !important; }
+}
+@media (max-width:390px) {
+  #top-hud { width:min(185px,48vw) !important; }
+  #top-hud #clock-hud,#top-hud #vitals-hud { padding:3px 5px !important; }
+  #top-hud #vitals-hud { gap:6px !important; }
+}

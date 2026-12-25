@@ -391,7 +391,3 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface #city-factory-button { pointer-events:auto !important; touch-action:manipulation !important; -webkit-tap-highlight-color:transparent; }
 #city-interface #factory-game-start,
 #city-interface #factory-pressure-stop { min-height:44px; position:relative; z-index:12; }
-#city-interface #city-factory-game { position:fixed !important; inset:0 !important; z-index:2147483000 !important; pointer-events:auto !important; display:flex; align-items:center; justify-content:center; }
-#city-interface #city-factory-game[hidden] { display:none !important; }
-#city-interface #city-factory-game .city-skill-card { position:relative; z-index:1; pointer-events:auto !important; max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; }
-#city-interface #city-factory-game button { pointer-events:auto !important; position:relative; z-index:2; }

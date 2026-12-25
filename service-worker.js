@@ -1,11 +1,11 @@
 "use strict";
 const CACHE_PREFIX = "minecraft2d-static-";
-const CACHE_NAME = CACHE_PREFIX + "v43";
+const CACHE_NAME = CACHE_PREFIX + "v44";
 const CORE_ASSETS = [
   "./", "./index.html", "./style.css", "./city.css", "./world.js",
   "./survival.js", "./community.js", "./script.js", "./city.js",
   "./feedback.js", "./manifest.webmanifest", "./pwa.js", "./fonts/NotoSansArabic-Regular.ttf", "./fonts/NotoSansArabic-Bold.ttf",
-  "./icons/icon-192.png", "./icons/icon-512.png", "./guide/step-1.svg", "./guide/step-2.svg", "./guide/step-3.svg", "./guide/step-4.svg", "./guide/step-5.svg", "./guide/step-6.svg"
+  "./icons/icon-192.png", "./icons/icon-512.png", "./guide/step-1.svg", "./guide/step-2.svg", "./guide/step-3.svg", "./guide/step-4.svg", "./guide/step-5.svg", "./guide/step-6.svg", "./guide/city-guide-1.svg", "./guide/city-guide-2.svg", "./guide/city-guide-3.svg", "./guide/city-guide-4.svg", "./guide/city-guide-5.svg", "./guide/city-guide-6.svg"
 ];
 
 self.addEventListener("install", event => {

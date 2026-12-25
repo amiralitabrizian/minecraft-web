@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260"><rect width="640" height="260" rx="22" fill="#b9e3f2"/><rect y="196" width="640" height="64" fill="#765039"/><rect y="182" width="640" height="16" fill="#69a84f"/><g transform="translate(248 92)"><rect width="144" height="88" rx="5" fill="#9b6339" stroke="#53341f" stroke-width="6"/><path d="M0 24h144M48 0v88M96 0v88" stroke="#d3a16a" stroke-width="8"/><rect x="48" y="26" width="48" height="36" fill="#5b391f" stroke="#e3b77c" stroke-width="5"/><path d="M-10 -8h164" stroke="#53341f" stroke-width="10"/></g><path d="M320 48v30m-12-12 12 12 12-12" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="320" y="238" text-anchor="middle" font-family="Tahoma" font-size="18" font-weight="bold" fill="#24384a">۴ چوب را به میز کار تبدیل کن</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 250" role="img" aria-label="میز کار">
+ <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#234b5b"/><stop offset="1" stop-color="#102333"/></linearGradient></defs>
+ <rect width="280" height="250" rx="22" fill="url(#bg)"/><circle cx="225" cy="48" r="22" fill="#b9e58d" opacity=".22"/>
+ <g stroke="#183647" stroke-width="5" stroke-linejoin="round"><rect x="75" y="125" width="130" height="75" rx="8" fill="#9b653d"/><path d="M75 125l65-45 65 45" fill="#c38a55"/><path d="M140 80v120" stroke="#6b422d" stroke-width="8"/></g>
+ <path d="M24 226h232" stroke="#8acb86" stroke-width="5" stroke-linecap="round"/>
+ </svg>
