@@ -283,3 +283,12 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface button { -webkit-tap-highlight-color:transparent; }
 #city-interface .city-actions > .city-primary-action { text-shadow:0 1px 2px #00131e88; }
 #city-interface .city-metric { overflow:hidden; }
+
+
+/* City update: clear opening choice cards and explicit hidden-state handling. */
+#city-interface [hidden] { display:none !important; }
+.city-opening-decisions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.city-opening-decisions button{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-height:76px;padding:10px;border:1px solid #9bb9c8;border-radius:12px;background:#eef6f5;color:#183747;font:700 13px NotoGame,Tahoma;cursor:pointer}
+.city-opening-decisions button small{font-size:10px;font-weight:500;line-height:1.5}
+.city-opening-decisions button.selected,.city-opening-decisions button[aria-pressed="true"]{border:2px solid #3b9a65;background:#dff5e5;box-shadow:0 0 0 2px #3b9a6522}
+@media(max-width:620px){.city-opening-decisions{grid-template-columns:1fr}.city-opening-decisions button{min-height:54px}}

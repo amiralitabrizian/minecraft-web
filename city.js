@@ -9,7 +9,7 @@
   const $ = (id) => document.getElementById(id);
   const city = {
     active: false, paused: false, x: 150, y: 0, vx: 0, vy: 0, zoom:1, plantingMode:false,
-    level: 1, xp: 0, xpTotal: 0, buildingSequence: 0, claimedLevelRewards: [], claimedMissions:{}, buildings: [], unlockedDistricts: ["residential"], event:null, factoryStates:{}, factoryMissions:{}, factoryMini:null, trashMini:null, trashSortCount:0,
+    initialDecision:"traffic", level: 1, xp: 0, xpTotal: 0, buildingSequence: 0, claimedLevelRewards: [], claimedMissions:{}, buildings: [], unlockedDistricts: ["residential"], event:null, factoryStates:{}, factoryMissions:{}, factoryMini:null, trashMini:null, trashSortCount:0,
     completedObjectives: {}, event: null, eventClock: 0, citizenMood: [],
     onGround: false, camera: 0, air: 58, citizenHealth: 68, happiness: 55,
     budget: 100, factoryOn: true, factoryCount: 5, factoryFault:false, plantedTrees: 0, plantedTreePositions: [], stationBuilt: false, stationX: 0, focusEffect: null,
@@ -85,7 +85,7 @@
       </div>
     </section>
     <section id="city-pre-quiz" class="city-report city-quiz-overlay" hidden aria-label="آزمون پیش از بازی">
-      <div class="city-report-card"><h2>آزمون کوتاه پیش از بازی</h2><p>به شش پرسش دشوارتر پاسخ بده؛ بعد رویداد شهر آغاز می‌شود.</p><div id="city-pre-quiz-questions"></div><button id="city-pre-quiz-submit" type="button">ثبت پاسخ‌ها و شروع رویداد</button><p id="city-pre-quiz-result" aria-live="polite"></p></div>
+      <div class="city-report-card"><h2>🚦 وضعیت اضطراری شهر: افزایش ناگهانی ترافیک</h2><p>صبح امروز رفت‌وآمد خودروها افزایش یافته است. دود اگزوز و فعالیت کارخانه‌ها کیفیت هوای شهر را تهدید می‌کند. باید پیش از گسترش بحران، اولویت مدیریتت را انتخاب کنی.</p><div class="city-opening-decisions" role="group" aria-label="انتخاب اولویت مدیریت شهر"><button type="button" data-city-decision="traffic" aria-pressed="true">🚦 کنترل ترافیک <small>ورود خودروهای کمتر در آغاز</small></button><button type="button" data-city-decision="green" aria-pressed="false">🌳 توسعه فضای سبز <small>بهبود اولیه هوا با هزینه بودجه</small></button><button type="button" data-city-decision="economy" aria-pressed="false">🏭 حفظ فعالیت اقتصادی <small>ورود خودروهای بیشتر و بودجه بیشتر</small></button></div><p>پس از انتخاب اولویت، به شش پرسش پاسخ بده تا رویداد واقعی در شهر اجرا شود.</p><div id="city-pre-quiz-questions"></div><button id="city-pre-quiz-submit" type="button">ثبت پاسخ‌ها و شروع رویداد</button><p id="city-pre-quiz-result" aria-live="polite"></p></div>
     </section>
     <section id="city-guide-overlay" class="city-guide-overlay" hidden aria-label="آموزش نفس شهر">
       <div class="city-guide-card" role="dialog" aria-modal="true" aria-labelledby="city-guide-title">
@@ -940,7 +940,17 @@
     $("city-air-bar").style.width = `${city.air}%`;
     $("city-health-bar").style.width = `${city.citizenHealth}%`;
     if($("city-happiness-bar"))$("city-happiness-bar").style.width=`${city.happiness}%`;
-    $("city-air-bar").style.background = city.air < 40 ? "#ef7770" : city.air < 65 ? "#e9bd65" : "#8ed66e";
+    const airBar=$("city-air-bar"), airMetric=$("city-air");
+    airBar.style.background = city.air < 30 ? "#e85b58" : city.air < 50 ? "#ed8b58" : city.air < 70 ? "#e9bd65" : "#8ed66e";
+    airBar.setAttribute("aria-label",`کیفیت هوا ${Math.round(city.air)} از ۱۰۰`);
+    if(airMetric)airMetric.title=city.air<30?"بسیار ناسالم":city.air<50?"ناسالم":city.air<70?"متوسط":"پاک";
+    const factoryButton=$("city-factory-button");
+    if(factoryButton){
+      const nearFactory=FACTORY_LOCATIONS.some(x=>Math.abs(city.x-x)<235);
+      factoryButton.hidden=!nearFactory;
+      factoryButton.setAttribute("aria-hidden",String(!nearFactory));
+      if(nearFactory)factoryButton.title="مدیریت کارخانهٔ نزدیک";
+    }
     $("city-health-bar").style.background = city.citizenHealth < 40 ? "#ef7770" : "#8ed66e";
     {const treeLabel=$("city-tree-button").querySelector(".city-action-copy b");if(treeLabel)treeLabel.textContent=`کاشت درخت · ${fa(city.plantedTrees)} عدد`;else $("city-tree-button").textContent = `کاشت درخت (۲۰ سکه) · ${fa(city.plantedTrees)} کاشته‌شده`; }
     {const stationLabel=$("city-station-button").querySelector(".city-action-copy b");if(stationLabel)stationLabel.textContent=city.stationBuilt?"ایستگاه ساخته شد ✓":"حمل‌ونقل عمومی";else $("city-station-button").textContent = city.stationBuilt ? "ایستگاه حمل‌ونقل ساخته شد ✓" : "ساخت ایستگاه حمل‌ونقل (۴۰ سکه)";}
@@ -1289,7 +1299,10 @@
     if(!city.scenarioBaseline)city.scenarioBaseline=snapshotCity();
     showContextGuide("راهنمای رویداد ترافیک","برای کاهش آلودگی، کارخانه را خاموش کن، درخت بکار و ایستگاه حمل‌ونقل بساز.");
     const colors=["#d95f54","#4b83b7","#e0b34e"];
-    const newCars=city.stationBuilt?2:Math.min(3,18-city.trafficAdded);
+    let newCars=city.stationBuilt?2:Math.min(3,18-city.trafficAdded);
+    if(city.initialDecision==="traffic")newCars=Math.max(1,newCars-1);
+    if(city.initialDecision==="economy"){newCars=Math.min(18-city.trafficAdded,newCars+2);city.budget+=12;city.coinsEarned+=12;}
+    if(city.initialDecision==="green"){city.air=clamp(city.air+5,0,100);city.budget=Math.max(0,city.budget-10);}
     for(let i=0;i<newCars;i++){
       const lane=i%2, direction=lane===0?1:-1;
       const laneCars=city.cars.filter(c=>c.lane===lane);
@@ -1770,19 +1783,17 @@
     // ابرها با باد حرکت می‌کنند و در شب و هوای ابری روشنایی متناسب دارند.
     const cloudAlpha=(city.weather==="ابری"?.92:.72)*(.45+phaseInfo.light*.55);
     for(let i=0;i<6;i++){const drift=city.elapsed*city.windSpeed*.22*city.windDirection;const x=((i*310+drift-cam*.22)%(w+220)+w+220)%(w+220)-90;const y=65+(i%3)*38;ctx.globalAlpha=cloudAlpha;ctx.fillStyle=city.weather==="ابری"?"#cbd8df":"#ffffff";ctx.beginPath();ctx.ellipse(x,y+8,31,12,0,0,Math.PI*2);ctx.ellipse(x-17,y+5,18,12,0,0,Math.PI*2);ctx.ellipse(x+13,y,22,17,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
-    // خط آسمان چندلایه با خانه، برج، اداره و مغازه؛ پارالاکس عمق شهر را می‌سازد.
+    // پس‌زمینهٔ دوردست طبیعی: تپه‌های لایه‌ای به‌جای ردیف خانه‌های تکراری.
     for(let layer=0;layer<3;layer++){
-      const parallax=[.18,.30,.43][layer],step=[142,188,238][layer];
-      for(let i=-2;i<Math.ceil(w/step)+3;i++){
-        const world=i*step+layer*57, sx=((world-cam*parallax)%(w+step*3)+w+step*3)%(w+step*3)-step;
-        const seed=(i*17+layer*31+900)%97,bh=[48,78,112][layer]+seed%[35,58,82][layer],bw=step-22;
-        const palette=["#91aeb4","#718f9c","#587887"];ctx.fillStyle=palette[layer];ctx.fillRect(sx,g-bh-20,bw,bh);
-        ctx.fillStyle=layer===2?"#425f70":"#c4d2cc";ctx.fillRect(sx+4,g-bh-24,bw-8,5);
-        if(seed%4===0){ctx.fillStyle="#526c79";ctx.fillRect(sx+bw*.36,g-bh-34,bw*.28,12);}
-        const cols=Math.max(2,Math.floor((bw-16)/17)),rows=Math.max(2,Math.floor((bh-18)/20));
-        for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const wx=sx+8+c*17,wy=g-bh+10+r*20;ctx.fillStyle=(phaseInfo.key==="night"||phaseInfo.key==="twilight")&&((seed+c*3+r*5)%4===0)?"#ffe39a":"#d5e9e5";ctx.fillRect(wx,wy,8,10);ctx.fillStyle="#ffffff35";ctx.fillRect(wx+1,wy+1,2,3);}
-        if(seed%5===0){ctx.fillStyle="#b6c8c8";ctx.fillRect(sx+bw*.5-2,g-bh-42,4,18);}
+      const parallax=[.12,.20,.29][layer],base=g-[22,8,-8][layer];
+      ctx.fillStyle=["#8ebcaa","#6f9f83","#56846d"][layer];
+      ctx.beginPath();ctx.moveTo(0,g);
+      for(let x=-30;x<=w+40;x+=12){
+        const wave=Math.sin((x+cam*parallax+layer*91)/105)*[18,25,31][layer]
+          +Math.sin((x+cam*parallax)/47)*[5,7,9][layer];
+        ctx.lineTo(x,base-wave);
       }
+      ctx.lineTo(w,g);ctx.closePath();ctx.fill();
     }
     // فضای سبز و پیاده‌رو
     rect(0,g,w,h-g,"#79b96b");rect(0,g,w,12,"#4d8b51");rect(0,g+12,w,32,"#d6d4c5");
@@ -1864,11 +1875,29 @@
     }
     // اعلان تعاملی بالای نزدیک‌ترین زباله
     const trashNear=nearestTrashIndex();if(trashNear>=0){const tx=city.trashPositions[trashNear]-cam;if(tx>-30&&tx<w+30){ctx.fillStyle="#102333eF";ctx.fillRect(tx-76,g+64,152,24);ctx.fillStyle="#fff";ctx.font="bold 11px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(window.matchMedia("(pointer: coarse)").matches?"دکمهٔ جمع‌آوری را بزن":"E · جمع‌آوری زباله",tx,g+81);}}
+    // پیش‌نمایش نزدیک‌ترین محل معتبر برای کاشت؛ تأیید نهایی با لمس/کلیک انجام می‌شود.
+    if(city.plantingMode){
+      let candidate=null;
+      for(let d=0;d<=840;d+=70){
+        for(const x of d===0?[Math.round(city.x/70)*70]:[Math.round((city.x+d)/70)*70,Math.round((city.x-d)/70)*70]){
+          if(canPlantTreeAt(x)&&!(city.plantedTreePositions||[]).some(old=>Math.abs(old-x)<110)){candidate=x;break;}
+        }
+        if(candidate!==null)break;
+      }
+      if(candidate!==null){
+        const sx=candidate-cam;
+        ctx.strokeStyle="#baff83";ctx.lineWidth=3;ctx.setLineDash([5,4]);
+        ctx.strokeRect(sx-28,g-38,56,40);ctx.setLineDash([]);
+        ctx.fillStyle="#143b2b";ctx.fillRect(Math.max(6,Math.min(w-170,sx-80)),g-72,160,24);
+        ctx.fillStyle="#fff";ctx.font="bold 11px NotoGame,Tahoma";ctx.textAlign="center";
+        ctx.fillText("محل پیشنهادی کاشت",Math.max(6,Math.min(w-170,sx-80))+80,g-56);
+      }
+    }
     // شخصیت بازیکن
     const px=city.x-cam,py=city.y;
     drawPlayer(px,py);
     // نشانگر نزدیک کارخانه
-    if(Math.abs(city.x-1530)<210){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ شاخص‌ها را مدیریت کن",w/2,g-206);}
+    if(FACTORY_LOCATIONS.some(fx=>Math.abs(city.x-fx)<235)){ctx.fillStyle="#102333dd";ctx.fillRect(w/2-120,g-225,240,28);ctx.fillStyle="#fff";ctx.font="12px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText("کارخانه در نزدیکی توست؛ ابزار مدیریت را باز کن",w/2,g-206);}
     // لایهٔ نور شب پس از رسم شهر اعمال می‌شود تا تمام ساختمان‌ها و خیابان واقعاً تاریک شوند.
     if(phaseInfo.light<.98){ctx.fillStyle=`rgba(8,15,38,${(1-phaseInfo.light)*.36})`;ctx.fillRect(0,0,w,h);}
     if(phaseInfo.key==="night"||phaseInfo.key==="twilight"){
@@ -1912,48 +1941,38 @@
     if(city.keys.ArrowLeft||city.keys.KeyA)city.vx=-speed;
     if(city.keys.ArrowRight||city.keys.KeyD)city.vx=speed;
     city.x=clamp(city.x+city.vx*dt,70,11920);
+    const factoryControl=$("city-factory-button");
+    if(factoryControl){
+      const nearFactory=FACTORY_LOCATIONS.some(fx=>Math.abs(city.x-fx)<235);
+      if(factoryControl.hidden===nearFactory)factoryControl.hidden=!nearFactory;
+    }
     if((city.keys.Space||city.keys.ArrowUp||city.keys.KeyW)&&city.onGround){city.vy=-470;city.onGround=false;}
     city.vy+=1300*dt;city.y+=city.vy*dt;
     const floor=city.ground+42-63;if(city.y>=floor){city.y=floor;city.vy=0;city.onGround=true;}
     city.camera=clamp(city.x-city.width/(2*(city.zoom||1)),0,12000-city.width/(city.zoom||1));
     const collectControl=$("city-collect-button");if(collectControl){const ready=nearestTrashIndex()>=0;collectControl.disabled=!ready;collectControl.textContent=ready?"🗑 جمع‌آوری زباله":"زباله‌ای نزدیک نیست";collectControl.classList.toggle("city-collect-ready",ready);}
 
-    // حرکت ایمن خودروها: دو خط یک‌طرفهٔ مخالف، فاصلهٔ حداقل ۱۲۲ پیکسل.
-    const roadStart=95,roadEnd=8905,minGap=140;
-    const signalPhase=city.elapsed%18;
-    const signalRed=signalPhase<8;
-    const signalYellow=signalPhase>=15;
-    for(const car of city.cars){
-      const signals=[1200,3000,4400];
-      const approaching=signals.some(stopLine=>car.direction>0
-        ? (car.x<stopLine&&car.x>stopLine-150)
-        : (car.x>stopLine&&car.x<stopLine+150));
-      car.speed = (signalRed || signalYellow) && approaching ? 0 : car.direction*82;
-      car.x+=car.speed*dt;
-    }
+    // حرکت خودروها با شتاب نرم، چراغ راهنمایی و دنبال‌کردن خودروی جلویی.
+    const roadStart=95,roadEnd=8905,minGap=142,signalPhase=city.elapsed%18;
+    const signalRed=signalPhase<8,signalYellow=signalPhase>=15;
     for(let lane=0;lane<2;lane++){
-      const group=city.cars.filter(car=>car.lane===lane);
-      if(lane===0){
-        group.sort((a,b)=>b.x-a.x); // جلویی در سمت راست
-        for(let i=0;i<group.length;i++){
-          const car=group[i];
-          if(i===0)car.x=Math.min(car.x,roadEnd);
-          else car.x=Math.min(car.x,group[i-1].x-minGap);
+      const group=city.cars.filter(car=>car.lane===lane).sort((a,b)=>lane===0?b.x-a.x:a.x-b.x);
+      let leader=null;
+      for(const car of group){
+        const stopLines=[1200,3000,4400];
+        const atRed=stopLines.some(line=>(signalRed||signalYellow) && (car.direction>0
+          ? car.x<line && car.x>line-165 : car.x>line && car.x<line+165));
+        let target=atRed?0:82;
+        if(leader){
+          const gap=lane===0?leader.x-car.x:car.x-leader.x;
+          const safeSpeed=clamp((gap-minGap)*1.45,0,82);
+          target=Math.min(target,safeSpeed);
         }
-      }else{
-        group.sort((a,b)=>a.x-b.x); // جلویی در سمت چپ
-        for(let i=0;i<group.length;i++){
-          const car=group[i];
-          if(i===0)car.x=Math.max(car.x,roadStart);
-          else car.x=Math.max(car.x,group[i-1].x+minGap);
-        }
-      }
-      // سرعت خودروهای عقب با نزدیک‌شدن به جلویی کم می‌شود؛ برخورد رخ نمی‌دهد.
-      for(let i=1;i<group.length;i++){
-        const leader=group[i-1],follower=group[i];
-        const gap=lane===0?leader.x-follower.x:follower.x-leader.x;
-        if(gap<minGap+28)follower.speed=lane===0?Math.min(follower.speed,leader.speed):Math.max(follower.speed,leader.speed);
-        else follower.speed=lane===0?Math.max(follower.speed,76):Math.min(follower.speed,-76);
+        car.speed+=(car.direction*target-car.speed)*Math.min(1,dt*4.5);
+        car.x+=car.speed*dt;
+        if(lane===0)car.x=Math.min(roadEnd,car.x);
+        else car.x=Math.max(roadStart,car.x);
+        leader=car;
       }
     }
 
@@ -1979,6 +1998,15 @@
     // تولید ذرات دود فقط هنگام روشن بودن کارخانه؛ ذرات قبلی با باد جابه‌جا و محو می‌شوند.
     // دود واقعیِ ذره‌ای: هر دودکش منبع مستقل دارد؛ نرخ و تیرگی بر پایهٔ آلودگی است.
     const pollution=100-city.air;
+    city.carSmokeClock=(city.carSmokeClock||0)+dt;
+    if(city.carSmokeClock>=.22){
+      city.carSmokeClock=0;
+      for(const car of city.cars){
+        if(Math.abs(car.speed||0)<8)continue;
+        city.smokeParticles.push({factoryX:null,x:car.x-(car.direction||1)*48,y:city.ground+27,vx:-(car.direction||1)*12,vy:-9,life:1.15,max:1.15,r:3.5,alpha:.22,tone:112});
+      }
+    }
+    if(city.smokeParticles.length>220)city.smokeParticles.splice(0,city.smokeParticles.length-220);
     const activeFactorySources=FACTORY_LOCATIONS.filter(x=>city.factoryStates?.[String(x)]!==false);const activeFactoryCount=activeFactorySources.length;const smokeRate=activeFactoryCount?activeFactoryCount/3*(.45+pollution/100*5.2)*(1-city.factoryFilterLevel*.22)*(city.factoryFault?1.55:1):0;
     city.smokeEmitClock=(city.smokeEmitClock||0)+dt*smokeRate;
     const chimneys=FACTORY_LOCATIONS.flatMap(fx=>[{x:fx+43,y:city.ground-194},{x:fx+160,y:city.ground-222}]);
@@ -1996,10 +2024,12 @@
     // آلودگی کارخانه و ترافیک به‌صورت تدریجی بر کیفیت هوا اثر می‌گذارند.
     if(activeFactoryCount)city.air=clamp(city.air-(activeFactoryCount*.105)*(1-city.factoryFilterLevel*.24)*dt,0,100);
     else city.air=clamp(city.air+.015*dt,0,100);
-    const baselineCars=city.stationBuilt?4:8;const extraTraffic=Math.max(0,city.cars.filter(c=>c.active!==false).length-baselineCars);
-    const litterLoad=Math.max(0,city.trashPositions.length-city.trashCollected);city.air=clamp(city.air-Math.max(0,litterLoad-35)*.0018*dt,0,100);
-    const trafficEmission=city.cars.reduce((sum,c)=>sum+(c.active===false?0:(Math.abs(c.speed||82)>5?1:.25)),0);
-    city.air=clamp(city.air-Math.max(0,trafficEmission-baselineCars)*.045*dt,0,100);
+    const activeCars=city.cars.filter(c=>c.active!==false);
+    const trafficEmission=activeCars.reduce((sum,c)=>sum+(Math.abs(c.speed||0)>5?1:.35),0);
+    const litterLoad=Math.max(0,city.trashPositions.length-city.trashCollected);
+    city.air=clamp(city.air-Math.max(0,litterLoad-35)*.0018*dt,0,100);
+    // هر خودروی فعال سهم واقعی در انتشار دارد؛ ایستادن خودرو نیز موتور درجا محسوب می‌شود.
+    city.air=clamp(city.air-trafficEmission*.018*dt,0,100);
     if(city.plantedTrees>0)city.air=clamp(city.air+Math.min(.18,city.plantedTrees*.012)*dt,0,100);
     if(city.weather==="بارانی")city.air=clamp(city.air+.12*dt,0,100);
     if(city.weather==="طوفانی")city.air=clamp(city.air+.05*dt,0,100);
@@ -2146,6 +2176,14 @@
     showCityNotice(`♻️ فیلتر دود به سطح ${fa(city.factoryFilterLevel)} ارتقا یافت؛ آلایندگی کمتر شد.`,`good`);saveCity();updateMetrics();render();
   });
   $("city-factory-button").addEventListener("click",()=>{const nearest=FACTORY_LOCATIONS.slice().sort((a,b)=>Math.abs(a-city.x)-Math.abs(b-city.x))[0];openFactoryPanel(nearest);});
+  $("city-pre-quiz").addEventListener("click",e=>{
+    const button=e.target.closest("[data-city-decision]");
+    if(!button)return;
+    city.initialDecision=button.dataset.cityDecision;
+    $("city-pre-quiz").querySelectorAll("[data-city-decision]").forEach(b=>{
+      const selected=b===button;b.setAttribute("aria-pressed",String(selected));b.classList.toggle("selected",selected);
+    });
+  });
   $("city-pre-quiz-submit").addEventListener("click",()=>{
     const result=gradeQuiz("city-pre-quiz-questions");
     if(result.answered<result.total){$("city-pre-quiz-result").textContent="لطفاً به هر شش پرسش پاسخ بده.";return;}
@@ -2188,6 +2226,7 @@
   function plantTreeAt(worldX,worldY){
     if(!city.plantingMode)return false;
     const x=Math.round(worldX/70)*70;
+    if(Math.abs(x-city.x)>420){setMessage("محل کاشت باید نزدیک بازیکن باشد؛ کمی جلوتر برو و دوباره انتخاب کن.");return true;}
     if(worldY<city.ground-18||worldY>city.ground+48){setMessage("برای کاشت، زمین سبز کنار پیاده‌رو را انتخاب کن.");return true;}
     if(city.budget<20){city.plantingMode=false;setMessage("سکهٔ کافی برای کاشت درخت نداری.");return true;}
     if(!canPlantTreeAt(x)||city.plantedTreePositions.some(old=>Math.abs(old-x)<110)){
@@ -2240,7 +2279,10 @@
     const trashIdx=city.trashPositions.findIndex((tx,i)=>!city.trashCollectedFlags?.[i]&&Math.abs(tx-wx)<28&&worldY>city.ground-5);
     if(trashIdx>=0){city.x=city.trashPositions[trashIdx];collectTrash();return;}
     const factory=FACTORY_LOCATIONS.find(x=>Math.abs(x-wx)<125&&worldY<city.ground-15);
-    if(factory!==undefined)openFactoryPanel(factory);else inspectBuilding(wx);
+    if(factory!==undefined){
+      if(Math.abs(city.x-factory)<235)openFactoryPanel(factory);
+      else setMessage("برای مدیریت کارخانه باید به آن نزدیک شوی.");
+    }else inspectBuilding(wx);
   });
   canvas.addEventListener("wheel",e=>{if(city.active)e.preventDefault();},{passive:false});
   window.addEventListener("resize",()=>{if(city.active)resize();});
