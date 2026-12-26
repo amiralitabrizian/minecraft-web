@@ -37,7 +37,7 @@
     <div class="city-topbar">
       <div class="city-brand"><strong>نَفَسِ شهر</strong><small>شهر سالم، زندگی بهتر</small></div>
       <div class="city-metrics" aria-live="polite">
-        <div class="city-metric"><span>🍃 کیفیت هوا</span><strong id="city-air">۷۰ / ۱۰۰</strong><i><b id="city-air-bar"></b></i></div>
+        <div class="city-metric"><span>🍃 کیفیت هوا</span><strong id="city-air">متوسط</strong><i><b id="city-air-bar"></b></i></div>
         <div class="city-metric"><span>♥ سلامت شهروندان</span><strong id="city-health">۶۸ / ۱۰۰</strong><i><b id="city-health-bar"></b></i></div>
         <div class="city-metric"><span>😊 رضایت مردم</span><strong id="city-happiness">۵۵٪</strong><i><b id="city-happiness-bar"></b></i></div>
         <div class="city-metric"><span>🚗 ترافیک</span><strong id="city-traffic">۶ خودرو</strong></div>
@@ -1028,7 +1028,12 @@
     const airBar=$("city-air-bar"), airMetric=$("city-air");
     airBar.style.background = city.air < 30 ? "#e85b58" : city.air < 50 ? "#ed8b58" : city.air < 70 ? "#e9bd65" : "#8ed66e";
     airBar.setAttribute("aria-label",`کیفیت هوا ${Math.round(city.air)} از ۱۰۰`);
-    if(airMetric)airMetric.title=city.air<30?"بسیار ناسالم":city.air<50?"ناسالم":city.air<70?"متوسط":"پاک";
+    if(airMetric){
+      const airLabel=city.air<20?"بسیار ناسالم":city.air<40?"ناسالم":city.air<60?"آلوده":city.air<80?"قابل‌قبول":"پاک";
+      airMetric.textContent=airLabel;
+      airMetric.title=`وضعیت هوا: ${airLabel}`;
+      airMetric.setAttribute("aria-label",`وضعیت کیفیت هوا: ${airLabel}`);
+    }
     const factoryButton=$("city-factory-button");
     if(factoryButton){
       const nearFactory=FACTORY_LOCATIONS.some(x=>Math.abs(city.x-x)<235);
@@ -1777,7 +1782,10 @@
           if(candidate>=WORLD_GRID.minX&&candidate<=WORLD_GRID.maxX&&canPlaceBuildingAt(candidate,width)){replacement=candidate;break;}
         }
       }
-      if(replacement!==null){building.x=replacement;city.buildings.push(building);}else{city.buildings.push(building);}
+      if(replacement!==null){building.x=replacement;city.buildings.push(building);}else{
+        // Never restore a building at an occupied footprint: prevent saved-city overlaps.
+        continue;
+      }
     }
   }
   function buildCity(id){
@@ -2254,6 +2262,38 @@
   $('city-factory-game').addEventListener('click',e=>{const c=e.target.closest('[data-circuit]');if(c)circuitPick(Number(c.dataset.circuit));const v=e.target.closest('[data-valve]');if(v)valvePick(Number(v.dataset.valve));if(e.target.closest('[data-skill-close]')){if(city.factoryMini?.pressureFrame)cancelAnimationFrame(city.factoryMini.pressureFrame);if(city.factoryMini?.timer)clearInterval(city.factoryMini.timer);$('city-factory-game').hidden=true;city.factoryMini=null;}});
   $('factory-pressure-stop').addEventListener('click',stopPressure);
   $('city-trash-game').addEventListener('click',e=>{const b=e.target.closest('[data-bin]');if(b&&city.trashMini)finishTrashSort(b.dataset.bin);if(e.target.closest('[data-trash-close]')){$('city-trash-game').hidden=true;city.trashMini=null;}});
+
+  style.textContent += `
+    /* Final compact tools popover: anchored at the top, never clipped below the screen. */
+    #city-interface #city-actions-toggle{
+      display:block!important;position:absolute!important;top:104px!important;right:12px!important;left:auto!important;
+      z-index:90!important;min-height:38px!important;padding:8px 13px!important;
+      border:1px solid #ffffff55!important;border-radius:12px!important;
+      background:linear-gradient(135deg,#174e5a,#123344)!important;color:#fff!important;
+      font:700 12px Tahoma,Arial,sans-serif!important;box-shadow:0 4px 14px #0007!important;
+    }
+    #city-interface #city-actions{
+      display:none!important;position:absolute!important;top:148px!important;right:12px!important;left:auto!important;
+      bottom:auto!important;transform:none!important;width:min(390px,calc(100% - 24px))!important;
+      max-width:390px!important;max-height:min(62vh,460px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+      z-index:89!important;padding:10px!important;border-radius:15px!important;
+      background:rgba(7,25,36,.97)!important;box-shadow:0 10px 28px #0009!important;
+      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+    }
+    #city-interface #city-actions.city-actions-open{display:grid!important}
+    #city-interface #city-actions button{width:100%!important;min-width:0!important;max-width:none!important;min-height:48px!important;font-size:11px!important}
+    #city-interface #city-actions > span{grid-column:1/-1!important;display:block!important}
+    #city-interface .city-metric #city-air{font-size:clamp(10px,1vw,14px)!important}
+    @media(max-width:700px){
+      #city-interface #city-actions-toggle{top:116px!important;right:8px!important}
+      #city-interface #city-actions{top:160px!important;right:8px!important;width:min(330px,calc(100% - 16px))!important;max-height:58vh!important}
+      #city-interface .city-topbar{z-index:50!important}
+    }
+    @media(max-width:420px){
+      #city-interface #city-actions{grid-template-columns:1fr!important;max-height:54vh!important}
+      #city-interface #city-actions > span{display:none!important}
+    }
+  `;
   const actionsToggle=$("city-actions-toggle"), actionsPanel=$("city-actions");
   if(actionsToggle&&actionsPanel){
     actionsToggle.addEventListener("click",()=>{

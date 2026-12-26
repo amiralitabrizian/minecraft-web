@@ -1689,9 +1689,9 @@
         const mx = i * step - offset;
         const peak = 95 + ((i * 47 + layer * 31) % 75);
         ctx.beginPath();
-        ctx.moveTo(mx - step * .62, baseY);
+        ctx.moveTo(mx - step * .78, baseY);
         ctx.lineTo(mx, baseY - peak);
-        ctx.lineTo(mx + step * .58, baseY);
+        ctx.lineTo(mx + step * .78, baseY);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = layer === 0 ? "#e9f5f455" : layer === 1 ? "#d4e6e044" : "#b5d2d044";
