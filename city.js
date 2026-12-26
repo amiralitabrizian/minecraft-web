@@ -221,6 +221,12 @@
         <p id="trash-game-feedback" class="skill-feedback" aria-live="polite">با انتخاب سطل درست، پاکیزگی و XP می‌گیری.</p>
       </div>
     </section>`);
+  panel.insertAdjacentHTML("beforeend", `
+    <div class="city-audio-dock" aria-label="کنترل موسیقی هنگام بازی">
+      <button type="button" id="city-sound-toggle" aria-pressed="true">♫ صدا روشن</button>
+      <label for="city-music-volume">موسیقی <input id="city-music-volume" type="range" min="0" max="100" step="1" value="18"></label>
+    </div>
+  `);
   shell.append(canvas, panel);
 
   const style = document.createElement("style");
@@ -813,7 +819,109 @@
   #city-interface .city-touch{left:86px!important}
 }
 `;
+  /* Final responsive pass: persistent non-scrolling mobile actions, compact laptop HUD, and live air haze. */
+  style.textContent += `
+    #city-interface .city-actions { z-index:120 !important; }
+    #city-interface .city-audio-dock {
+      position:absolute !important; right:14px !important; bottom:94px !important; z-index:130 !important;
+      display:flex !important; align-items:center !important; gap:7px !important; padding:7px 9px !important;
+      border:1px solid #ffffff55 !important; border-radius:12px !important;
+      background:rgba(7,25,37,.88) !important; color:#fff !important; backdrop-filter:blur(8px) !important;
+      box-shadow:0 5px 16px #0005 !important; pointer-events:auto !important;
+    }
+    #city-interface .city-audio-dock button { min-height:32px !important; padding:5px 9px !important; border:1px solid #ffffff45 !important; border-radius:8px !important; background:#28634d !important; color:#fff !important; font-size:10px !important; font-weight:800 !important; }
+    #city-interface .city-audio-dock label { display:flex !important; align-items:center !important; gap:5px !important; font-size:9px !important; white-space:nowrap !important; }
+    #city-interface .city-audio-dock input { width:82px !important; accent-color:#8ed66e !important; }
+    @media (min-width:761px) and (max-width:1350px) {
+      #city-interface .city-topbar { padding:5px 7px !important; gap:5px !important; }
+      #city-interface .city-metric { padding:4px 5px !important; }
+      #city-interface .city-metric span { font-size:9px !important; }
+      #city-interface .city-metric strong { font-size:11px !important; }
+      #city-interface .city-actions { width:min(760px,calc(100% - 24px)) !important; gap:5px !important; padding:5px !important; }
+      #city-interface .city-actions > .city-primary-action { min-height:46px !important; padding:5px 6px !important; }
+      #city-interface .city-action-icon { font-size:20px !important; }
+      #city-interface .city-action-copy b { font-size:9px !important; }
+      #city-interface .city-action-copy small { font-size:8px !important; }
+    }
+    @media (max-width:760px), (hover:none) and (pointer:coarse) {
+      #city-interface .city-actions {
+        position:absolute !important; top:50% !important; bottom:auto !important; left:max(6px,env(safe-area-inset-left)) !important; right:auto !important;
+        transform:translateY(-50%) !important; display:flex !important; flex-direction:column !important; flex-wrap:nowrap !important;
+        align-items:stretch !important; justify-content:center !important; gap:5px !important;
+        width:clamp(104px,25vw,124px) !important; min-width:0 !important; max-width:124px !important;
+        max-height:none !important; height:auto !important; overflow:visible !important; padding:6px !important;
+        border:1px solid #ffffff55 !important; border-radius:13px !important; background:rgba(5,24,36,.88) !important;
+        box-shadow:0 6px 20px #0007 !important; backdrop-filter:blur(7px) !important;
+      }
+      #city-interface .city-actions > .city-primary-action {
+        display:flex !important; flex:0 0 auto !important; flex-direction:row !important; justify-content:flex-start !important;
+        align-items:center !important; gap:5px !important; width:100% !important; min-width:0 !important; max-width:none !important;
+        min-height:43px !important; height:auto !important; padding:5px 6px !important; text-align:right !important;
+        white-space:normal !important; border-radius:9px !important;
+      }
+      #city-interface .city-action-icon { font-size:18px !important; }
+      #city-interface .city-action-copy { display:flex !important; align-items:flex-start !important; min-width:0 !important; gap:1px !important; }
+      #city-interface .city-action-copy b { font-size:9px !important; line-height:1.35 !important; overflow-wrap:anywhere !important; }
+      #city-interface .city-action-copy small { font-size:8px !important; line-height:1.2 !important; }
+      #city-interface .city-advanced-tools { display:block !important; width:100% !important; min-width:0 !important; grid-column:auto !important; }
+      #city-interface .city-advanced-tools summary { min-height:38px !important; height:auto !important; padding:5px !important; font-size:9px !important; }
+      #city-interface .city-advanced-body { right:calc(100% + 8px) !important; left:auto !important; top:50% !important; bottom:auto !important; transform:translateY(-50%) !important; width:min(260px,58vw) !important; max-height:72vh !important; overflow:auto !important; }
+      #city-interface .city-touch { left:132px !important; right:8px !important; bottom:max(7px,env(safe-area-inset-bottom)) !important; z-index:140 !important; }
+      #city-interface .city-audio-dock { right:8px !important; left:auto !important; bottom:94px !important; padding:5px 7px !important; gap:5px !important; }
+      #city-interface .city-audio-dock input { width:62px !important; }
+      #city-interface .city-audio-dock label { font-size:8px !important; }
+      #city-interface .city-progression-toggle { top:calc(82px + env(safe-area-inset-top)) !important; right:8px !important; }
+      #city-interface .city-progression { top:calc(122px + env(safe-area-inset-top)) !important; right:8px !important; left:auto !important; }
+      #city-interface .city-notice { top:calc(82px + env(safe-area-inset-top)) !important; left:138px !important; max-width:calc(100vw - 150px) !important; }
+    }
+    @media (max-width:390px) {
+      #city-interface .city-actions { width:102px !important; padding:4px !important; gap:4px !important; }
+      #city-interface .city-actions > .city-primary-action { min-height:40px !important; padding:4px !important; }
+      #city-interface .city-action-icon { font-size:16px !important; }
+      #city-interface .city-action-copy b { font-size:8px !important; }
+      #city-interface .city-action-copy small { font-size:7px !important; }
+      #city-interface .city-touch { left:112px !important; }
+      #city-interface .city-audio-dock input { width:52px !important; }
+    }
+    @media (max-height:520px) and (orientation:landscape) {
+      #city-interface .city-actions { gap:3px !important; padding:4px !important; }
+      #city-interface .city-actions > .city-primary-action { min-height:35px !important; padding:3px 4px !important; }
+      #city-interface .city-action-icon { font-size:15px !important; }
+      #city-interface .city-action-copy b { font-size:8px !important; }
+      #city-interface .city-action-copy small { display:none !important; }
+      #city-interface .city-audio-dock { bottom:74px !important; }
+      #city-interface .city-touch { bottom:5px !important; }
+    }
+  `;
+
   document.head.appendChild(style);
+
+  const citySoundButton = $("city-sound-toggle");
+  const cityMusicVolume = $("city-music-volume");
+  const sourceSoundButton = document.getElementById("sound-toggle");
+  const sourceMusicVolume = document.getElementById("music-volume");
+  if (citySoundButton && sourceSoundButton) {
+    const refreshCitySound = () => {
+      const enabled = !citySoundButton.dataset.muted || citySoundButton.dataset.muted !== "true";
+      citySoundButton.textContent = enabled ? "♫ صدا روشن" : "♫ صدا خاموش";
+      citySoundButton.setAttribute("aria-pressed", String(enabled));
+    };
+    citySoundButton.dataset.muted = localStorage.getItem("minecraft2d-sound") === "off" ? "true" : "false";
+    refreshCitySound();
+    citySoundButton.addEventListener("click", () => {
+      sourceSoundButton.click();
+      citySoundButton.dataset.muted = localStorage.getItem("minecraft2d-sound") === "off" ? "true" : "false";
+      refreshCitySound();
+    });
+  }
+  if (cityMusicVolume && sourceMusicVolume) {
+    cityMusicVolume.value = sourceMusicVolume.value;
+    cityMusicVolume.addEventListener("input", () => {
+      sourceMusicVolume.value = cityMusicVolume.value;
+      sourceMusicVolume.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    sourceMusicVolume.addEventListener("input", () => { cityMusicVolume.value = sourceMusicVolume.value; });
+  }
 
   const fa = (n) => new Intl.NumberFormat("fa-IR").format(Math.round(n));
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -1768,10 +1876,28 @@
       const alpha=phaseInfo.key==="night"?.9:phaseInfo.key==="twilight"?.42:.18;
       for(let i=0;i<58;i++){const sx=(i*97+23)%Math.max(1,w),sy=15+(i*41)%Math.max(30,g*.55);ctx.fillStyle=`rgba(255,255,225,${alpha*(.65+.35*Math.sin(city.elapsed*2+i))})`;ctx.fillRect(sx,sy,i%7===0?2:1,i%7===0?2:1);}
     }
-    // مه آلودگی: با افت کیفیت هوا، لایهٔ خاکستری به‌آرامی پررنگ‌تر می‌شود.
-    const pollution=clamp((72-city.air)/72,0,1);
-    if(pollution>.02){ctx.fillStyle=`rgba(105,116,119,${pollution*.23})`;ctx.fillRect(0,0,w,h);}
-    if(city.weather==="گردوغبار"){ctx.fillStyle="#c69a5b25";ctx.fillRect(0,0,w,g);}
+    // آسمان و دید افقی با کیفیت واقعی هوای شهر تغییر می‌کند: هوای پاک آبی و شفاف، هوای آلوده خاکستری و مه‌آلود.
+    const pollution=clamp((86-city.air)/86,0,1);
+    if(pollution>.015){
+      ctx.fillStyle=`rgba(91,103,109,${pollution*.34})`;ctx.fillRect(0,0,w,h);
+      const haze=ctx.createLinearGradient(0,g*.24,0,g*1.08);
+      haze.addColorStop(0,`rgba(132,145,145,${pollution*.025})`);
+      haze.addColorStop(.48,`rgba(145,153,151,${pollution*.13})`);
+      haze.addColorStop(1,`rgba(174,177,166,${pollution*.48})`);
+      ctx.fillStyle=haze;ctx.fillRect(0,0,w,g*1.08);
+      // نوارهای مهِ متحرک نزدیک افق، با جهت باد جابه‌جا می‌شوند.
+      ctx.save();ctx.globalAlpha=pollution*.19;
+      for(let i=0;i<5;i++){
+        const drift=city.elapsed*(8+city.windSpeed*.55)*city.windDirection;
+        const x=((i*197+drift-cam*.08)%(w+260)+w+260)%(w+260)-130;
+        const y=g*(.48+i*.075);
+        const mist=ctx.createRadialGradient(x,y,8,x,y,Math.max(90,w*.22));
+        mist.addColorStop(0,"rgba(205,211,205,.38)");mist.addColorStop(1,"rgba(205,211,205,0)");
+        ctx.fillStyle=mist;ctx.fillRect(x-w*.25,y-45,w*.5,100);
+      }
+      ctx.restore();
+    }
+    if(city.weather==="گردوغبار"){ctx.fillStyle=`rgba(198,154,91,${.10+pollution*.13})`;ctx.fillRect(0,0,w,g);}
     if(city.weather==="مه‌آلود"){ctx.fillStyle="rgba(220,232,235,.22)";ctx.fillRect(0,0,w,h);}
     if(city.weather==="بارانی"||city.weather==="طوفانی"){
       ctx.strokeStyle="#b9d9ed88";ctx.lineWidth=1.2;
