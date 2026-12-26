@@ -435,3 +435,127 @@ body.city-mode #block-panel { display:none !important; }
   #city-interface .city-action-copy b { font-size: 8px !important; }
   #city-interface .city-actions-toggle { font-size: 9px !important; }
 }
+
+/* FINAL FIX v2 — force actual visual size reduction on laptop and mobile.
+   This block is intentionally last to override earlier large button rules. */
+#city-interface .city-actions,
+#city-interface .city-actions.city-actions-open {
+  box-sizing: border-box !important;
+  transform-origin: top right !important;
+}
+
+/* Laptop / desktop: shrink the complete action panel, not only its text. */
+@media (min-width: 701px) {
+  #city-interface .city-actions {
+    width: 190px !important;
+    max-width: 190px !important;
+    padding: 6px !important;
+    gap: 4px !important;
+    transform: scale(.78) !important;
+  }
+  #city-interface .city-actions > .city-primary-action,
+  #city-interface .city-actions > button {
+    box-sizing: border-box !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 4px 6px !important;
+    gap: 5px !important;
+    border-radius: 8px !important;
+  }
+  #city-interface .city-action-icon {
+    flex: 0 0 19px !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+  }
+  #city-interface .city-action-copy b {
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+  }
+  #city-interface .city-action-copy small {
+    font-size: 7px !important;
+    line-height: 1.2 !important;
+  }
+  #city-interface .city-actions-toggle {
+    padding: 6px 9px !important;
+    font-size: 10px !important;
+    min-height: 32px !important;
+    transform: scale(.88) !important;
+    transform-origin: right center !important;
+  }
+}
+
+/* Phones/tablets: small vertical action panel at the left-middle. */
+@media (max-width: 700px) {
+  #city-interface .city-actions {
+    position: fixed !important;
+    top: 50% !important;
+    left: max(6px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 132px !important;
+    max-width: 132px !important;
+    max-height: 58vh !important;
+    padding: 5px !important;
+    gap: 4px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    transform: translateY(-50%) scale(.78) !important;
+    transform-origin: left center !important;
+    border-radius: 10px !important;
+    z-index: 2147482000 !important;
+  }
+  #city-interface .city-actions > .city-primary-action,
+  #city-interface .city-actions > button {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    padding: 3px 5px !important;
+    gap: 4px !important;
+    border-radius: 7px !important;
+  }
+  #city-interface .city-action-icon {
+    flex: 0 0 18px !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+  }
+  #city-interface .city-action-copy b {
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+  }
+  #city-interface .city-action-copy small {
+    font-size: 7px !important;
+    line-height: 1.15 !important;
+  }
+  #city-interface .city-actions > span {
+    padding: 3px 4px !important;
+    font-size: 7px !important;
+    line-height: 1.35 !important;
+  }
+  #city-interface .city-actions-toggle {
+    position: fixed !important;
+    top: 50% !important;
+    left: max(6px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: auto !important;
+    padding: 6px 8px !important;
+    min-height: 30px !important;
+    font-size: 9px !important;
+    transform: translateY(-50%) scale(.86) !important;
+    transform-origin: left center !important;
+    z-index: 2147482001 !important;
+  }
+  #city-interface #city-mission-status {
+    top: 12px !important;
+    margin-top: 12px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  #city-interface .city-actions {
+    width: 120px !important;
+    max-width: 120px !important;
+    transform: translateY(-50%) scale(.74) !important;
+  }
+}
