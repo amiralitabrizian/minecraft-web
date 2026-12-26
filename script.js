@@ -31,7 +31,6 @@
   const touchAttackButton = document.getElementById("touch-attack-button");
   const touchEatButton = document.getElementById("touch-eat-button");
   const touchInteractButton = document.getElementById("touch-interact-button");
-  const touchPickupButton = document.getElementById("touch-pickup-button");
   const pauseMenuButton = document.getElementById("pause-menu-button");
   const menuSaveButton = document.getElementById("menu-save-button");
   const menuSaveStatus = document.getElementById("menu-save-status");
@@ -51,83 +50,6 @@
   const { World, BLOCK_SIZE, COLORS, rectanglesOverlap, surfaceY } = window.MinecraftWorld;
   const Systems = window.MinecraftSystems;
   const { TOOL_INFO, RECIPES, ITEM_NAMES, FOOD_VALUES, SMELT_RECIPES, BLOCK_HARDNESS, GameClock, MobSystem, furnaceState, updateFurnace } = Systems;
-  // A persistent landmark that connects the block world to the city module.
-  const CITY_PORTAL_X = 2400;
-  let cityPortalHoldStarted = 0;
-  let cityPortalAutoEntering = false;
-  const CITY_PORTAL_HOLD_MS = 2600;
-  const isTouchPortalDevice = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
-  function isNearCityPortal() {
-    return Math.abs((player?.x || 0) - CITY_PORTAL_X) < 132;
-  }
-  function updateCityPortalAccess() {
-    const button = document.getElementById("menu-city-button");
-    const hint = document.getElementById("city-portal-hint");
-    const near = isNearCityPortal();
-    const mobile = isTouchPortalDevice();
-    if (button) {
-      button.disabled = !near;
-      button.textContent = near ? "🌿 ورود به نفس شهر" : "🌿 نفس شهر 🔒";
-      button.setAttribute("aria-label", near ? "ورود به نفس شهر" : "برای ورود، دروازه را در دنیا پیدا کن");
-    }
-    if (hint) hint.textContent = near
-      ? (mobile ? "داخل دروازه بمان تا انتقال کامل شود…" : "دروازه پیدا شد؛ کلید G را بزن یا وارد شهر شو")
-      : "در دنیا دنبال دروازه بگرد";
-
-    if (!mobile) {
-      cityPortalHoldStarted = 0;
-      cityPortalAutoEntering = false;
-      const oldProgress = document.getElementById("city-portal-hold-progress");
-      if (oldProgress) oldProgress.remove();
-      return;
-    }
-    let progress = document.getElementById("city-portal-hold-progress");
-    if (near && !cityPortalAutoEntering) {
-      if (!progress) {
-        progress = document.createElement("div");
-        progress.id = "city-portal-hold-progress";
-        progress.innerHTML = '<span>برای ورود، داخل دروازه بمان</span><i><b></b></i>';
-        progress.style.cssText = "position:fixed;z-index:9998;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(300px,82vw);padding:12px 16px;border:1px solid #a8ffe1;border-radius:16px;background:#082b32ed;color:#fff;text-align:center;font:700 13px/1.7 Tahoma,Arial,sans-serif;box-shadow:0 8px 30px #0008;pointer-events:none";
-        progress.querySelector("i").style.cssText = "display:block;height:8px;margin-top:7px;border-radius:20px;background:#ffffff35;overflow:hidden";
-        progress.querySelector("b").style.cssText = "display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#65e6a0,#a6f3e8);transition:width .08s linear";
-        document.body.appendChild(progress);
-      }
-      if (!cityPortalHoldStarted) cityPortalHoldStarted = performance.now();
-      const ratio = Math.min(1, (performance.now() - cityPortalHoldStarted) / CITY_PORTAL_HOLD_MS);
-      progress.querySelector("b").style.width = `${ratio * 100}%`;
-      if (ratio >= 1) {
-        cityPortalAutoEntering = true;
-        progress.querySelector("span").textContent = "در حال انتقال به نفس شهر…";
-        enterCityFromPortal();
-      }
-    } else {
-      cityPortalHoldStarted = 0;
-      if (progress) progress.remove();
-    }
-  }
-  function enterCityFromPortal() {
-    if (!isNearCityPortal()) return false;
-    const cityButton = document.getElementById("menu-city-button");
-    if (cityButton) {
-      Sound.unlock();
-      let veil = document.getElementById("city-portal-transition");
-      if (!veil) {
-        veil = document.createElement("div");
-        veil.id = "city-portal-transition";
-        veil.setAttribute("aria-hidden", "true");
-        veil.style.cssText = "position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;background:radial-gradient(circle at center,#8affd8 0%,#167e83 38%,#071b2b 100%);transition:opacity .42s ease";
-        document.body.appendChild(veil);
-      }
-      veil.style.opacity = "1";
-      window.setTimeout(() => {
-        cityButton.click();
-        window.setTimeout(() => { veil.style.opacity = "0"; }, 100);
-      }, 420);
-      return true;
-    }
-    setStatus("درگاه نفس شهر هنوز آماده نیست؛ صفحه را دوباره بارگذاری کن.");
-    return true;
-  }
 
   // Sound is unlocked only after the first user gesture (browser autoplay policy).
   const Sound = (() => {
@@ -335,28 +257,15 @@
     if (worldReady) render();
   }
 
-  function isPortraitViewport() {
-    // Use the live viewport first; some mobile browsers update the orientation
-    // media query a little later than the visible screen after rotation.
-    const viewport = window.visualViewport;
-    const width = Math.round(viewport?.width || window.innerWidth || document.documentElement.clientWidth);
-    const height = Math.round(viewport?.height || window.innerHeight || document.documentElement.clientHeight);
-    const orientationType = screen.orientation?.type || "";
-    if (orientationType.startsWith("landscape")) return false;
-    if (orientationType.startsWith("portrait")) return true;
-    return height > width || matchMedia("(orientation: portrait)").matches;
-  }
-
   function updateDeviceMode() {
     const touchDevice = navigator.maxTouchPoints > 0 || "ontouchstart" in window ||
       matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches;
     document.body.classList.toggle("touch-device", touchDevice);
-    const portrait = isPortraitViewport();
+    const portrait = matchMedia("(orientation: portrait)").matches || innerHeight > innerWidth;
     const needsLandscape = touchDevice && portrait;
     document.body.classList.toggle("needs-landscape", needsLandscape);
-    document.body.classList.toggle("phone-landscape", touchDevice && !portrait);
     if (needsLandscape) {
-      setStatus("برای شروع، گوشی را افقی کنید");
+      setStatus("برای شروع گوشی را افقی کنید");
       releaseInputs();
     } else {
       setStatus("بازی آماده است — بلاک‌ها را لمس یا کلیک کن");
@@ -365,23 +274,16 @@
   }
 
   async function requestLandscape() {
-    // Orientation lock works on many Android browsers and installed PWAs.
-    // iOS/Safari may reject it; the rotate screen remains until the user
-    // physically turns the phone, then the game appears automatically.
     try {
-      if (screen.orientation && typeof screen.orientation.lock === "function") {
-        await screen.orientation.lock("landscape");
-      }
+      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
     } catch (error) {
-      console.info("This browser needs manual rotation to landscape:", error.message);
+      console.info("Landscape lock is not supported until the site is installed or user-initiated:", error.message);
     }
     updateDeviceMode();
-    resizeCanvas();
   }
 
   function releaseInputs() {
     keys.left = keys.right = keys.sprint = keys.sprintLeft = keys.sprintRight = touch.left = touch.right = touch.sprintLeft = touch.sprintRight = false;
-    [leftButton, rightButton, jumpButton].forEach(button => button && button.classList.remove("is-pressed"));
     cancelBreaking();
   }
 
@@ -437,7 +339,7 @@
     if (!event.repeat && (key === "e" || code === "KeyE")) { event.preventDefault(); if (!anyPanelOpen()) { inventoryOpen = !inventoryOpen; renderInventory(); } else closeAllPanels(); return; }
     if (!event.repeat && (key === "f" || code === "KeyF")) { event.preventDefault(); attackAtPointer(); }
     if (!event.repeat && (key === "r" || code === "KeyR")) { event.preventDefault(); eatSelectedFood(); }
-    if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); if (!isTouchPortalDevice() && !enterCityFromPortal()) interactAtPointer(); }
+    if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); interactAtPointer(); }
     if (!event.repeat && (key === "c" || code === "KeyC")) { event.preventDefault(); if (anyPanelOpen()) closeAllPanels(); else openCraftingMenu(false); }
     if (!event.repeat && /^[1-9]$/.test(key)) { selectedSlot = Number(key) - 1; renderInventory(); }
     if (!event.repeat && (code === "Backspace" || code === "Delete")) { event.preventDefault(); startBreaking(hoveredBlock || selectedBlock); }
@@ -455,41 +357,20 @@
 
   function connectHoldButton(button, direction) {
     if (!button) return;
-    const activePointers = new Set();
+    const pointers = new Set();
     let lastPress = 0;
-    const sprintKey = direction === "left" ? "sprintLeft" : "sprintRight";
-    const begin = event => {
+    button.addEventListener("pointerdown", event => {
       if (document.body.classList.contains("needs-landscape")) return;
-      if (event.cancelable) event.preventDefault();
-      if (event.pointerId !== undefined) activePointers.add(event.pointerId);
-      const now = performance.now();
-      if (now - lastPress < 350) touch[sprintKey] = true;
-      lastPress = now;
+      event.preventDefault();
+      pointers.add(event.pointerId);
+      const now = performance.now(); if (now - lastPress < 350) touch[direction === "left" ? "sprintLeft" : "sprintRight"] = true; lastPress = now;
       touch[direction] = true;
-      button.classList.add("is-pressed");
-    };
-    const finish = event => {
-      if (event && event.pointerId !== undefined) activePointers.delete(event.pointerId);
-      // The window-level release below also handles a finger leaving the button.
-      if (event && activePointers.size && event.pointerId !== undefined) return;
-      activePointers.clear();
-      touch[direction] = false;
-      touch[sprintKey] = false;
-      button.classList.remove("is-pressed");
-    };
-    button.addEventListener("pointerdown", begin, { passive: false });
-    window.addEventListener("pointerup", finish, { passive: true });
-    window.addEventListener("pointercancel", finish, { passive: true });
-    // Fallback for older mobile browsers without Pointer Events.
-    if (!window.PointerEvent) {
-      button.addEventListener("touchstart", begin, { passive: false });
-      window.addEventListener("touchend", finish, { passive: true });
-      window.addEventListener("touchcancel", finish, { passive: true });
-      button.addEventListener("mousedown", begin);
-      window.addEventListener("mouseup", finish);
-    }
-    button.addEventListener("contextmenu", event => event.preventDefault());
-    button.addEventListener("dragstart", event => event.preventDefault());
+      try { button.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+    const stop = event => { pointers.delete(event.pointerId); touch[direction] = pointers.size > 0; if (!pointers.size) touch[direction === "left" ? "sprintLeft" : "sprintRight"] = false; };
+    button.addEventListener("pointerup", stop);
+    button.addEventListener("pointercancel", stop);
+    button.addEventListener("lostpointercapture", stop);
   }
 
   function screenToWorld(event) {
@@ -512,38 +393,10 @@
     render();
   }
 
-  function collectDropAtWorldPoint(point) {
-    if (!point || !player.alive || anyPanelOpen()) return false;
-    let bestIndex = -1, bestDistance = Infinity;
-    for (let i = 0; i < drops.length; i++) {
-      const drop = drops[i];
-      const dx = point.x - (drop.x + 9), dy = point.y - (drop.y + 9);
-      const distance = Math.hypot(dx, dy);
-      if (distance <= 25 && distance < bestDistance) { bestDistance = distance; bestIndex = i; }
-    }
-    if (bestIndex < 0) return false;
-    const drop = drops[bestIndex];
-    const added = addItemPartial(drop.type, Math.max(1, drop.count || 1), drop.durability ?? null, false);
-    if (added <= 0) { setStatus("کیف ابزار جا ندارد؛ ابتدا یک خانه را خالی کن"); return true; }
-    drop.count = Math.max(0, (drop.count || 1) - added);
-    if (drop.count <= 0) drops.splice(bestIndex, 1);
-    renderInventory();
-    Sound.play("pickup");
-    setStatus(`${typeName(drop.type)} جمع شد و وارد کیف ابزار شد`);
-    return true;
-  }
-
   function handleCanvasPointer(event) {
     if (document.body.classList.contains("needs-landscape") || anyPanelOpen() || !player.alive) return;
     pointerWorld = screenToWorld(event);
     const block = blockAtPoint(pointerWorld);
-
-    // A direct tap on a dropped item picks it up; the hotbar never blocks this action.
-    if (event.pointerType !== "mouse" && collectDropAtWorldPoint(pointerWorld)) {
-      event.preventDefault();
-      render();
-      return;
-    }
 
     // Desktop keeps the familiar mouse scheme: hold left to mine/hit, right to use/place.
     if (event.pointerType === "mouse") {
@@ -1137,8 +990,7 @@
     }
     if (clockElement) {
       const phase = ({ night: "شب", sunrise: "سپیده‌دم", sunset: "غروب", day: "روز" })[clock.phase] || "روز";
-      const dayProgress = Math.max(0, Math.min(100, (clock.minutes / 1440) * 100));
-      clockElement.innerHTML = `<span class="clock-icon">${clock.phase === "night" ? "☾" : "☀"}</span><span class="clock-time">${clock.text}</span><small>${phase}</small><i class="clock-progress" aria-label="پیشرفت زمان روز"><b style="width:${dayProgress}%"></b></i>`;
+      clockElement.innerHTML = `<span class="clock-icon">${clock.phase === "night" ? "☾" : "☀"}</span><span>${clock.text}</span><small>${phase}</small>`;
     }
   }
   function damagePlayer(amount, source = "") {
@@ -1253,38 +1105,6 @@
     if (block.type === "furnace") { openFurnace(block); return true; }
     return false;
   }
-  function interactAtPointer() {
-    if (!pointerWorld) { setStatus("اول میز کار یا کوره را لمس کن"); return false; }
-    const done = interactAtWorldPoint(pointerWorld);
-    if (!done) setStatus("برای تعامل، میز کار یا کوره را لمس کن");
-    return done;
-  }
-
-  function collectNearbyDrops() {
-    if (!player.alive || anyPanelOpen()) return false;
-    let collected = 0;
-    let inventoryChanged = false;
-    const pickupRadius = 170;
-    for (let i = drops.length - 1; i >= 0; i--) {
-      const drop = drops[i];
-      const dx = player.x + player.width / 2 - (drop.x + 9);
-      const dy = player.y + player.height / 2 - (drop.y + 9);
-      if (Math.hypot(dx, dy) > pickupRadius) continue;
-      const amount = Math.max(0, drop.count || 1);
-      const added = addItemPartial(drop.type, amount, drop.durability ?? null, false);
-      if (added > 0) {
-        collected += added;
-        inventoryChanged = true;
-        Sound.play("pickup");
-        drop.count = amount - added;
-        if (drop.count <= 0) drops.splice(i, 1);
-      }
-    }
-    if (inventoryChanged) renderInventory();
-    setStatus(collected ? `${collected} وسیله جمع‌آوری شد` : "وسیله‌ای در نزدیکی نیست یا کیف ابزار جا ندارد");
-    return collected > 0;
-  }
-
   function attackAtPointer() {
     if (!pointerWorld || !player.alive || anyPanelOpen()) return false;
     const stack = selectedStack(), tool = selectedToolInfo(); const damage = tool && tool.kind === "sword" ? tool.damage : 5;
@@ -1647,7 +1467,6 @@
   }
 
   function render() {
-    updateCityPortalAccess();
     const width = gameShell.clientWidth;
     const height = gameShell.clientHeight;
     const minutes = clock.minutes;
@@ -1672,35 +1491,6 @@
     const gradient = ctx.createLinearGradient(0, 0, 0, height);
     gradient.addColorStop(0, rgb(skyTop)); gradient.addColorStop(1, rgb(skyBottom));
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-
-    // Distant pixel-art mountain silhouettes add depth while staying inexpensive to render.
-    const mountainDrift = camera.x * .12;
-    for (let layer = 0; layer < 3; layer++) {
-      const baseY = height * (.57 + layer * .055);
-      const step = 260 + layer * 95;
-      const offset = ((mountainDrift * (1 + layer * .65)) % step + step) % step;
-      ctx.fillStyle = ["#8bb2bd55", "#587f8e88", "#355e6cbb"][layer];
-      for (let i = -2; i < Math.ceil(width / step) + 3; i++) {
-        const mx = i * step - offset;
-        const peak = 95 + ((i * 47 + layer * 31) % 75);
-        ctx.beginPath();
-        ctx.moveTo(mx - step * .62, baseY);
-        ctx.lineTo(mx, baseY - peak);
-        ctx.lineTo(mx + step * .58, baseY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = layer === 0 ? "#e9f5f455" : layer === 1 ? "#d4e6e044" : "#b5d2d044";
-        ctx.beginPath();
-        ctx.moveTo(mx - 28, baseY - peak + 35);
-        ctx.lineTo(mx, baseY - peak);
-        ctx.lineTo(mx + 31, baseY - peak + 37);
-        ctx.lineTo(mx + 9, baseY - peak + 28);
-        ctx.lineTo(mx, baseY - peak + 40);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = ["#8bb2bd55", "#587f8e88", "#355e6cbb"][layer];
-      }
-    }
 
     // Stars fade around dawn and dusk; their positions remain deterministic.
     if (clock.night || clock.phase === "sunrise" || clock.phase === "sunset") {
@@ -1750,54 +1540,27 @@
     }
     ctx.globalAlpha = 1;
 
+    // رشته‌کوه‌های دوردست؛ تا پایین صفحه پر می‌شوند تا میان کوه و زمین شکافی نباشد.
+    const light = Math.max(.25, Math.min(1, clock.light));
+    const rise = Math.max(-height * .12, Math.min(height * .12, -(camera.y - (player.y - height / 2)) * .2));
+    for (const [par, baseY, amp, tone, shift] of [[.12, .72, .42, [112,142,174], 0], [.28, .80, .28, [74,112,108], 900]]) {
+      const base = height * baseY + rise;
+      ctx.fillStyle = `rgb(${tone.map(v => Math.round(v * light)).join(",")})`;
+      ctx.beginPath(); ctx.moveTo(0, height);
+      for (let sx = 0; sx <= width + 12; sx += 12) {
+        const u = sx + camera.x * par + shift;
+        const n = .55 + .25 * Math.sin(u / 230) + .14 * Math.sin(u / 97 + 2) + .06 * Math.sin(u / 37);
+        ctx.lineTo(sx, base - height * amp * n);
+      }
+      ctx.lineTo(width + 12, height); ctx.closePath(); ctx.fill();
+    }
+
     const visibleBlocks = world.blocksInRect(
       camera.x - BLOCK_SIZE, camera.y - BLOCK_SIZE,
       camera.x + width + BLOCK_SIZE, camera.y + height + BLOCK_SIZE, true
     );
     visibleBlocksForLighting = visibleBlocks;
     for (const block of visibleBlocks) drawBlock(block, width, height);
-
-    // Animated emerald/teal portal, anchored to the terrain so it remains part of the world.
-    {
-      const portalGround = surfaceY(CITY_PORTAL_X);
-      const portalX = Math.round(CITY_PORTAL_X - camera.x);
-      const portalY = Math.round(portalGround - camera.y);
-      if (portalX > -120 && portalX < width + 120) {
-        const pulse = .5 + .5 * Math.sin(performance.now() * .0032);
-        ctx.save();
-        ctx.globalAlpha = .28 + pulse * .18;
-        const glow = ctx.createRadialGradient(portalX, portalY - 65, 8, portalX, portalY - 65, 100);
-        glow.addColorStop(0, "#7effd9aa"); glow.addColorStop(1, "#20c9a000");
-        ctx.fillStyle = glow; ctx.fillRect(portalX - 110, portalY - 175, 220, 180);
-        ctx.restore();
-        // Block-built frame
-        const bx = portalX - 48, by = portalY - 142;
-        ctx.fillStyle = "#244f50"; ctx.fillRect(bx - 11, by - 10, 116, 157);
-        ctx.fillStyle = "#4e9b78"; ctx.fillRect(bx, by, 94, 139);
-        ctx.fillStyle = "#a6e8b1"; ctx.fillRect(bx + 9, by + 9, 76, 121);
-        ctx.fillStyle = "#174b59"; ctx.fillRect(bx + 18, by + 18, 58, 103);
-        const shimmer = ctx.createLinearGradient(bx, by, bx + 94, by + 139);
-        shimmer.addColorStop(0, `rgba(75,255,206,${.28 + pulse * .28})`);
-        shimmer.addColorStop(.5, `rgba(31,177,190,${.48 + pulse * .2})`);
-        shimmer.addColorStop(1, `rgba(12,90,126,${.55 + pulse * .2})`);
-        ctx.fillStyle = shimmer; ctx.fillRect(bx + 18, by + 18, 58, 103);
-        for (let i = 0; i < 7; i++) {
-          const py = by + 22 + ((performance.now() * (.025 + i * .001) + i * 19) % 94);
-          ctx.fillStyle = `rgba(205,255,226,${.45 + .5 * Math.sin(performance.now() * .004 + i) ** 2})`;
-          ctx.fillRect(bx + 24 + ((i * 13) % 42), py, 3, 5);
-        }
-        ctx.fillStyle = "#f1fff7"; ctx.textAlign = "center"; ctx.font = "bold 15px NotoGame, Tahoma,Arial,sans-serif";
-        ctx.shadowColor = "#073c37"; ctx.shadowBlur = 7;
-        ctx.fillText("ورود به نفس شهر", portalX, by - 18);
-        ctx.shadowBlur = 0;
-        if (isNearCityPortal()) {
-          ctx.fillStyle = "#102c35dd"; ctx.fillRect(portalX - 96, by - 48, 192, 22);
-          ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px NotoGame, Tahoma,Arial,sans-serif";
-          ctx.fillText("برای ورود کلید G را بزن", portalX, by - 33);
-        }
-        ctx.restore();
-      }
-    }
     drawDrops();
     mobs.draw(ctx, camera, width, height);
 
@@ -1944,27 +1707,9 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) { releaseInputs(); saveGame(false); } });
   connectHoldButton(leftButton, "left");
   connectHoldButton(rightButton, "right");
-  if (jumpButton) {
-    const doJump = event => { if (event.cancelable) event.preventDefault(); jump("touch"); jumpButton.classList.add("is-pressed"); };
-    const endJump = () => jumpButton.classList.remove("is-pressed");
-    jumpButton.addEventListener("pointerdown", doJump, { passive: false });
-    window.addEventListener("pointerup", endJump, { passive: true });
-    window.addEventListener("pointercancel", endJump, { passive: true });
-    if (!window.PointerEvent) {
-      jumpButton.addEventListener("touchstart", doJump, { passive: false });
-      window.addEventListener("touchend", endJump, { passive: true });
-      window.addEventListener("touchcancel", endJump, { passive: true });
-      jumpButton.addEventListener("mousedown", doJump);
-      window.addEventListener("mouseup", endJump);
-    }
-  }
+  jumpButton.addEventListener("pointerdown", event => { event.preventDefault(); jump("touch"); });
   connectBreakHold(breakButton);
   connectBreakHold(touchBreakButton);
-  if (touchPlaceButton) touchPlaceButton.addEventListener("click", placeBlockNearSelection);
-  if (touchAttackButton) touchAttackButton.addEventListener("click", attackAtPointer);
-  if (touchEatButton) touchEatButton.addEventListener("click", eatSelectedFood);
-  if (touchInteractButton) touchInteractButton.addEventListener("click", interactAtPointer);
-  if (touchPickupButton) touchPickupButton.addEventListener("click", collectNearbyDrops);
   if (craftingToggle) craftingToggle.addEventListener("click", () => { if (anyPanelOpen()) closeAllPanels(); else openCraftingMenu(false); });
   inventoryToggle.addEventListener("click", () => {
     if (mobileHelpPanel) mobileHelpPanel.hidden = true;
@@ -2049,24 +1794,9 @@
     if (mainMenuPanel) mainMenuPanel.hidden = !mainMenuPanel.hidden;
   });
   tryLandscapeButton.addEventListener("click", requestLandscape);
-  const refreshViewportAfterRotation = () => {
-    // A short second pass handles browsers that report the old dimensions
-    // during the first orientationchange/resize event.
-    requestAnimationFrame(() => {
-      updateDeviceMode();
-      resizeCanvas();
-      setTimeout(() => { updateDeviceMode(); resizeCanvas(); }, 180);
-    });
-  };
-  window.addEventListener("resize", refreshViewportAfterRotation, { passive: true });
-  window.addEventListener("orientationchange", refreshViewportAfterRotation, { passive: true });
-  window.addEventListener("pageshow", refreshViewportAfterRotation);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refreshViewportAfterRotation();
-  });
-  if (screen.orientation && screen.orientation.addEventListener) {
-    screen.orientation.addEventListener("change", refreshViewportAfterRotation);
-  }
+  window.addEventListener("resize", () => { updateDeviceMode(); resizeCanvas(); });
+  window.addEventListener("orientationchange", () => requestAnimationFrame(() => { updateDeviceMode(); resizeCanvas(); }));
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", () => requestAnimationFrame(() => { updateDeviceMode(); resizeCanvas(); }));
 
   // Spawn directly above the generated surface, matching the original game's terrain start.
   player.y = surfaceY(player.x) - player.height;
