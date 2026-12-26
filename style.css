@@ -987,6 +987,6 @@ body.needs-landscape #rotate-screen { display:flex; }
 #menu-city-button:hover{filter:brightness(1.12)}
 
 /* دکمه‌های کوچک‌تر و مرتب‌تر */
-#main-menu-panel button, .save-controls button { min-height:34px !important; padding:6px 12px !important; font-size:13px !important; border-radius:8px !important; }
+.save-controls button { min-height:34px !important; padding:6px 12px !important; font-size:13px !important; border-radius:8px !important; }
 #quick-tools { gap:6px !important; }
 #quick-tools button { width:34px !important; height:32px !important; font-size:15px !important; }
