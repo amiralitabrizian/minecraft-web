@@ -165,24 +165,26 @@
       const touchLayout = window.matchMedia('(max-width:760px), (hover:none) and (pointer:coarse)').matches;
       const viewportWidth = Math.max(280, document.documentElement.clientWidth || window.innerWidth);
       const viewportHeight = Math.max(320, window.innerHeight);
-      const maxHeight = Math.min(viewportHeight * (touchLayout ? 0.70 : 0.72), touchLayout ? 560 : 620);
       const width = Math.min(touchLayout ? 420 : 460, viewportWidth - 20);
-      let left, top;
-      if (touchLayout) {
-        // Mobile toolbar is docked on the left. Open the complete tool sheet beside it,
-        // but clamp it to the viewport on narrow phones so it never opens off-screen.
-        const besideLeft = r.right + 8;
-        left = besideLeft + width <= viewportWidth - 8 ? besideLeft : Math.max(8, viewportWidth - width - 8);
-        top = Math.max(8, Math.min(viewportHeight - Math.min(maxHeight, 220) - 8, r.top - 145));
-      } else {
-        // On desktop, keep the popup centred over the dock and fully inside the window.
-        left = Math.max(10, Math.min(viewportWidth - width - 10, r.left + r.width / 2 - width / 2));
-        top = Math.max(8, Math.min(viewportHeight - Math.min(maxHeight, 260) - 8, r.top - maxHeight - 28));
-      }
+      const left = touchLayout
+        ? Math.max(8, Math.min(viewportWidth - width - 8, r.right + 8))
+        : Math.max(10, Math.min(viewportWidth - width - 10, r.left + r.width / 2 - width / 2));
+
+      // Set an initial safe position, then measure the rendered panel height.
       advancedBody.style.setProperty('--city-tools-left', `${left}px`);
-      advancedBody.style.setProperty('--city-tools-top', `${top}px`);
+      advancedBody.style.setProperty('--city-tools-top', '8px');
       advancedBody.style.setProperty('--city-tools-width', `${width}px`);
-      advancedBody.style.maxHeight = `${Math.max(180, Math.min(maxHeight, viewportHeight - top - 8))}px`;
+      advancedBody.style.maxHeight = `${Math.max(180, Math.min(viewportHeight * (touchLayout ? 0.70 : 0.72), touchLayout ? 560 : 620, viewportHeight - 16))}px`;
+
+      requestAnimationFrame(() => {
+        if (!advanced.open) return;
+        const sheetHeight = Math.min(advancedBody.getBoundingClientRect().height || advancedBody.scrollHeight, viewportHeight - 16);
+        // Anchor the sheet above its trigger instead of using a guessed pixel offset.
+        let top = r.top - sheetHeight - 12;
+        if (top < 8) top = 8;
+        top = Math.min(top, viewportHeight - sheetHeight - 8);
+        advancedBody.style.setProperty('--city-tools-top', `${Math.max(8, top)}px`);
+      });
     };
     advanced.addEventListener('toggle', positionAdvancedTools);
     window.addEventListener('resize', positionAdvancedTools, { passive: true });
