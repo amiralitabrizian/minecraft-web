@@ -1555,6 +1555,10 @@
       ctx.lineTo(width + 12, height); ctx.closePath(); ctx.fill();
     }
 
+    // دروازهٔ شهر در مختصات دنیا: روی چمن می‌ماند و با دوربین جابه‌جا می‌شود.
+    const gate = document.getElementById("city-gate");
+    if (gate) gate.style.transform = `translate(${Math.round(200 - camera.x)}px, ${Math.round(surfaceY(240) - 100 - camera.y)}px)`;
+
     const visibleBlocks = world.blocksInRect(
       camera.x - BLOCK_SIZE, camera.y - BLOCK_SIZE,
       camera.x + width + BLOCK_SIZE, camera.y + height + BLOCK_SIZE, true

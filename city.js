@@ -671,7 +671,7 @@
     city.active=true;city.paused=false;city.last=0;city.ground=Math.round(shell.clientHeight*.62);
     city.y=city.ground+42-63;city.vy=0;city.camera=0;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="hidden";
-    ["top-hud","quick-tools","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="hidden";});
+    ["top-hud","quick-tools","city-gate","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="hidden";});
     canvas.style.display="block";panel.style.display="block";$("city-report").hidden=true;
     // منوی اصلی را باز نگه می‌داریم تا حلقهٔ بازی اصلی متوقف بماند؛ فقط آن را پنهان می‌کنیم.
     if(mainMenu){mainMenu.hidden=false;mainMenu.style.visibility="hidden";mainMenu.style.pointerEvents="none";}
@@ -683,7 +683,7 @@
     saveCity();city.active=false;cancelAnimationFrame(city.raf);city.keys=Object.create(null);
     canvas.style.display="none";panel.style.display="none";$("city-report").hidden=true;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="";
-    ["top-hud","quick-tools","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="";});
+    ["top-hud","quick-tools","city-gate","hotbar","touch-controls","block-panel","inventory-panel","crafting-panel","furnace-panel"].forEach(id=>{const el=$(id);if(el)el.style.visibility="";});
     if(mainMenu){mainMenu.style.visibility="";mainMenu.style.pointerEvents="";mainMenu.hidden=false;}
   }
 
@@ -694,6 +694,7 @@
     e.currentTarget.setAttribute("aria-expanded",String(!closed));
     e.currentTarget.textContent=closed?"ابزارهای بیشتر ◂":"ابزارهای بیشتر ▾";
   });
+  $("city-gate")?.addEventListener("click",enterCity);
   $("city-menu-button").addEventListener("click",exitCity);
   $("city-traffic-button").addEventListener("click",beginTrafficEvent);
   $("city-collect-button").addEventListener("click",collectTrash);

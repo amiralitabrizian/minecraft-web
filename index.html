@@ -3,20 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-  <meta name="screen-orientation" content="landscape">
   <meta name="theme-color" content="#101827">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-192.png?v=40">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=40">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=40">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-192.png?v=39">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=39">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=39">
   <meta name="description" content="ماینکرفت دوبعدی؛ بازی ساخت‌وساز و ماجراجویی در دنیای بلوکی">
   <meta name="google-site-verification" content="zb-4Wvr7DXLQzDY0GIVp4xlPROYqOCzNad2AIF42dX8" />
   <title>ماینکرفت دوبعدی | Minecraft2D</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=2">
-  <link rel="stylesheet" href="./style.css?v=49">
-  <link rel="stylesheet" href="./city.css?v=56">
+  <link rel="manifest" href="./manifest.json?v=39">
+  <link rel="stylesheet" href="./style.css?v=40">
+  <link rel="stylesheet" href="./city.css?v=8">
 </head>
 <body>
   <section id="rotate-screen" aria-live="polite">
@@ -35,7 +34,7 @@
   <main id="game-shell">
     <canvas id="game-canvas" aria-label="محیط بازی"></canvas>
     <header id="top-hud">
-      <div id="help"><span>حرکت</span> <b dir="ltr">A / D</b> <span>یا</span> <b dir="ltr">← / →</b> <span>· پرش</span> <b dir="ltr">Space</b> <span>· شکستن: کلیک چپ · ساختن: کلیک راست · کیف ابزار</span> <b dir="ltr">E</b> <span>· حمله</span> <b dir="ltr">F</b> <span>· خوردن</span> <b dir="ltr">R</b> <span>· تعامل</span> <b dir="ltr">G</b> <span>· ساخت‌وساز</span> <b dir="ltr">C</b> <span>· دویدن</span> <b dir="ltr">Shift</b> <span>· نوار ابزار</span> <b dir="ltr">1–9</b></div>
+      <div id="help">A / D یا ← / →: حرکت · Space: پرش · کلیک چپ: شکستن یا حمله · کلیک راست: ساختن یا تعامل · E: کیف ابزار · F: حمله · R: خوردن · G: تعامل · C: ساخت‌وساز · Shift: دویدن · ۱ تا ۹: نوار ابزار</div>
       <div class="hud-right">
         <div id="clock-hud" aria-live="polite"><span class="clock-icon">◷</span><span>06:00</span><small>روز</small></div>
         <div id="vitals-hud" aria-live="polite"></div>
@@ -43,11 +42,12 @@
         <div id="debug-status" role="status">در حال آماده‌سازی...</div>
       </div>
     </header>
+    <button id="city-gate" type="button" aria-label="ورود به نَفَسِ شهر">ورود به<br>نَفَسِ شهر</button>
     <nav id="quick-tools" aria-label="منوی بازی">
-      <button id="pause-menu-button" type="button" aria-label="منو" title="منو"><span class="quick-tool-icon" aria-hidden="true">☰</span><span class="quick-tool-label">منو</span></button>
-      <button id="inventory-toggle" type="button" aria-label="کیف ابزار" title="کیف ابزار"><span class="quick-tool-icon" aria-hidden="true">▤</span><span class="quick-tool-label">کیف ابزار</span></button>
-      <button id="crafting-toggle" type="button" aria-label="ساخت‌وساز" title="ساخت‌وساز"><span class="quick-tool-icon" aria-hidden="true">⚒</span><span class="quick-tool-label">ساخت‌وساز</span></button>
-      <button id="help-toggle" type="button" aria-label="راهنما" title="راهنما"><span class="quick-tool-icon" aria-hidden="true">?</span><span class="quick-tool-label">راهنما</span></button>
+      <button id="pause-menu-button" type="button" aria-label="منو" title="منو">☰</button>
+      <button id="inventory-toggle" type="button" aria-label="کیف ابزار" title="کیف ابزار">▤</button>
+      <button id="crafting-toggle" type="button" aria-label="ساخت‌وساز" title="ساخت‌وساز">⚒</button>
+      <button id="help-toggle" type="button" aria-label="راهنما" title="راهنما">?</button>
     </nav>
     <aside id="mobile-help-panel" hidden aria-label="راهنمای کنترل بازی">
       <div class="mobile-help-head"><strong>راهنمای بازی</strong><button id="mobile-help-close" type="button" aria-label="بستن">✕</button></div>
@@ -107,7 +107,7 @@
           <button id="menu-new-button" type="button">جهان جدید</button>
           <button id="menu-guide-button" type="button">راهنمای کامل بازی</button>
           <button id="menu-save-button" type="button">ذخیرهٔ جهان</button>
-          <button id="menu-city-button" type="button" disabled>🌿 نفس شهر</button><small id="city-portal-hint" class="city-portal-hint" role="status">در دنیا دنبال دروازه بگرد</small>
+          <button id="menu-city-button" type="button">نَفَسِ شهر · ورود به شهر</button>
         </div>
         <p id="menu-save-status" class="menu-save-status" role="status" aria-live="polite"></p>
         <button id="sound-toggle" class="sound-toggle" type="button">♫ صدا روشن</button>
@@ -149,48 +149,21 @@
       </div>
     </section>
     <nav id="hotbar" aria-label="نوار ابزار"></nav>
-    <nav id="touch-controls" aria-label="کنترل لمسی بازی">
-      <div class="move-controls" aria-label="حرکت">
-        <button id="left-button" type="button" aria-label="حرکت به چپ" title="چپ">◀</button>
-        <button id="right-button" type="button" aria-label="حرکت به راست" title="راست">▶</button>
-      </div>
-      <div class="action-controls" aria-label="عملیات بازی">
-        <button id="jump-button" type="button" aria-label="پرش" title="پرش">▲</button>
-      </div>
+    <nav id="touch-controls" aria-label="کنترل لمسی">
+      <div class="move-controls"><button id="left-button" type="button" aria-label="حرکت به چپ">◀</button><button id="right-button" type="button" aria-label="حرکت به راست">▶</button></div>
+      <div class="action-controls"><button id="jump-button" type="button" aria-label="پرش" title="پرش">▲</button></div>
     </nav>
-
-    <section id="pwa-install-panel" class="pwa-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="pwa-install-title">
-      <div class="pwa-dialog-card">
-        <button type="button" class="pwa-close" data-pwa-dismiss aria-label="بستن">×</button>
-        <div class="pwa-app-mark" aria-hidden="true">🌿</div>
-        <h2 id="pwa-install-title">نسخه جدید بازی آماده نصب است!</h2>
-        <p>بازی را روی گوشی خود نصب کن و بدون نیاز به بازکردن مرورگر، از دنیای Minecraft2D لذت ببر.</p>
-        <p id="pwa-ios-help" class="pwa-ios-help" hidden>از گزینهٔ Share مرورگر استفاده کن و سپس «Add to Home Screen» را انتخاب کن.</p>
-        <div class="pwa-dialog-actions">
-          <button type="button" id="pwa-install-button">نصب بازی</button>
-          <button type="button" data-pwa-dismiss class="pwa-later">بعداً</button>
-        </div>
-      </div>
-    </section>
-    <section id="pwa-update-panel" class="pwa-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="pwa-update-title">
-      <div class="pwa-dialog-card">
-        <div class="pwa-app-mark" aria-hidden="true">⬆</div>
-        <h2 id="pwa-update-title">به‌روزرسانی جدید آماده است</h2>
-        <p>نسخهٔ جدید بازی دانلود شده و می‌تواند بدون حذف ذخیره‌های شما فعال شود.</p>
-        <div class="pwa-dialog-actions">
-          <button type="button" id="pwa-update-button">به‌روزرسانی</button>
-          <button type="button" data-pwa-dismiss class="pwa-later">بعداً</button>
-        </div>
-      </div>
-    </section>
   </main>
-  <script src="./pwa.js?v=2"></script>
-  <script src="./world.js?v=41"></script>
-  <script src="./survival.js?v=41"></script>
-  <script src="./community.js?v=2"></script>
-  <script src="./script.js?v=45"></script>
-  <script src="./city.js?v=58" defer></script>
-  <script src="./feedback.js?v=41" defer></script>
-
+  <script src="./world.js?v=39"></script>
+  <script src="./survival.js?v=39"></script>
+  <script src="./community.js?v=1"></script>
+  <script src="./script.js?v=40"></script>
+  <script src="./city.js?v=8" defer></script>
+  <script src="./feedback.js?v=39" defer></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=47', { updateViaCache: 'none' }).then(registration => registration.update()).catch(err => console.warn('Service worker registration failed:', err)));
+    }
+  </script>
 </body>
 </html>

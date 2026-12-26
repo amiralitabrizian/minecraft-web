@@ -990,3 +990,6 @@ body.needs-landscape #rotate-screen { display:flex; }
 .save-controls button { min-height:34px !important; padding:6px 12px !important; font-size:13px !important; border-radius:8px !important; }
 #quick-tools { gap:6px !important; }
 #quick-tools button { width:34px !important; height:32px !important; font-size:15px !important; }
+
+/* دروازهٔ ورود به شهر، ایستاده روی چمن دنیای اصلی */
+#city-gate { position:absolute; z-index:20; left:0; top:0; width:80px; height:100px; box-sizing:border-box; padding:4px 0 0; border:10px solid #8b939c; border-bottom:0; border-radius:40px 40px 0 0; background:linear-gradient(#57c3d0cc,#2a6877cc); box-shadow:inset 0 0 0 3px #5b636b,0 0 0 2px #3f464d; color:#fff; font:bold 11px/1.6 Tahoma,sans-serif; cursor:pointer; }
