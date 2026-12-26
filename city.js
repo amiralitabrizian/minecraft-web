@@ -751,6 +751,68 @@
     }
   `;
 
+  style.textContent += `
+
+/* FINAL MANAGEMENT TOOLBAR LAYOUT
+   Desktop: compact bottom-centre dock. Touch devices: compact left-centre dock. */
+#city-interface #city-actions{
+  position:absolute!important;
+  top:auto!important; right:auto!important; left:50%!important; bottom:14px!important;
+  transform:translateX(-50%)!important;
+  display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important;
+  align-items:stretch!important; justify-content:center!important; gap:5px!important;
+  width:max-content!important; max-width:calc(100% - 24px)!important;
+  max-height:none!important; overflow:visible!important;
+  padding:7px!important; border:1px solid #ffffff35!important; border-radius:14px!important;
+  background:rgba(7,25,36,.94)!important; box-shadow:0 7px 22px #0007!important;
+  z-index:42!important;
+}
+#city-interface #city-actions button{
+  display:flex!important; flex:0 1 92px!important; flex-direction:column!important;
+  align-items:center!important; justify-content:center!important; gap:4px!important;
+  min-width:68px!important; min-height:58px!important; max-width:104px!important;
+  padding:6px 5px!important; white-space:normal!important; text-align:center!important;
+  line-height:1.35!important; font-size:10px!important; border-radius:9px!important;
+}
+#city-interface #city-actions button::before{
+  display:block!important; font-size:17px!important; line-height:1!important;
+}
+#city-interface #city-traffic-button::before{content:"🚦"}
+#city-interface #city-clean-air-button::before{content:"🍃"}
+#city-interface #city-factory-button::before{content:"🏭"}
+#city-interface #city-filter-button::before{content:"♻️"}
+#city-interface #city-station-button::before{content:"🚌"}
+#city-interface #city-tree-button::before{content:"🌳"}
+#city-interface #city-report-button::before{content:"📊"}
+#city-interface #city-event-button::before{content:"⚠️"}
+#city-interface #city-resolve-event-button::before{content:"🛠️"}
+#city-interface #city-recycle-button::before{content:"🗑️"}
+#city-interface #city-actions > span{display:none!important}
+#city-interface #city-actions-toggle{display:none!important}
+@media (hover:none) and (pointer:coarse), (max-width:700px){
+  #city-interface #city-actions{
+    left:8px!important; right:auto!important; top:50%!important; bottom:auto!important;
+    transform:translateY(-50%)!important; flex-direction:column!important;
+    flex-wrap:nowrap!important; width:84px!important; max-width:84px!important;
+    max-height:72vh!important; overflow-y:auto!important; overflow-x:hidden!important;
+    padding:5px!important; gap:4px!important;
+  }
+  #city-interface #city-actions button{
+    flex:0 0 auto!important; width:100%!important; min-width:0!important;
+    max-width:none!important; min-height:51px!important; padding:4px 3px!important;
+    font-size:9px!important;
+  }
+  #city-interface #city-actions button::before{font-size:15px!important}
+  #city-interface #city-actions > span{display:none!important}
+  #city-interface #city-actions-toggle{display:none!important}
+  #city-interface .city-touch{left:100px!important;right:8px!important}
+}
+@media (max-width:380px){
+  #city-interface #city-actions{width:75px!important;max-width:75px!important;left:5px!important}
+  #city-interface #city-actions button{min-height:47px!important;font-size:8px!important}
+  #city-interface .city-touch{left:86px!important}
+}
+`;
   document.head.appendChild(style);
 
   const fa = (n) => new Intl.NumberFormat("fa-IR").format(Math.round(n));
@@ -1199,7 +1261,16 @@
   function renderCityGuide(){const step=cityGuideSteps[cityGuideIndex];$("city-guide-count").textContent=`${fa(cityGuideIndex+1)} از ${fa(cityGuideSteps.length)}`;$("city-guide-title").textContent=step.title;$("city-guide-text").textContent=step.text;const image=$("city-guide-image");if(image){image.src=step.image;image.alt=step.alt;}const progress=$("city-guide-progress");if(progress)progress.style.width=`${((cityGuideIndex+1)/cityGuideSteps.length)*100}%`;$("city-guide-prev").disabled=cityGuideIndex===0;$("city-guide-next").textContent=cityGuideIndex===cityGuideSteps.length-1?"پایان آموزش":"بعدی";}
   function openCityGuide(){guidePreviousPaused=city.paused;city.paused=true;city.keys=Object.create(null);cityGuideIndex=0;renderCityGuide();$("city-guide-overlay").hidden=false;}
   function showContextGuide(title, text){showCityNotice(`📘 ${title}: ${text}`,"info");}
-  function closeCityGuide(){$("city-guide-overlay").hidden=true;city.paused=guidePreviousPaused;try{localStorage.setItem("nfas-city-guide-seen-v1","1");}catch(e){}}
+  function closeCityGuide(){
+    $("city-guide-overlay").hidden=true;
+    city.paused=guidePreviousPaused;
+    try{localStorage.setItem("nfas-city-guide-seen-v1","1");}catch(e){}
+    // رویداد اصلی ترافیک و آزمون آغازین پس از آموزش، خودکار به بازیکن نمایش داده می‌شود.
+    if(!city.initialTrafficPrompted && !city.eventStarted && !city.preQuizDone){
+      city.initialTrafficPrompted=true;
+      setTimeout(()=>{if(city.active && !city.gameEnded)beginTrafficEvent();},250);
+    }
+  }
 
   function beginTrafficEvent() {
     if(city.preQuizDone){launchTrafficEvent();return;}
@@ -1723,15 +1794,16 @@
     for(let x=260;x<12000;x+=720){const sx=x-cam;if(sx>-40&&sx<w+40){for(let k=0;k<6;k++)rect(sx+k*13,g+50,7,28,"#f4f1df");}}
     for(let x=250;x<12000;x+=520){const sx=x-cam;if(sx>-50&&sx<w+50){drawStreetLamp(sx,g);if(phaseInfo.key==="night"||phaseInfo.key==="twilight"){ctx.fillStyle="#ffe49a33";ctx.beginPath();ctx.arc(sx+12,g-120,48,0,Math.PI*2);ctx.fill();}}}
     // چراغ راهنمایی با چرخهٔ سبز و قرمز در تقاطع مرکزی
-    const signalX=1200-cam, signalRed=(city.elapsed%18)<8;
+    const signalX=1200-cam, signalPhase=city.elapsed%18, signalRed=signalPhase<8, signalYellow=signalPhase>=15;
     if(signalX>-45&&signalX<w+45){
       rect(signalX-3,g-154,6,154,"#3c4850");rect(signalX-15,g-190,30,62,"#26343b");
       ctx.beginPath();ctx.arc(signalX,g-176,8,0,Math.PI*2);ctx.fillStyle=signalRed?"#f04444":"#693b3b";ctx.fill();
-      ctx.beginPath();ctx.arc(signalX,g-153,8,0,Math.PI*2);ctx.fillStyle=signalRed?"#3d684a":"#42d477";ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(signalRed?"ایست":"حرکت",signalX,g-198);
+      ctx.beginPath();ctx.arc(signalX,g-165,6,0,Math.PI*2);ctx.fillStyle=signalYellow?"#ffd34e":"#5b5638";ctx.fill();
+      ctx.beginPath();ctx.arc(signalX,g-153,8,0,Math.PI*2);ctx.fillStyle=(!signalRed&&!signalYellow)?"#42d477":"#3d684a";ctx.fill();
+      ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(signalRed?"ایست":signalYellow?"آماده":"حرکت",signalX,g-198);
     }
     // چراغ‌های راهنمایی تکرارشونده در تقاطع‌های شهر؛ خودروها در خط توقف می‌ایستند.
-    for(const worldX of [1200,3000,4400]){const sx=worldX-cam;const red=(city.elapsed%18)<8;if(sx>-45&&sx<w+45){rect(sx-3,g-154,6,154,"#3c4850");rect(sx-15,g-190,30,62,"#26343b");ctx.beginPath();ctx.arc(sx,g-176,8,0,Math.PI*2);ctx.fillStyle=red?"#f04444":"#693b3b";ctx.fill();ctx.beginPath();ctx.arc(sx,g-153,8,0,Math.PI*2);ctx.fillStyle=red?"#3d684a":"#42d477";ctx.fill();ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(red?"ایست":"حرکت",sx,g-198);}}
+    for(const worldX of [1200,3000,4400]){const sx=worldX-cam;const phase=city.elapsed%18,red=phase<8,yellow=phase>=15;if(sx>-45&&sx<w+45){rect(sx-3,g-154,6,154,"#3c4850");rect(sx-15,g-190,30,62,"#26343b");ctx.beginPath();ctx.arc(sx,g-176,8,0,Math.PI*2);ctx.fillStyle=red?"#f04444":"#693b3b";ctx.fill();ctx.beginPath();ctx.arc(sx,g-165,6,0,Math.PI*2);ctx.fillStyle=yellow?"#ffd34e":"#5b5638";ctx.fill();ctx.beginPath();ctx.arc(sx,g-153,8,0,Math.PI*2);ctx.fillStyle=(!red&&!yellow)?"#42d477":"#3d684a";ctx.fill();ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(red?"ایست":yellow?"آماده":"حرکت",sx,g-198);}}
     // عناصر ثابت در مختصات دنیای شهر
     const items=[];
     for(let i=0;i<31;i++){const x=100+i*390;items.push({x,draw:()=>drawHouse(x-cam,g,i)});}
@@ -1848,13 +1920,15 @@
 
     // حرکت ایمن خودروها: دو خط یک‌طرفهٔ مخالف، فاصلهٔ حداقل ۱۲۲ پیکسل.
     const roadStart=95,roadEnd=8905,minGap=140;
-    const signalRed=(city.elapsed%18)<8;
+    const signalPhase=city.elapsed%18;
+    const signalRed=signalPhase<8;
+    const signalYellow=signalPhase>=15;
     for(const car of city.cars){
       const signals=[1200,3000,4400];
       const approaching=signals.some(stopLine=>car.direction>0
         ? (car.x<stopLine&&car.x>stopLine-150)
         : (car.x>stopLine&&car.x<stopLine+150));
-      car.speed = signalRed && approaching ? 0 : car.direction*82;
+      car.speed = (signalRed || signalYellow) && approaching ? 0 : car.direction*82;
       car.x+=car.speed*dt;
     }
     for(let lane=0;lane<2;lane++){
@@ -1959,8 +2033,8 @@
     const targetMood=clamp(5+city.air*.55+city.citizenHealth*.2+(city.cleanCity||70)*.12+(city.security||30)*.05+(city.education||20)*.04+Math.min(12,city.plantedTrees)*1.2-(city.cars.length>12?12:0),0,100);
     city.happiness+=(targetMood-city.happiness)*Math.min(1,dt*.07);
     if(city.air>=88&&city.happiness>=82&&city.citizenHealth>=75){city.winTimer+=dt;}else city.winTimer=Math.max(0,city.winTimer-dt*.5);
-    if(!city.gameEnded&&city.winTimer>=18){city.gameEnded=true;setMessage("🏆 پیروزی! هوای شهر پاک و مردم شاد شدند. گزارش نهایی را ببین.");showReport();}
-    if(!city.gameEnded&&(city.air<=8||city.citizenHealth<=12)){city.gameEnded=true;city.paused=true;setMessage("💔 شهر در وضعیت بحرانی قرار گرفت؛ کیفیت هوا یا سلامت مردم بسیار پایین است. گزارش را بررسی کن.");showReport();}
+    if(city.elapsed>=480&&!city.gameEnded&&city.winTimer>=18){city.gameEnded=true;setMessage("🏆 پیروزی! هوای شهر پاک و مردم شاد شدند. گزارش نهایی را ببین.");showReport();}
+    if(city.elapsed>=480&&!city.gameEnded&&(city.air<=8||city.citizenHealth<=12)){city.gameEnded=true;city.paused=true;setMessage("💔 شهر در وضعیت بحرانی قرار گرفت؛ کیفیت هوا یا سلامت مردم بسیار پایین است. گزارش را بررسی کن.");showReport();}
     if(city.event){
       city.event.timeLeft-=dt;
       const status=$("city-event-status");
@@ -1989,7 +2063,7 @@
     loadCity();
     repairBuildingOverlaps();
     // هر بار ورود، یک دور تازه با خط مبنای واقعی همین وضعیت ذخیره‌شده آغاز می‌شود.
-    city.trafficAdded=0;city.eventStarted=false;city.gameEnded=false;city.paused=false;city.winTimer=0;city.preQuizDone=false;city.preQuizScore=null;city.postQuizScore=null;city.trashCollectedFlags=city.trashCollectedFlags||[];
+    city.trafficAdded=0;city.eventStarted=false;city.initialTrafficPrompted=false;city.gameEnded=false;city.paused=false;city.winTimer=0;city.elapsed=0;city.preQuizDone=false;city.preQuizScore=null;city.postQuizScore=null;city.trashCollectedFlags=city.trashCollectedFlags||[];
     setupCars();
     if(!city.baselineSet){city.startAir=city.air;city.startCars=0;city.baselineSet=true;}
     city.scenarioBaseline=snapshotCity();
@@ -2002,7 +2076,10 @@
     if(mainMenu){mainMenu.hidden=false;mainMenu.style.visibility="hidden";mainMenu.style.pointerEvents="none";}
     updateMetrics();resize();cancelAnimationFrame(city.raf);city.raf=requestAnimationFrame(loop);
     setMessage("شهر آماده است؛ با کلیدهای حرکت در خیابان‌ها بگرد.");
-    try{if(!localStorage.getItem("nfas-city-guide-seen-v1"))setTimeout(()=>{if(city.active)openCityGuide();},180);}catch(e){openCityGuide();}
+    try{
+      if(!localStorage.getItem("nfas-city-guide-seen-v1"))setTimeout(()=>{if(city.active)openCityGuide();},180);
+      else setTimeout(()=>{if(city.active&&!city.eventStarted&&!city.preQuizDone)beginTrafficEvent();},350);
+    }catch(e){setTimeout(()=>{if(city.active)openCityGuide();},180);}
   }
   function exitCity() {
     if(!city.active)return;
