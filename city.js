@@ -2523,6 +2523,73 @@
   `;
   document.head.appendChild(cityDashboardFix);
 
+  /* NAFAS CITY final toolbar layout override — placed after legacy injected styles. */
+  const nafasToolbarRestore = document.createElement("style");
+  nafasToolbarRestore.id = "nafas-toolbar-restoration";
+  nafasToolbarRestore.textContent = `
+    #city-interface .city-topbar {
+      position:fixed!important; top:max(8px,env(safe-area-inset-top))!important;
+      left:8px!important; right:8px!important; z-index:2147481000!important;
+      max-height:24vh!important; overflow:visible!important;
+    }
+    #city-interface .city-actions {
+      position:fixed!important; top:auto!important; bottom:max(12px,env(safe-area-inset-bottom))!important;
+      left:50%!important; right:auto!important; transform:translateX(-50%)!important;
+      width:min(900px,calc(100vw - 28px))!important; max-width:min(900px,calc(100vw - 28px))!important;
+      max-height:none!important; overflow:visible!important; display:flex!important;
+      flex-flow:row wrap!important; align-items:center!important; justify-content:center!important;
+      gap:7px!important; padding:8px!important; z-index:2147481500!important;
+      pointer-events:auto!important;
+    }
+    #city-interface .city-actions button {
+      flex:0 1 auto!important; min-height:38px!important; padding:7px 10px!important;
+      font-size:11px!important; line-height:1.35!important; white-space:nowrap!important;
+      touch-action:manipulation!important;
+    }
+    #city-interface .city-actions>span {
+      flex:1 1 100%!important; text-align:center!important; max-width:100%!important;
+      font-size:10px!important; line-height:1.5!important;
+    }
+    #city-interface .city-actions-toggle { display:none!important; }
+    @media(max-width:760px),(pointer:coarse) {
+      #city-interface .city-topbar {
+        top:max(5px,env(safe-area-inset-top))!important; left:5px!important; right:5px!important;
+        max-height:21vh!important; overflow:hidden!important;
+      }
+      #city-interface .city-actions {
+        top:50%!important; bottom:auto!important; left:max(5px,env(safe-area-inset-left))!important;
+        right:auto!important; transform:translateY(-35%)!important;
+        width:min(154px,29vw)!important; max-width:min(154px,29vw)!important;
+        max-height:62vh!important; overflow-y:auto!important; overflow-x:hidden!important;
+        flex-flow:column nowrap!important; align-items:stretch!important; justify-content:flex-start!important;
+        gap:6px!important; padding:7px!important; overscroll-behavior:contain!important;
+      }
+      #city-interface .city-actions button {
+        width:100%!important; min-width:0!important; min-height:42px!important;
+        white-space:normal!important; text-align:center!important;
+        font-size:clamp(9px,2.6vw,11px)!important; padding:6px 5px!important;
+      }
+      #city-interface .city-actions>span { font-size:9px!important; overflow-wrap:anywhere!important; }
+      #city-interface .city-touch {
+        left:164px!important; right:7px!important; bottom:max(7px,env(safe-area-inset-bottom))!important;
+        justify-content:flex-end!important;
+      }
+    }
+    @media(max-width:390px) {
+      #city-interface .city-actions { width:116px!important; max-width:116px!important; left:4px!important;
+        padding:5px!important; gap:4px!important; max-height:58vh!important; }
+      #city-interface .city-actions button { min-height:38px!important; font-size:9px!important; padding:5px 3px!important; }
+      #city-interface .city-touch { left:124px!important; right:5px!important; }
+      #city-interface .city-touch-actions { gap:4px!important; }
+    }
+    @media(orientation:landscape) and (max-height:480px) and (pointer:coarse) {
+      #city-interface .city-topbar { max-height:26vh!important; }
+      #city-interface .city-actions { top:30%!important; transform:translateY(-15%)!important; max-height:58vh!important; }
+      #city-interface .city-touch { bottom:5px!important; }
+    }
+  `;
+  document.head.appendChild(nafasToolbarRestore);
+
   // در شروع، شاخص‌ها و دکمهٔ منو به‌صورت امن آماده می‌شوند.
   renderProgression();
   updateMetrics();
