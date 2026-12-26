@@ -170,20 +170,26 @@
         ? Math.max(8, Math.min(viewportWidth - width - 8, r.right + 8))
         : Math.max(10, Math.min(viewportWidth - width - 10, r.left + r.width / 2 - width / 2));
 
-      // Set an initial safe position, then measure the rendered panel height.
       advancedBody.style.setProperty('--city-tools-left', `${left}px`);
-      advancedBody.style.setProperty('--city-tools-top', '8px');
       advancedBody.style.setProperty('--city-tools-width', `${width}px`);
       advancedBody.style.maxHeight = `${Math.max(180, Math.min(viewportHeight * (touchLayout ? 0.70 : 0.72), touchLayout ? 560 : 620, viewportHeight - 16))}px`;
 
+      if (!touchLayout) {
+        // Desktop: pin the popup's bottom edge above the trigger. This avoids
+        // the old top-coordinate fallback that could make it open underneath.
+        advancedBody.style.setProperty('--city-tools-bottom', `${Math.max(8, viewportHeight - r.top + 10)}px`);
+        advancedBody.style.removeProperty('--city-tools-top');
+        return;
+      }
+
+      // Touch layouts open beside the left toolbar, vertically clamped to the viewport.
+      advancedBody.style.setProperty('--city-tools-top', '8px');
+      advancedBody.style.removeProperty('--city-tools-bottom');
       requestAnimationFrame(() => {
         if (!advanced.open) return;
         const sheetHeight = Math.min(advancedBody.getBoundingClientRect().height || advancedBody.scrollHeight, viewportHeight - 16);
-        // Anchor the sheet above its trigger instead of using a guessed pixel offset.
-        let top = r.top - sheetHeight - 12;
-        if (top < 8) top = 8;
-        top = Math.min(top, viewportHeight - sheetHeight - 8);
-        advancedBody.style.setProperty('--city-tools-top', `${Math.max(8, top)}px`);
+        const top = Math.max(8, Math.min(viewportHeight - sheetHeight - 8, r.top - sheetHeight - 12));
+        advancedBody.style.setProperty('--city-tools-top', `${top}px`);
       });
     };
     advanced.addEventListener('toggle', positionAdvancedTools);
@@ -958,6 +964,23 @@
       #city-interface #city-actions { width:104px !important; max-width:104px !important; left:5px !important; }
       #city-interface #city-actions > .city-primary-action { flex-basis:39px !important; min-height:39px !important; height:39px !important; }
       #city-interface #city-actions .city-action-copy b { font-size:7px !important; }
+    }
+  `;
+
+  style.textContent += `
+    /* v48: desktop tools panel is bottom-anchored above its trigger, never below it. */
+    @media (min-width:761px) and (hover:hover) {
+      #city-interface .city-advanced-tools[open] > .city-advanced-body {
+        top:auto !important;
+        bottom:var(--city-tools-bottom,90px) !important;
+        transform:none !important;
+      }
+    }
+    @media (max-width:760px), (hover:none) and (pointer:coarse) {
+      #city-interface .city-advanced-tools[open] > .city-advanced-body {
+        top:var(--city-tools-top,8px) !important;
+        bottom:auto !important;
+      }
     }
   `;
 
