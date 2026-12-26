@@ -163,22 +163,26 @@
       const summary = advanced.querySelector('summary');
       const r = summary.getBoundingClientRect();
       const touchLayout = window.matchMedia('(max-width:760px), (hover:none) and (pointer:coarse)').matches;
-      const maxHeight = Math.min(window.innerHeight * 0.68, 520);
-      let width, left, top;
+      const viewportWidth = Math.max(280, document.documentElement.clientWidth || window.innerWidth);
+      const viewportHeight = Math.max(320, window.innerHeight);
+      const maxHeight = Math.min(viewportHeight * (touchLayout ? 0.70 : 0.72), touchLayout ? 560 : 620);
+      const width = Math.min(touchLayout ? 420 : 460, viewportWidth - 20);
+      let left, top;
       if (touchLayout) {
-        const availableRight = window.innerWidth - r.right - 16;
-        width = Math.max(170, Math.min(280, availableRight >= 170 ? availableRight : window.innerWidth - 16));
-        left = availableRight >= 170 ? r.right + 8 : 8;
-        top = Math.max(8, Math.min(window.innerHeight - Math.min(maxHeight, 220) - 8, r.top - 70));
+        // Mobile toolbar is docked on the left. Open the complete tool sheet beside it,
+        // but clamp it to the viewport on narrow phones so it never opens off-screen.
+        const besideLeft = r.right + 8;
+        left = besideLeft + width <= viewportWidth - 8 ? besideLeft : Math.max(8, viewportWidth - width - 8);
+        top = Math.max(8, Math.min(viewportHeight - Math.min(maxHeight, 220) - 8, r.top - 82));
       } else {
-        width = Math.min(420, window.innerWidth - 24);
-        left = Math.max(12, Math.min(window.innerWidth - width - 12, r.right - width));
-        top = Math.max(8, r.top - maxHeight - 8);
+        // On desktop, keep the popup centred over the dock and fully inside the window.
+        left = Math.max(10, Math.min(viewportWidth - width - 10, r.left + r.width / 2 - width / 2));
+        top = Math.max(8, Math.min(viewportHeight - Math.min(maxHeight, 260) - 8, r.top - maxHeight - 8));
       }
       advancedBody.style.setProperty('--city-tools-left', `${left}px`);
       advancedBody.style.setProperty('--city-tools-top', `${top}px`);
       advancedBody.style.setProperty('--city-tools-width', `${width}px`);
-      advancedBody.style.maxHeight = `${Math.max(150, Math.min(maxHeight, window.innerHeight - top - 8))}px`;
+      advancedBody.style.maxHeight = `${Math.max(180, Math.min(maxHeight, viewportHeight - top - 8))}px`;
     };
     advanced.addEventListener('toggle', positionAdvancedTools);
     window.addEventListener('resize', positionAdvancedTools, { passive: true });
@@ -895,6 +899,63 @@
       #city-interface #city-actions { gap:3px !important; padding:4px !important; }
       #city-interface #city-actions > .city-primary-action { min-height:36px !important; height:36px !important; flex-basis:36px !important; }
       #city-interface #city-actions .city-advanced-tools summary { min-height:36px !important; height:36px !important; }
+    }
+  `;
+
+  style.textContent += `
+    /* v47: reliable phone-side tool dock and a fully visible, scrollable tools sheet. */
+    #city-interface .city-advanced-tools { display:block !important; min-width:0 !important; width:100% !important; position:relative !important; }
+    #city-interface .city-advanced-tools > summary {
+      display:flex !important; align-items:center !important; justify-content:center !important;
+      min-width:0 !important; min-height:46px !important; width:100% !important;
+      padding:6px 5px !important; border:1px solid rgba(255,255,255,.28) !important;
+      border-radius:9px !important; background:linear-gradient(145deg,#287c91,#17495e) !important;
+      color:#fff !important; font-size:10px !important; font-weight:900 !important;
+      line-height:1.35 !important; text-align:center !important; cursor:pointer !important;
+      list-style:none !important; box-sizing:border-box !important; touch-action:manipulation !important;
+    }
+    #city-interface .city-advanced-tools > summary::-webkit-details-marker { display:none !important; }
+    #city-interface .city-advanced-tools > summary span { display:inline !important; margin-inline-start:4px !important; }
+    #city-interface .city-advanced-tools:not([open]) > .city-advanced-body { display:none !important; }
+    #city-interface .city-advanced-tools[open] > .city-advanced-body {
+      display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      align-content:start !important; gap:8px !important; box-sizing:border-box !important;
+      position:fixed !important; left:var(--city-tools-left,12px) !important;
+      top:var(--city-tools-top,12px) !important; right:auto !important; bottom:auto !important;
+      width:var(--city-tools-width,min(460px,calc(100vw - 20px))) !important;
+      max-width:calc(100vw - 16px) !important; max-height:70dvh !important;
+      overflow-x:hidden !important; overflow-y:auto !important; overscroll-behavior:contain !important;
+      padding:12px !important; border:2px solid #9ed5e8 !important; border-radius:16px !important;
+      background:rgba(12,35,49,.985) !important; box-shadow:0 18px 48px rgba(0,0,0,.68) !important;
+      z-index:2147483000 !important; scrollbar-width:thin !important;
+    }
+    #city-interface .city-advanced-body > button { display:flex !important; align-items:center !important; justify-content:center !important; min-width:0 !important; min-height:42px !important; width:100% !important; padding:7px 8px !important; white-space:normal !important; overflow-wrap:anywhere !important; line-height:1.45 !important; font-size:11px !important; }
+    #city-interface .city-advanced-body > .city-advanced-close { grid-column:1/-1 !important; justify-self:end !important; width:auto !important; min-width:86px !important; background:#8b3940 !important; }
+    #city-interface .city-advanced-body > .city-save-controls { grid-column:1/-1 !important; display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px !important; width:100% !important; }
+    #city-interface .city-advanced-body > .city-save-controls button { width:100% !important; min-width:0 !important; }
+    @media (max-width:760px), (hover:none) and (pointer:coarse) {
+      #city-interface #city-actions {
+        position:absolute !important; left:max(8px,env(safe-area-inset-left)) !important; right:auto !important;
+        top:50% !important; bottom:auto !important; transform:translateY(-50%) !important;
+        display:flex !important; flex-direction:column !important; flex-wrap:nowrap !important;
+        align-items:stretch !important; justify-content:flex-start !important;
+        width:116px !important; max-width:116px !important; min-width:0 !important;
+        max-height:min(66dvh,520px) !important; overflow-x:hidden !important; overflow-y:auto !important;
+        gap:5px !important; padding:6px !important; box-sizing:border-box !important;
+        z-index:150 !important; scrollbar-width:thin !important;
+      }
+      #city-interface #city-actions > .city-primary-action { flex:0 0 42px !important; width:100% !important; min-height:42px !important; height:42px !important; max-width:none !important; padding:4px 5px !important; flex-direction:row !important; justify-content:flex-start !important; gap:5px !important; text-align:right !important; }
+      #city-interface #city-actions .city-action-icon { flex:0 0 auto !important; font-size:16px !important; }
+      #city-interface #city-actions .city-action-copy { min-width:0 !important; align-items:flex-start !important; }
+      #city-interface #city-actions .city-action-copy b { font-size:8px !important; text-align:right !important; }
+      #city-interface #city-actions > .city-advanced-tools { flex:0 0 auto !important; width:100% !important; }
+      #city-interface #city-actions .city-advanced-tools > summary { min-height:44px !important; height:44px !important; font-size:9px !important; }
+      #city-interface .city-touch { left:auto !important; right:max(8px,env(safe-area-inset-right)) !important; bottom:max(8px,env(safe-area-inset-bottom)) !important; z-index:140 !important; }
+    }
+    @media (max-width:380px) {
+      #city-interface #city-actions { width:104px !important; max-width:104px !important; left:5px !important; }
+      #city-interface #city-actions > .city-primary-action { flex-basis:39px !important; min-height:39px !important; height:39px !important; }
+      #city-interface #city-actions .city-action-copy b { font-size:7px !important; }
     }
   `;
 
