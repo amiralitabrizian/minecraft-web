@@ -1557,7 +1557,12 @@
 
     // دروازهٔ شهر در مختصات دنیا: روی چمن می‌ماند و با دوربین جابه‌جا می‌شود.
     const gate = document.getElementById("city-gate");
-    if (gate) gate.style.transform = `translate(${Math.round(200 - camera.x)}px, ${Math.round(surfaceY(240) - 100 - camera.y)}px)`;
+    if (gate) {
+      // اگر دروازه از دید خارج شده باشد، دوباره سمت راست بازیکن روی چمن قرار می‌گیرد.
+      let gx = Number(gate.dataset.x);
+      if (!gate.dataset.x || gx + 80 < camera.x || gx > camera.x + width) { gx = player.x + 100; gate.dataset.x = gx; }
+      gate.style.transform = `translate(${Math.round(gx - camera.x)}px, ${Math.round(surfaceY(gx + 40) - 100 - camera.y)}px)`;
+    }
 
     const visibleBlocks = world.blocksInRect(
       camera.x - BLOCK_SIZE, camera.y - BLOCK_SIZE,
