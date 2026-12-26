@@ -284,164 +284,154 @@ body.city-mode #block-panel { display:none !important; }
 #city-interface .city-actions > .city-primary-action { text-shadow:0 1px 2px #00131e88; }
 #city-interface .city-metric { overflow:hidden; }
 
-/* City desktop visual hierarchy and touch-safe movement controls */
-#city-interface .city-quest-help{display:inline-grid;place-items:center;vertical-align:middle;box-shadow:0 2px 7px #0003;transition:transform .15s,background .15s}
-#city-interface .city-quest-help:hover{transform:scale(1.08);background:#d6f1dc}
-#city-interface .city-touch{z-index:2147482000!important;touch-action:none!important;pointer-events:auto!important}
-#city-interface .city-touch button{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-tap-highlight-color:transparent}
-@media(min-width:701px){
- #city-interface .city-topbar{box-shadow:0 8px 24px #07131d55}
- #city-interface .city-actions{z-index:50;max-width:min(760px,calc(100% - 24px));}
- #city-interface .city-actions button{box-shadow:0 3px 10px #0003;transition:filter .15s,transform .15s}
- #city-interface .city-actions button:hover{filter:brightness(1.15);transform:translateY(-1px)}
- #city-interface .city-report,#city-interface .city-mission-guide{z-index:200}
+
+/* City update: clear opening choice cards and explicit hidden-state handling. */
+#city-interface [hidden] { display:none !important; }
+.city-opening-decisions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.city-opening-decisions button{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-height:76px;padding:10px;border:1px solid #9bb9c8;border-radius:12px;background:#eef6f5;color:#183747;font:700 13px NotoGame,Tahoma;cursor:pointer}
+.city-opening-decisions button small{font-size:10px;font-weight:500;line-height:1.5}
+.city-opening-decisions button.selected,.city-opening-decisions button[aria-pressed="true"]{border:2px solid #3b9a65;background:#dff5e5;box-shadow:0 0 0 2px #3b9a6522}
+@media(max-width:620px){.city-opening-decisions{grid-template-columns:1fr}.city-opening-decisions button{min-height:54px}}
+
+/* =========================================================
+   FINAL CONTROL LAYOUT — compact laptop buttons + left-side
+   mobile action panel + slightly lower mission status.
+   These overrides intentionally come last in city.css.
+   ========================================================= */
+
+/* Laptop / desktop: make the main city action buttons smaller. */
+@media (min-width: 701px) {
+  #city-interface .city-actions {
+    gap: clamp(4px, .55vw, 8px) !important;
+  }
+  #city-interface .city-actions > .city-primary-action {
+    min-height: 54px !important;
+    padding: 6px clamp(6px, .7vw, 10px) !important;
+    gap: 6px !important;
+    border-radius: 11px !important;
+  }
+  #city-interface .city-action-icon {
+    font-size: clamp(19px, 1.65vw, 27px) !important;
+  }
+  #city-interface .city-action-copy b {
+    font-size: clamp(9px, .72vw, 11px) !important;
+    line-height: 1.35 !important;
+  }
+  #city-interface .city-action-copy small {
+    font-size: 9px !important;
+  }
+  #city-interface .city-advanced-tools summary {
+    min-height: 54px !important;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+  }
 }
 
-/* v53 — reliable left-side mobile movement controls and mission guide layout */
-#city-interface .city-touch {
-  display:none;
-  position:fixed;
-  left:max(10px,env(safe-area-inset-left));
-  right:max(10px,env(safe-area-inset-right));
-  bottom:max(10px,env(safe-area-inset-bottom));
-  z-index:2147483000;
-  direction:ltr;
-  align-items:flex-end;
-  justify-content:space-between;
-  gap:12px;
-  pointer-events:none;
-  touch-action:none;
-}
-#city-interface .city-move-buttons {
-  display:flex;
-  flex:0 0 auto;
-  align-items:center;
-  gap:8px;
-  pointer-events:auto;
-  touch-action:none;
-}
-#city-interface .city-move-buttons button {
-  display:grid;
-  place-items:center;
-  width:clamp(52px,10vw,68px);
-  height:clamp(52px,10vw,68px);
-  min-width:52px;
-  min-height:52px;
-  padding:0;
-  border:2px solid #d5f4e3;
-  border-radius:17px;
-  background:linear-gradient(145deg,#244f69f2,#102e43f2);
-  color:#fff;
-  font-size:clamp(20px,4vw,27px);
-  font-weight:900;
-  box-shadow:0 5px 16px #00131f88,inset 0 1px #ffffff55;
-  pointer-events:auto;
-  touch-action:none;
-  user-select:none;
-  -webkit-user-select:none;
-  -webkit-tap-highlight-color:transparent;
-}
-#city-interface .city-move-buttons button.is-pressed,
-#city-interface .city-touch-actions button.is-pressed {
-  transform:translateY(2px) scale(.94);
-  filter:brightness(1.35);
-  border-color:#fff;
-  box-shadow:0 0 0 3px #a5e8bd66,0 2px 8px #0008;
-}
-#city-interface .city-touch-actions {pointer-events:auto;touch-action:none}
-#city-interface .city-touch-actions button {touch-action:none!important}
-#city-interface .city-mission-guide {overflow:auto;overscroll-behavior:contain}
-#city-interface .city-mission-guide .city-guide-card {
-  width:min(600px,calc(100vw - 24px));
-  max-height:min(86dvh,760px);
-  overflow:auto;
-  overscroll-behavior:contain;
-  padding:clamp(14px,3vw,24px);
-}
-#city-interface .city-guide-tools,
-#city-interface .city-guide-result {
-  padding:10px 12px;
-  border-radius:11px;
-  background:#e4f2e9;
-  color:#234f3d;
-  line-height:1.9;
-}
-#city-interface .city-guide-steps {padding-right:24px}
-@media (max-width:760px), (pointer:coarse), (hover:none) {
-  #city-interface .city-touch {display:flex!important}
-  #city-interface .city-move-buttons {display:flex!important}
-  #city-interface .city-move-buttons button {width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);min-width:46px;min-height:46px}
-  #city-interface .city-touch-actions button {min-width:48px;min-height:48px}
-}
-@media (max-width:390px) {
-  #city-interface .city-touch {left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom));gap:5px}
-  #city-interface .city-move-buttons {gap:5px}
-  #city-interface .city-move-buttons button {width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px}
-  #city-interface .city-touch-actions {gap:5px}
-  #city-interface .city-touch-actions button {width:44px;height:44px;min-width:44px;min-height:44px;padding:3px;font-size:9px}
-}
-@media (orientation:landscape) and (max-height:480px) and (pointer:coarse) {
-  #city-interface .city-touch {bottom:max(5px,env(safe-area-inset-bottom))}
-  #city-interface .city-move-buttons button {width:42px;height:42px;min-width:42px;min-height:42px}
+/* Mission status: move it a little lower without changing its text or logic. */
+#city-interface #city-mission-status {
+  position: relative !important;
+  top: 7px !important;
 }
 
-/* v54: reliable touch activation for factory controls and consistent signal UI */
-#city-interface #city-factory-game button,
-#city-interface #city-building-inspector button,
-#city-interface #city-factory-button { pointer-events:auto !important; touch-action:manipulation !important; -webkit-tap-highlight-color:transparent; }
-#city-interface #factory-game-start,
-#city-interface #factory-pressure-stop { min-height:44px; position:relative; z-index:12; }
+/* Mobile: put the city action buttons in a compact vertical panel
+   at the middle-left, away from the player and the top status bar. */
+@media (max-width: 700px) {
+  #city-interface .city-actions {
+    position: fixed !important;
+    top: 50% !important;
+    left: max(7px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    display: none !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: center !important;
+    gap: 5px !important;
+    width: min(154px, 39vw) !important;
+    max-width: min(154px, 39vw) !important;
+    max-height: 62vh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 6px !important;
+    border: 1px solid #b5d9ec !important;
+    border-radius: 12px !important;
+    background: rgba(8, 29, 43, .94) !important;
+    box-shadow: 0 7px 22px #00152288 !important;
+    z-index: 2147482000 !important;
+  }
+  #city-interface .city-actions.city-actions-open {
+    display: grid !important;
+  }
+  #city-interface .city-actions > .city-primary-action {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 39px !important;
+    padding: 5px 6px !important;
+    border-radius: 9px !important;
+    text-align: right !important;
+  }
+  #city-interface .city-action-icon {
+    flex: 0 0 22px !important;
+    font-size: 18px !important;
+    text-align: center !important;
+  }
+  #city-interface .city-action-copy {
+    align-items: flex-start !important;
+    min-width: 0 !important;
+    gap: 1px !important;
+  }
+  #city-interface .city-action-copy b {
+    font-size: 9px !important;
+    line-height: 1.35 !important;
+    text-align: right !important;
+  }
+  #city-interface .city-action-copy small {
+    font-size: 8px !important;
+  }
+  #city-interface .city-actions > span {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    padding: 5px 6px !important;
+    font-size: 8px !important;
+    line-height: 1.55 !important;
+    white-space: normal !important;
+  }
+  #city-interface #city-mission-status {
+    margin-top: 7px !important;
+    top: 7px !important;
+  }
+  #city-interface .city-actions-toggle {
+    top: 50% !important;
+    left: max(7px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    transform: translateY(-50%) !important;
+    z-index: 2147482001 !important;
+    padding: 8px 10px !important;
+    font-size: 10px !important;
+  }
+}
 
-/* NAFAS CITY final responsive + air quality pass */
-#city-interface .city-air-metric{min-width:150px!important}
-#city-interface .city-air-metric #city-air-status{display:inline-block;margin-inline-start:4px;padding:2px 7px;border-radius:6px;font-weight:900;background:#071b25cc}
-#city-interface .city-pollution-meter{display:grid!important;grid-template-columns:auto minmax(34px,1fr) auto!important;align-items:center!important;gap:6px!important}
-#city-interface .city-pollution-meter i{height:7px!important}
-#city-interface[data-air-band="excellent"] .city-air-metric{border-color:#72d79a!important;box-shadow:0 0 0 1px #72d79a55,0 0 18px #65d88b33!important}
-#city-interface[data-air-band="good"] .city-air-metric{border-color:#a6d979!important}
-#city-interface[data-air-band="moderate"] .city-air-metric{border-color:#e4c66b!important}
-#city-interface[data-air-band="poor"] .city-air-metric,
-#city-interface[data-air-band="severe"] .city-air-metric{border-color:#ed8a61!important;box-shadow:0 0 14px #df674755!important}
-#city-interface[data-air-band="poor"] #city-canvas{filter:saturate(.82) contrast(.96) brightness(.96)}
-#city-interface[data-air-band="severe"] #city-canvas{filter:saturate(.62) contrast(.91) brightness(.88)}
-#city-interface[data-air-band="excellent"] #city-canvas{filter:saturate(1.08) brightness(1.025)}
-#city-interface .city-actions{box-sizing:border-box!important}
-#city-interface .city-actions>button{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;box-sizing:border-box!important}
-@media(min-width:901px) and (hover:hover){
- #city-interface .city-actions-toggle{display:none!important}
- #city-interface .city-actions{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:12px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(900px,calc(100% - 24px))!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:flex-end!important;gap:6px!important;padding:7px 10px!important;border:1px solid #ffffff35!important;border-radius:16px!important;background:#102b3bdc!important;backdrop-filter:blur(8px)!important;z-index:140!important}
- #city-interface .city-actions>button{width:78px!important;min-width:68px!important;min-height:54px!important;padding:5px 4px!important;flex:0 0 auto!important;flex-direction:column!important;font-size:10px!important;line-height:1.25!important;text-align:center!important;border-radius:10px!important}
- #city-interface .city-actions>span{max-width:180px!important;font-size:10px!important}
- #city-interface .city-topbar{max-width:calc(100% - 24px)!important}
-}
-@media(max-width:900px),(pointer:coarse),(hover:none){
- #city-interface .city-actions-toggle{display:none!important}
- #city-interface .city-actions{position:absolute!important;left:max(7px,env(safe-area-inset-left))!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:clamp(112px,23vw,154px)!important;max-width:38vw!important;max-height:52vh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:3px!important;padding:5px!important;border:1px solid #9ed5a8!important;border-radius:11px!important;background:#092633eF!important;box-shadow:0 6px 20px #0007!important;z-index:2147482005!important}
- #city-interface .city-actions>button{width:100%!important;min-width:0!important;min-height:31px!important;height:auto!important;flex:0 0 auto!important;padding:3px 4px!important;gap:3px!important;flex-direction:row!important;justify-content:flex-start!important;font-size:clamp(9px,1.9vw,11px)!important;line-height:1.25!important;text-align:right!important;border-radius:7px!important}
- #city-interface .city-actions>span{display:none!important}
- #city-interface .city-actions .city-action-copy b{font-size:inherit!important;white-space:normal!important}
- #city-interface .city-topbar{left:auto!important;right:5px!important;width:min(64vw,510px)!important;max-width:64vw!important;padding:5px!important;gap:4px!important}
- #city-interface .city-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important;overflow:visible!important}
- #city-interface .city-metric{min-width:0!important;padding:3px 4px!important}
- #city-interface .city-metric span{font-size:8px!important}
- #city-interface .city-metric strong{font-size:10px!important}
- #city-interface .city-air-metric{grid-column:1/-1!important}
- #city-interface .city-save-controls{display:none!important}
- #city-interface .city-progression{right:5px!important;left:auto!important;top:auto!important;bottom:78px!important;width:min(210px,36vw)!important;max-height:30vh!important;overflow:hidden!important}
- #city-interface .city-touch{left:8px!important;right:8px!important;bottom:max(7px,env(safe-area-inset-bottom))!important;width:auto!important;justify-content:flex-end!important;z-index:2147482010!important}
- #city-interface .city-touch .city-move-buttons{margin-right:auto!important}
-}
-@media(max-width:430px){
- #city-interface .city-actions{width:108px!important;max-width:31vw!important;max-height:48vh!important;gap:2px!important;padding:4px!important}
- #city-interface .city-actions>button{min-height:29px!important;padding:2px 3px!important;font-size:9px!important}
- #city-interface .city-topbar{width:66vw!important;max-width:66vw!important}
- #city-interface .city-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #city-interface .city-metric span{font-size:7px!important}
- #city-interface .city-metric strong{font-size:9px!important}
-}
-@media(max-height:520px) and (orientation:landscape){
- #city-interface .city-actions{top:50%!important;max-height:68vh!important}
- #city-interface .city-actions>button{min-height:26px!important}
- #city-interface .city-topbar{max-height:72px!important;overflow:hidden!important}
- #city-interface .city-progression{display:none!important}
+/* Very narrow phones: preserve readable labels and prevent the panel
+   from covering too much of the play area. */
+@media (max-width: 390px) {
+  #city-interface .city-actions {
+    width: min(142px, 41vw) !important;
+    max-width: min(142px, 41vw) !important;
+    max-height: 58vh !important;
+    gap: 4px !important;
+    padding: 5px !important;
+  }
+  #city-interface .city-actions > .city-primary-action {
+    min-height: 36px !important;
+    padding: 4px 5px !important;
+  }
+  #city-interface .city-action-copy b { font-size: 8px !important; }
+  #city-interface .city-actions-toggle { font-size: 9px !important; }
 }
