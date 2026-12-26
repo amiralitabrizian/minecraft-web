@@ -66,15 +66,23 @@
     const near = isNearCityPortal();
     const mobile = isTouchPortalDevice();
     if (button) {
-      button.disabled = true;
-      button.textContent = "🌿 نفس شهر 🔒";
-      button.setAttribute("aria-label", "قفل است؛ برای ورود داخل دروازه بمان");
+      button.disabled = !near;
+      button.textContent = near ? "🌿 ورود به نفس شهر" : "🌿 نفس شهر 🔒";
+      button.setAttribute("aria-label", near ? "ورود به نفس شهر" : "برای ورود، دروازه را در دنیا پیدا کن");
     }
-    if (hint) hint.textContent = near ? "داخل دروازه بمان تا قفل باز شود…" : "در دنیا دنبال دروازه بگرد";
-    const menu = document.getElementById("main-menu-panel");
-    const inside = Math.abs(player.x + player.width / 2 - CITY_PORTAL_X) < 40 && Math.abs(player.y + player.height - surfaceY(CITY_PORTAL_X)) < 90 && player.alive && (!menu || menu.hidden);
+    if (hint) hint.textContent = near
+      ? (mobile ? "داخل دروازه بمان تا انتقال کامل شود…" : "دروازه پیدا شد؛ کلید G را بزن یا وارد شهر شو")
+      : "در دنیا دنبال دروازه بگرد";
+
+    if (!mobile) {
+      cityPortalHoldStarted = 0;
+      cityPortalAutoEntering = false;
+      const oldProgress = document.getElementById("city-portal-hold-progress");
+      if (oldProgress) oldProgress.remove();
+      return;
+    }
     let progress = document.getElementById("city-portal-hold-progress");
-    if (inside && !cityPortalAutoEntering) {
+    if (near && !cityPortalAutoEntering) {
       if (!progress) {
         progress = document.createElement("div");
         progress.id = "city-portal-hold-progress";
@@ -94,7 +102,6 @@
       }
     } else {
       cityPortalHoldStarted = 0;
-      if (Math.abs(player.x + player.width / 2 - CITY_PORTAL_X) >= 40) cityPortalAutoEntering = false;
       if (progress) progress.remove();
     }
   }
@@ -113,7 +120,6 @@
       }
       veil.style.opacity = "1";
       window.setTimeout(() => {
-        cityButton.disabled = false;
         cityButton.click();
         window.setTimeout(() => { veil.style.opacity = "0"; }, 100);
       }, 420);
@@ -431,7 +437,7 @@
     if (!event.repeat && (key === "e" || code === "KeyE")) { event.preventDefault(); if (!anyPanelOpen()) { inventoryOpen = !inventoryOpen; renderInventory(); } else closeAllPanels(); return; }
     if (!event.repeat && (key === "f" || code === "KeyF")) { event.preventDefault(); attackAtPointer(); }
     if (!event.repeat && (key === "r" || code === "KeyR")) { event.preventDefault(); eatSelectedFood(); }
-    if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); interactAtPointer(); }
+    if (!event.repeat && (key === "g" || code === "KeyG")) { event.preventDefault(); if (!isTouchPortalDevice() && !enterCityFromPortal()) interactAtPointer(); }
     if (!event.repeat && (key === "c" || code === "KeyC")) { event.preventDefault(); if (anyPanelOpen()) closeAllPanels(); else openCraftingMenu(false); }
     if (!event.repeat && /^[1-9]$/.test(key)) { selectedSlot = Number(key) - 1; renderInventory(); }
     if (!event.repeat && (code === "Backspace" || code === "Delete")) { event.preventDefault(); startBreaking(hoveredBlock || selectedBlock); }
@@ -1674,17 +1680,15 @@
       const step = 260 + layer * 95;
       const offset = ((mountainDrift * (1 + layer * .65)) % step + step) % step;
       ctx.fillStyle = ["#8bb2bd55", "#587f8e88", "#355e6cbb"][layer];
-      const count = Math.ceil(width / step) + 3;
-      ctx.beginPath(); ctx.moveTo(-step * 3, height);
-      for (let i = -2; i < count; i++) {
-        const mx = i * step - offset;
-        ctx.lineTo(mx - step * .5, baseY - 30);
-        ctx.lineTo(mx, baseY - (95 + ((i * 47 + layer * 31) % 75)));
-      }
-      ctx.lineTo(count * step, baseY - 30); ctx.lineTo(count * step, height); ctx.closePath(); ctx.fill();
       for (let i = -2; i < Math.ceil(width / step) + 3; i++) {
         const mx = i * step - offset;
         const peak = 95 + ((i * 47 + layer * 31) % 75);
+        ctx.beginPath();
+        ctx.moveTo(mx - step * .62, baseY);
+        ctx.lineTo(mx, baseY - peak);
+        ctx.lineTo(mx + step * .58, baseY);
+        ctx.closePath();
+        ctx.fill();
         ctx.fillStyle = layer === 0 ? "#e9f5f455" : layer === 1 ? "#d4e6e044" : "#b5d2d044";
         ctx.beginPath();
         ctx.moveTo(mx - 28, baseY - peak + 35);
@@ -1785,12 +1789,11 @@
         ctx.fillStyle = "#f1fff7"; ctx.textAlign = "center"; ctx.font = "bold 15px NotoGame, Tahoma,Arial,sans-serif";
         ctx.shadowColor = "#073c37"; ctx.shadowBlur = 7;
         ctx.fillText("ورود به نفس شهر", portalX, by - 18);
-        ctx.font = "30px Tahoma"; ctx.fillText(cityPortalAutoEntering ? "🔓" : "🔒", portalX, by + 36);
         ctx.shadowBlur = 0;
         if (isNearCityPortal()) {
           ctx.fillStyle = "#102c35dd"; ctx.fillRect(portalX - 96, by - 48, 192, 22);
           ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px NotoGame, Tahoma,Arial,sans-serif";
-          ctx.fillText("داخل دروازه برو و بمان", portalX, by - 33);
+          ctx.fillText("برای ورود کلید G را بزن", portalX, by - 33);
         }
         ctx.restore();
       }
