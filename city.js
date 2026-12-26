@@ -158,15 +158,30 @@
     // Keep save/load and guide controls accessible without occupying the main city HUD.
     const saveControls=panel.querySelector('.city-save-controls');
     if(saveControls) advancedBody.prepend(saveControls);
-    advanced.addEventListener('toggle',()=>{
-      if(!advanced.open)return;
-      const r=advanced.querySelector('summary').getBoundingClientRect();
-      advancedBody.style.position='fixed';
-      advancedBody.style.right=Math.max(8,Math.min(window.innerWidth-300,window.innerWidth-r.right))+'px';
-      advancedBody.style.bottom=Math.max(8,window.innerHeight-r.top+8)+'px';
-      advancedBody.style.top='auto';
-      advancedBody.style.maxHeight=Math.max(150,Math.min(window.innerHeight-24,window.innerHeight-r.top-16))+'px';
-    });
+    const positionAdvancedTools = () => {
+      if (!advanced.open) return;
+      const summary = advanced.querySelector('summary');
+      const r = summary.getBoundingClientRect();
+      const touchLayout = window.matchMedia('(max-width:760px), (hover:none) and (pointer:coarse)').matches;
+      const maxHeight = Math.min(window.innerHeight * 0.68, 520);
+      let width, left, top;
+      if (touchLayout) {
+        const availableRight = window.innerWidth - r.right - 16;
+        width = Math.max(170, Math.min(280, availableRight >= 170 ? availableRight : window.innerWidth - 16));
+        left = availableRight >= 170 ? r.right + 8 : 8;
+        top = Math.max(8, Math.min(window.innerHeight - Math.min(maxHeight, 220) - 8, r.top - 70));
+      } else {
+        width = Math.min(420, window.innerWidth - 24);
+        left = Math.max(12, Math.min(window.innerWidth - width - 12, r.right - width));
+        top = Math.max(8, r.top - maxHeight - 8);
+      }
+      advancedBody.style.setProperty('--city-tools-left', `${left}px`);
+      advancedBody.style.setProperty('--city-tools-top', `${top}px`);
+      advancedBody.style.setProperty('--city-tools-width', `${width}px`);
+      advancedBody.style.maxHeight = `${Math.max(150, Math.min(maxHeight, window.innerHeight - top - 8))}px`;
+    };
+    advanced.addEventListener('toggle', positionAdvancedTools);
+    window.addEventListener('resize', positionAdvancedTools, { passive: true });
     advanced.querySelector('.city-advanced-close').addEventListener('click',()=>{advanced.open=false;});
     document.addEventListener('pointerdown',e=>{if(advanced.open&&!advanced.contains(e.target)){advanced.open=false;}},{capture:true});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&advanced.open){advanced.open=false;}});
@@ -221,12 +236,6 @@
         <p id="trash-game-feedback" class="skill-feedback" aria-live="polite">با انتخاب سطل درست، پاکیزگی و XP می‌گیری.</p>
       </div>
     </section>`);
-  panel.insertAdjacentHTML("beforeend", `
-    <div class="city-audio-dock" aria-label="کنترل موسیقی هنگام بازی">
-      <button type="button" id="city-sound-toggle" aria-pressed="true">♫ صدا روشن</button>
-      <label for="city-music-volume">موسیقی <input id="city-music-volume" type="range" min="0" max="100" step="1" value="18"></label>
-    </div>
-  `);
   shell.append(canvas, panel);
 
   const style = document.createElement("style");
@@ -819,109 +828,77 @@
   #city-interface .city-touch{left:86px!important}
 }
 `;
-  /* Final responsive pass: persistent non-scrolling mobile actions, compact laptop HUD, and live air haze. */
   style.textContent += `
-    #city-interface .city-actions { z-index:120 !important; }
-    #city-interface .city-audio-dock {
-      position:absolute !important; right:14px !important; bottom:94px !important; z-index:130 !important;
-      display:flex !important; align-items:center !important; gap:7px !important; padding:7px 9px !important;
-      border:1px solid #ffffff55 !important; border-radius:12px !important;
-      background:rgba(7,25,37,.88) !important; color:#fff !important; backdrop-filter:blur(8px) !important;
-      box-shadow:0 5px 16px #0005 !important; pointer-events:auto !important;
+    /* Final stable layout: controls remain inside the city frame on every screen. */
+    #city-interface { overflow:hidden !important; }
+    #city-interface #city-actions {
+      position:absolute !important; left:50% !important; right:auto !important;
+      top:auto !important; bottom:12px !important; transform:translateX(-50%) !important;
+      display:grid !important; grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+      align-items:stretch !important; gap:6px !important;
+      width:min(900px,calc(100% - 28px)) !important; max-width:calc(100% - 28px) !important;
+      min-width:0 !important; max-height:none !important; overflow:visible !important;
+      box-sizing:border-box !important; padding:6px !important;
+      border:1px solid #ffffff3d !important; border-radius:13px !important;
+      background:rgba(7,25,36,.94) !important; z-index:80 !important;
     }
-    #city-interface .city-audio-dock button { min-height:32px !important; padding:5px 9px !important; border:1px solid #ffffff45 !important; border-radius:8px !important; background:#28634d !important; color:#fff !important; font-size:10px !important; font-weight:800 !important; }
-    #city-interface .city-audio-dock label { display:flex !important; align-items:center !important; gap:5px !important; font-size:9px !important; white-space:nowrap !important; }
-    #city-interface .city-audio-dock input { width:82px !important; accent-color:#8ed66e !important; }
-    @media (min-width:761px) and (max-width:1350px) {
-      #city-interface .city-topbar { padding:5px 7px !important; gap:5px !important; }
-      #city-interface .city-metric { padding:4px 5px !important; }
-      #city-interface .city-metric span { font-size:9px !important; }
-      #city-interface .city-metric strong { font-size:11px !important; }
-      #city-interface .city-actions { width:min(760px,calc(100% - 24px)) !important; gap:5px !important; padding:5px !important; }
-      #city-interface .city-actions > .city-primary-action { min-height:46px !important; padding:5px 6px !important; }
-      #city-interface .city-action-icon { font-size:20px !important; }
-      #city-interface .city-action-copy b { font-size:9px !important; }
-      #city-interface .city-action-copy small { font-size:8px !important; }
+    #city-interface #city-actions > .city-primary-action,
+    #city-interface #city-actions > .city-advanced-tools { min-width:0 !important; width:100% !important; max-width:none !important; }
+    #city-interface #city-actions > .city-primary-action {
+      min-height:54px !important; height:auto !important; padding:5px 4px !important;
+      display:flex !important; flex-direction:column !important; justify-content:center !important;
+      align-items:center !important; gap:3px !important; text-align:center !important;
+      overflow-wrap:anywhere !important; line-height:1.35 !important; font-size:10px !important;
+    }
+    #city-interface #city-actions .city-action-icon { font-size:19px !important; }
+    #city-interface #city-actions .city-action-copy { min-width:0 !important; align-items:center !important; }
+    #city-interface #city-actions .city-action-copy b { font-size:9px !important; line-height:1.3 !important; }
+    #city-interface #city-actions .city-action-copy small { display:none !important; }
+    #city-interface #city-actions .city-advanced-tools summary {
+      display:flex !important; min-height:54px !important; height:100% !important;
+      padding:5px 3px !important; align-items:center !important; justify-content:center !important;
+      text-align:center !important; font-size:10px !important; line-height:1.4 !important;
+      overflow-wrap:anywhere !important; box-sizing:border-box !important;
+    }
+    #city-interface .city-advanced-body {
+      position:fixed !important; left:var(--city-tools-left,8px) !important;
+      top:var(--city-tools-top,8px) !important; right:auto !important; bottom:auto !important;
+      width:var(--city-tools-width,min(420px,calc(100vw - 24px))) !important;
+      max-width:calc(100vw - 16px) !important; max-height:68vh !important;
+      overflow:auto !important; z-index:2147483000 !important;
     }
     @media (max-width:760px), (hover:none) and (pointer:coarse) {
-      #city-interface .city-actions {
-        position:absolute !important; top:50% !important; bottom:auto !important; left:max(6px,env(safe-area-inset-left)) !important; right:auto !important;
-        transform:translateY(-50%) !important; display:flex !important; flex-direction:column !important; flex-wrap:nowrap !important;
-        align-items:stretch !important; justify-content:center !important; gap:5px !important;
-        width:clamp(104px,25vw,124px) !important; min-width:0 !important; max-width:124px !important;
-        max-height:none !important; height:auto !important; overflow:visible !important; padding:6px !important;
-        border:1px solid #ffffff55 !important; border-radius:13px !important; background:rgba(5,24,36,.88) !important;
-        box-shadow:0 6px 20px #0007 !important; backdrop-filter:blur(7px) !important;
+      #city-interface #city-actions {
+        left:max(7px,env(safe-area-inset-left)) !important; right:auto !important;
+        top:50% !important; bottom:auto !important; transform:translateY(-50%) !important;
+        display:flex !important; flex-direction:column !important; flex-wrap:nowrap !important;
+        justify-content:center !important; align-items:stretch !important;
+        width:112px !important; max-width:112px !important; min-width:0 !important;
+        gap:4px !important; padding:5px !important; max-height:none !important; overflow:visible !important;
       }
-      #city-interface .city-actions > .city-primary-action {
-        display:flex !important; flex:0 0 auto !important; flex-direction:row !important; justify-content:flex-start !important;
-        align-items:center !important; gap:5px !important; width:100% !important; min-width:0 !important; max-width:none !important;
-        min-height:43px !important; height:auto !important; padding:5px 6px !important; text-align:right !important;
-        white-space:normal !important; border-radius:9px !important;
-      }
-      #city-interface .city-action-icon { font-size:18px !important; }
-      #city-interface .city-action-copy { display:flex !important; align-items:flex-start !important; min-width:0 !important; gap:1px !important; }
-      #city-interface .city-action-copy b { font-size:9px !important; line-height:1.35 !important; overflow-wrap:anywhere !important; }
-      #city-interface .city-action-copy small { font-size:8px !important; line-height:1.2 !important; }
-      #city-interface .city-advanced-tools { display:block !important; width:100% !important; min-width:0 !important; grid-column:auto !important; }
-      #city-interface .city-advanced-tools summary { min-height:38px !important; height:auto !important; padding:5px !important; font-size:9px !important; }
-      #city-interface .city-advanced-body { right:calc(100% + 8px) !important; left:auto !important; top:50% !important; bottom:auto !important; transform:translateY(-50%) !important; width:min(260px,58vw) !important; max-height:72vh !important; overflow:auto !important; }
-      #city-interface .city-touch { left:132px !important; right:8px !important; bottom:max(7px,env(safe-area-inset-bottom)) !important; z-index:140 !important; }
-      #city-interface .city-audio-dock { right:8px !important; left:auto !important; bottom:94px !important; padding:5px 7px !important; gap:5px !important; }
-      #city-interface .city-audio-dock input { width:62px !important; }
-      #city-interface .city-audio-dock label { font-size:8px !important; }
+      #city-interface #city-actions > .city-primary-action { min-height:42px !important; height:42px !important; flex:0 0 42px !important; flex-direction:row !important; justify-content:flex-start !important; gap:5px !important; padding:4px 5px !important; text-align:right !important; }
+      #city-interface #city-actions .city-action-icon { font-size:16px !important; flex:0 0 auto !important; }
+      #city-interface #city-actions .city-action-copy { align-items:flex-start !important; }
+      #city-interface #city-actions .city-action-copy b { font-size:8px !important; text-align:right !important; }
+      #city-interface #city-actions .city-advanced-tools summary { min-height:40px !important; height:40px !important; font-size:9px !important; }
+      #city-interface .city-touch { left:auto !important; right:max(8px,env(safe-area-inset-right)) !important; bottom:max(8px,env(safe-area-inset-bottom)) !important; z-index:140 !important; }
       #city-interface .city-progression-toggle { top:calc(82px + env(safe-area-inset-top)) !important; right:8px !important; }
       #city-interface .city-progression { top:calc(122px + env(safe-area-inset-top)) !important; right:8px !important; left:auto !important; }
-      #city-interface .city-notice { top:calc(82px + env(safe-area-inset-top)) !important; left:138px !important; max-width:calc(100vw - 150px) !important; }
+      #city-interface .city-notice { left:126px !important; max-width:calc(100vw - 138px) !important; }
     }
-    @media (max-width:390px) {
-      #city-interface .city-actions { width:102px !important; padding:4px !important; gap:4px !important; }
-      #city-interface .city-actions > .city-primary-action { min-height:40px !important; padding:4px !important; }
-      #city-interface .city-action-icon { font-size:16px !important; }
-      #city-interface .city-action-copy b { font-size:8px !important; }
-      #city-interface .city-action-copy small { font-size:7px !important; }
-      #city-interface .city-touch { left:112px !important; }
-      #city-interface .city-audio-dock input { width:52px !important; }
+    @media (max-width:380px) {
+      #city-interface #city-actions { width:104px !important; max-width:104px !important; left:5px !important; }
+      #city-interface #city-actions > .city-primary-action { min-height:39px !important; height:39px !important; flex-basis:39px !important; }
+      #city-interface #city-actions .city-action-copy b { font-size:7px !important; }
     }
     @media (max-height:520px) and (orientation:landscape) {
-      #city-interface .city-actions { gap:3px !important; padding:4px !important; }
-      #city-interface .city-actions > .city-primary-action { min-height:35px !important; padding:3px 4px !important; }
-      #city-interface .city-action-icon { font-size:15px !important; }
-      #city-interface .city-action-copy b { font-size:8px !important; }
-      #city-interface .city-action-copy small { display:none !important; }
-      #city-interface .city-audio-dock { bottom:74px !important; }
-      #city-interface .city-touch { bottom:5px !important; }
+      #city-interface #city-actions { gap:3px !important; padding:4px !important; }
+      #city-interface #city-actions > .city-primary-action { min-height:36px !important; height:36px !important; flex-basis:36px !important; }
+      #city-interface #city-actions .city-advanced-tools summary { min-height:36px !important; height:36px !important; }
     }
   `;
 
   document.head.appendChild(style);
-
-  const citySoundButton = $("city-sound-toggle");
-  const cityMusicVolume = $("city-music-volume");
-  const sourceSoundButton = document.getElementById("sound-toggle");
-  const sourceMusicVolume = document.getElementById("music-volume");
-  if (citySoundButton && sourceSoundButton) {
-    const refreshCitySound = () => {
-      const enabled = !citySoundButton.dataset.muted || citySoundButton.dataset.muted !== "true";
-      citySoundButton.textContent = enabled ? "♫ صدا روشن" : "♫ صدا خاموش";
-      citySoundButton.setAttribute("aria-pressed", String(enabled));
-    };
-    citySoundButton.dataset.muted = localStorage.getItem("minecraft2d-sound") === "off" ? "true" : "false";
-    refreshCitySound();
-    citySoundButton.addEventListener("click", () => {
-      sourceSoundButton.click();
-      citySoundButton.dataset.muted = localStorage.getItem("minecraft2d-sound") === "off" ? "true" : "false";
-      refreshCitySound();
-    });
-  }
-  if (cityMusicVolume && sourceMusicVolume) {
-    cityMusicVolume.value = sourceMusicVolume.value;
-    cityMusicVolume.addEventListener("input", () => {
-      sourceMusicVolume.value = cityMusicVolume.value;
-      sourceMusicVolume.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    sourceMusicVolume.addEventListener("input", () => { cityMusicVolume.value = sourceMusicVolume.value; });
-  }
 
   const fa = (n) => new Intl.NumberFormat("fa-IR").format(Math.round(n));
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -1876,28 +1853,10 @@
       const alpha=phaseInfo.key==="night"?.9:phaseInfo.key==="twilight"?.42:.18;
       for(let i=0;i<58;i++){const sx=(i*97+23)%Math.max(1,w),sy=15+(i*41)%Math.max(30,g*.55);ctx.fillStyle=`rgba(255,255,225,${alpha*(.65+.35*Math.sin(city.elapsed*2+i))})`;ctx.fillRect(sx,sy,i%7===0?2:1,i%7===0?2:1);}
     }
-    // آسمان و دید افقی با کیفیت واقعی هوای شهر تغییر می‌کند: هوای پاک آبی و شفاف، هوای آلوده خاکستری و مه‌آلود.
-    const pollution=clamp((86-city.air)/86,0,1);
-    if(pollution>.015){
-      ctx.fillStyle=`rgba(91,103,109,${pollution*.34})`;ctx.fillRect(0,0,w,h);
-      const haze=ctx.createLinearGradient(0,g*.24,0,g*1.08);
-      haze.addColorStop(0,`rgba(132,145,145,${pollution*.025})`);
-      haze.addColorStop(.48,`rgba(145,153,151,${pollution*.13})`);
-      haze.addColorStop(1,`rgba(174,177,166,${pollution*.48})`);
-      ctx.fillStyle=haze;ctx.fillRect(0,0,w,g*1.08);
-      // نوارهای مهِ متحرک نزدیک افق، با جهت باد جابه‌جا می‌شوند.
-      ctx.save();ctx.globalAlpha=pollution*.19;
-      for(let i=0;i<5;i++){
-        const drift=city.elapsed*(8+city.windSpeed*.55)*city.windDirection;
-        const x=((i*197+drift-cam*.08)%(w+260)+w+260)%(w+260)-130;
-        const y=g*(.48+i*.075);
-        const mist=ctx.createRadialGradient(x,y,8,x,y,Math.max(90,w*.22));
-        mist.addColorStop(0,"rgba(205,211,205,.38)");mist.addColorStop(1,"rgba(205,211,205,0)");
-        ctx.fillStyle=mist;ctx.fillRect(x-w*.25,y-45,w*.5,100);
-      }
-      ctx.restore();
-    }
-    if(city.weather==="گردوغبار"){ctx.fillStyle=`rgba(198,154,91,${.10+pollution*.13})`;ctx.fillRect(0,0,w,g);}
+    // مه آلودگی: با افت کیفیت هوا، لایهٔ خاکستری به‌آرامی پررنگ‌تر می‌شود.
+    const pollution=clamp((72-city.air)/72,0,1);
+    if(pollution>.02){ctx.fillStyle=`rgba(105,116,119,${pollution*.23})`;ctx.fillRect(0,0,w,h);}
+    if(city.weather==="گردوغبار"){ctx.fillStyle="#c69a5b25";ctx.fillRect(0,0,w,g);}
     if(city.weather==="مه‌آلود"){ctx.fillStyle="rgba(220,232,235,.22)";ctx.fillRect(0,0,w,h);}
     if(city.weather==="بارانی"||city.weather==="طوفانی"){
       ctx.strokeStyle="#b9d9ed88";ctx.lineWidth=1.2;
@@ -1930,17 +1889,7 @@
     // خط‌کشی عابر پیاده و چراغ‌های خیابان برای خواناتر شدن فضای شهر
     for(let x=260;x<12000;x+=720){const sx=x-cam;if(sx>-40&&sx<w+40){for(let k=0;k<6;k++)rect(sx+k*13,g+50,7,28,"#f4f1df");}}
     for(let x=250;x<12000;x+=520){const sx=x-cam;if(sx>-50&&sx<w+50){drawStreetLamp(sx,g);if(phaseInfo.key==="night"||phaseInfo.key==="twilight"){ctx.fillStyle="#ffe49a33";ctx.beginPath();ctx.arc(sx+12,g-120,48,0,Math.PI*2);ctx.fill();}}}
-    // چراغ راهنمایی با چرخهٔ سبز و قرمز در تقاطع مرکزی
-    const signalX=1200-cam, signalPhase=city.elapsed%18, signalRed=signalPhase<8, signalYellow=signalPhase>=15;
-    if(signalX>-45&&signalX<w+45){
-      rect(signalX-3,g-154,6,154,"#3c4850");rect(signalX-15,g-190,30,62,"#26343b");
-      ctx.beginPath();ctx.arc(signalX,g-176,8,0,Math.PI*2);ctx.fillStyle=signalRed?"#f04444":"#693b3b";ctx.fill();
-      ctx.beginPath();ctx.arc(signalX,g-165,6,0,Math.PI*2);ctx.fillStyle=signalYellow?"#ffd34e":"#5b5638";ctx.fill();
-      ctx.beginPath();ctx.arc(signalX,g-153,8,0,Math.PI*2);ctx.fillStyle=(!signalRed&&!signalYellow)?"#42d477":"#3d684a";ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(signalRed?"ایست":signalYellow?"آماده":"حرکت",signalX,g-198);
-    }
-    // چراغ‌های راهنمایی تکرارشونده در تقاطع‌های شهر؛ خودروها در خط توقف می‌ایستند.
-    for(const worldX of [1200,3000,4400]){const sx=worldX-cam;const phase=city.elapsed%18,red=phase<8,yellow=phase>=15;if(sx>-45&&sx<w+45){rect(sx-3,g-154,6,154,"#3c4850");rect(sx-15,g-190,30,62,"#26343b");ctx.beginPath();ctx.arc(sx,g-176,8,0,Math.PI*2);ctx.fillStyle=red?"#f04444":"#693b3b";ctx.fill();ctx.beginPath();ctx.arc(sx,g-165,6,0,Math.PI*2);ctx.fillStyle=yellow?"#ffd34e":"#5b5638";ctx.fill();ctx.beginPath();ctx.arc(sx,g-153,8,0,Math.PI*2);ctx.fillStyle=(!red&&!yellow)?"#42d477":"#3d684a";ctx.fill();ctx.fillStyle="#fff";ctx.font="10px NotoGame,Tahoma";ctx.textAlign="center";ctx.fillText(red?"ایست":yellow?"آماده":"حرکت",sx,g-198);}}
+    // چراغ‌های راهنمایی پس از رسم ساختمان‌ها در لایهٔ جلویی رسم می‌شوند.
     // عناصر ثابت در مختصات دنیای شهر
     const items=[];
     for(let i=0;i<31;i++){const x=100+i*390;items.push({x,draw:()=>drawHouse(x-cam,g,i)});}
@@ -1969,6 +1918,30 @@
       if(b.id==="hospital"){rect(sx+35,g-27,48,18,"#f2f4f5");rect(sx+39,g-24,17,8,"#9bd0e0");rect(sx+58,g-24,17,8,"#9bd0e0");ctx.fillStyle="#d84a4a";ctx.fillRect(sx+55,g-30,5,15);ctx.fillRect(sx+50,g-25,15,5);ctx.fillStyle="#263b48";ctx.beginPath();ctx.arc(sx+45,g-8,5,0,Math.PI*2);ctx.arc(sx+73,g-8,5,0,Math.PI*2);ctx.fill();}
       if(b.id==="park"){rect(sx-29,g-17,58,4,"#815638");rect(sx-24,g-28,5,13,"#805a3e");rect(sx+20,g-28,5,13,"#805a3e");}
       }}
+    // چراغ راهنمایی سه‌حالته؛ یک‌بار برای هر تقاطع و در جلوی ساختمان‌ها رسم می‌شود.
+    const signalPhase = city.elapsed % 18;
+    const signalRed = signalPhase < 8;
+    const signalYellow = signalPhase >= 15;
+    for (const worldX of [1200, 3000, 4400]) {
+      const sx = worldX - 38 - cam;
+      if (sx < -45 || sx > w + 45) continue;
+      // پایه و ستون کنار جدول؛ چراغ در ارتفاع قابل‌دید قرار می‌گیرد.
+      rect(sx - 5, g + 29, 10, 8, "#27343a");
+      rect(sx - 3, g - 142, 6, 171, "#46545b");
+      rect(sx - 19, g - 190, 38, 76, "#202c33");
+      rect(sx - 15, g - 186, 30, 68, "#34434b");
+      const lamps = [
+        { y: g - 174, on: signalRed, color: "#f04444", dim: "#633b3d" },
+        { y: g - 152, on: signalYellow, color: "#ffd34e", dim: "#665b35" },
+        { y: g - 130, on: !signalRed && !signalYellow, color: "#42d477", dim: "#3d684a" }
+      ];
+      for (const lamp of lamps) {
+        ctx.beginPath(); ctx.arc(sx, lamp.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = lamp.on ? lamp.color : lamp.dim; ctx.fill();
+        if (lamp.on) { ctx.shadowColor = lamp.color; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0; }
+      }
+      ctx.fillStyle = "#d8e3e7"; ctx.fillRect(sx - 23, g - 195, 46, 4);
+    }
     // زباله‌های قابل جمع‌آوری در کنار خیابان
     city.trashPositions.forEach((tx,i)=>{if(city.trashCollectedFlags?.[i])return;const sx=tx-cam;if(sx>-45&&sx<w+45){
       ctx.fillStyle="#17252b55";ctx.beginPath();ctx.ellipse(sx,g+37,19,4,0,0,Math.PI*2);ctx.fill();
@@ -2215,6 +2188,7 @@
     render();renderProgression();city.raf=requestAnimationFrame(loop);
   }
   function enterCity() {
+    if (window.Minecraft2DAudio) window.Minecraft2DAudio.pauseMusic();
     document.body.classList.add("city-mode");
     loadCity();
     repairBuildingOverlaps();
@@ -2240,6 +2214,7 @@
   function exitCity() {
     if(!city.active)return;
     document.body.classList.remove("city-mode");
+    if (window.Minecraft2DAudio) window.Minecraft2DAudio.resumeMusic();
     saveCity();city.active=false;cancelAnimationFrame(city.raf);city.keys=Object.create(null);
     canvas.style.display="none";panel.style.display="none";$("city-report").hidden=true;
     const gameCanvas=$("game-canvas");if(gameCanvas)gameCanvas.style.visibility="";

@@ -248,8 +248,13 @@
     }
     function getVolumes() { return { music: musicVolume, effects: effectsVolume }; }
     updateButton();
-    return { unlock, play, toggle, setMusicVolume, setEffectsVolume, getVolumes, isEnabled: () => enabled, updateButton };
+    return { unlock, play, toggle, setMusicVolume, setEffectsVolume, getVolumes, isEnabled: () => enabled, updateButton,
+      pauseMusic: () => { if (music) music.pause(); },
+      resumeMusic: startMusic
+    };
   })();
+  // رابط کنترل موسیقی بین بازی اصلی و محیط مستقل نفس شهر.
+  window.Minecraft2DAudio = Sound;
   const world = new World();
   const player = { x: 80, y: 0, width: 32, height: 72, vx: 0, vy: 0, onGround: false,
     health: 20, maxHealth: 20, hunger: 20, maxHunger: 20, hungerTimer: 0, starvationTimer: 0,
