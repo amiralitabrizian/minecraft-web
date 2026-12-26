@@ -53,30 +53,50 @@
   const { TOOL_INFO, RECIPES, ITEM_NAMES, FOOD_VALUES, SMELT_RECIPES, BLOCK_HARDNESS, GameClock, MobSystem, furnaceState, updateFurnace } = Systems;
   // A persistent landmark that connects the block world to the city module.
   const CITY_PORTAL_X = 2400;
+  let cityPortalHoldStarted = 0;
+  let cityPortalAutoEntering = false;
+  const CITY_PORTAL_HOLD_MS = 2600;
+  const isTouchPortalDevice = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
   function isNearCityPortal() {
     return Math.abs((player?.x || 0) - CITY_PORTAL_X) < 132;
-  }
-  const PORTAL_WAIT = 3;
-  let portalDwell = 0, portalArmed = true, portalLast = 0;
-  function updatePortalDwell() {
-    const now = performance.now(), dt = Math.min(.1, (now - (portalLast || now)) / 1000); portalLast = now;
-    const inside = Math.abs(player.x + player.width / 2 - CITY_PORTAL_X) < 34 && Math.abs(player.y + player.height - surfaceY(CITY_PORTAL_X)) < 90;
-    if (!inside) { portalArmed = true; portalDwell = 0; return; }
-    const menu = document.getElementById("main-menu-panel");
-    if (!portalArmed || !player.alive || (menu && !menu.hidden)) return;
-    portalDwell += dt;
-    if (portalDwell >= PORTAL_WAIT) { portalArmed = false; portalDwell = 0; enterCityFromPortal(); }
   }
   function updateCityPortalAccess() {
     const button = document.getElementById("menu-city-button");
     const hint = document.getElementById("city-portal-hint");
     const near = isNearCityPortal();
+    const mobile = isTouchPortalDevice();
     if (button) {
       button.disabled = true;
       button.textContent = "🌿 نفس شهر 🔒";
-      button.setAttribute("aria-label", "قفل است؛ برای ورود داخل دروازه بایست");
+      button.setAttribute("aria-label", "قفل است؛ برای ورود داخل دروازه بمان");
     }
-    if (hint) hint.textContent = near ? "داخل دروازه بایست تا قفل باز شود" : "در دنیا دنبال دروازه بگرد";
+    if (hint) hint.textContent = near ? "داخل دروازه بمان تا قفل باز شود…" : "در دنیا دنبال دروازه بگرد";
+    const menu = document.getElementById("main-menu-panel");
+    const inside = Math.abs(player.x + player.width / 2 - CITY_PORTAL_X) < 40 && Math.abs(player.y + player.height - surfaceY(CITY_PORTAL_X)) < 90 && player.alive && (!menu || menu.hidden);
+    let progress = document.getElementById("city-portal-hold-progress");
+    if (inside && !cityPortalAutoEntering) {
+      if (!progress) {
+        progress = document.createElement("div");
+        progress.id = "city-portal-hold-progress";
+        progress.innerHTML = '<span>برای ورود، داخل دروازه بمان</span><i><b></b></i>';
+        progress.style.cssText = "position:fixed;z-index:9998;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(300px,82vw);padding:12px 16px;border:1px solid #a8ffe1;border-radius:16px;background:#082b32ed;color:#fff;text-align:center;font:700 13px/1.7 Tahoma,Arial,sans-serif;box-shadow:0 8px 30px #0008;pointer-events:none";
+        progress.querySelector("i").style.cssText = "display:block;height:8px;margin-top:7px;border-radius:20px;background:#ffffff35;overflow:hidden";
+        progress.querySelector("b").style.cssText = "display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#65e6a0,#a6f3e8);transition:width .08s linear";
+        document.body.appendChild(progress);
+      }
+      if (!cityPortalHoldStarted) cityPortalHoldStarted = performance.now();
+      const ratio = Math.min(1, (performance.now() - cityPortalHoldStarted) / CITY_PORTAL_HOLD_MS);
+      progress.querySelector("b").style.width = `${ratio * 100}%`;
+      if (ratio >= 1) {
+        cityPortalAutoEntering = true;
+        progress.querySelector("span").textContent = "در حال انتقال به نفس شهر…";
+        enterCityFromPortal();
+      }
+    } else {
+      cityPortalHoldStarted = 0;
+      if (Math.abs(player.x + player.width / 2 - CITY_PORTAL_X) >= 40) cityPortalAutoEntering = false;
+      if (progress) progress.remove();
+    }
   }
   function enterCityFromPortal() {
     if (!isNearCityPortal()) return false;
@@ -355,6 +375,7 @@
 
   function releaseInputs() {
     keys.left = keys.right = keys.sprint = keys.sprintLeft = keys.sprintRight = touch.left = touch.right = touch.sprintLeft = touch.sprintRight = false;
+    [leftButton, rightButton, jumpButton].forEach(button => button && button.classList.remove("is-pressed"));
     cancelBreaking();
   }
 
@@ -428,20 +449,41 @@
 
   function connectHoldButton(button, direction) {
     if (!button) return;
-    const pointers = new Set();
+    const activePointers = new Set();
     let lastPress = 0;
-    button.addEventListener("pointerdown", event => {
+    const sprintKey = direction === "left" ? "sprintLeft" : "sprintRight";
+    const begin = event => {
       if (document.body.classList.contains("needs-landscape")) return;
-      event.preventDefault();
-      pointers.add(event.pointerId);
-      const now = performance.now(); if (now - lastPress < 350) touch[direction === "left" ? "sprintLeft" : "sprintRight"] = true; lastPress = now;
+      if (event.cancelable) event.preventDefault();
+      if (event.pointerId !== undefined) activePointers.add(event.pointerId);
+      const now = performance.now();
+      if (now - lastPress < 350) touch[sprintKey] = true;
+      lastPress = now;
       touch[direction] = true;
-      try { button.setPointerCapture(event.pointerId); } catch (_) {}
-    });
-    const stop = event => { pointers.delete(event.pointerId); touch[direction] = pointers.size > 0; if (!pointers.size) touch[direction === "left" ? "sprintLeft" : "sprintRight"] = false; };
-    button.addEventListener("pointerup", stop);
-    button.addEventListener("pointercancel", stop);
-    button.addEventListener("lostpointercapture", stop);
+      button.classList.add("is-pressed");
+    };
+    const finish = event => {
+      if (event && event.pointerId !== undefined) activePointers.delete(event.pointerId);
+      // The window-level release below also handles a finger leaving the button.
+      if (event && activePointers.size && event.pointerId !== undefined) return;
+      activePointers.clear();
+      touch[direction] = false;
+      touch[sprintKey] = false;
+      button.classList.remove("is-pressed");
+    };
+    button.addEventListener("pointerdown", begin, { passive: false });
+    window.addEventListener("pointerup", finish, { passive: true });
+    window.addEventListener("pointercancel", finish, { passive: true });
+    // Fallback for older mobile browsers without Pointer Events.
+    if (!window.PointerEvent) {
+      button.addEventListener("touchstart", begin, { passive: false });
+      window.addEventListener("touchend", finish, { passive: true });
+      window.addEventListener("touchcancel", finish, { passive: true });
+      button.addEventListener("mousedown", begin);
+      window.addEventListener("mouseup", finish);
+    }
+    button.addEventListener("contextmenu", event => event.preventDefault());
+    button.addEventListener("dragstart", event => event.preventDefault());
   }
 
   function screenToWorld(event) {
@@ -464,10 +506,38 @@
     render();
   }
 
+  function collectDropAtWorldPoint(point) {
+    if (!point || !player.alive || anyPanelOpen()) return false;
+    let bestIndex = -1, bestDistance = Infinity;
+    for (let i = 0; i < drops.length; i++) {
+      const drop = drops[i];
+      const dx = point.x - (drop.x + 9), dy = point.y - (drop.y + 9);
+      const distance = Math.hypot(dx, dy);
+      if (distance <= 25 && distance < bestDistance) { bestDistance = distance; bestIndex = i; }
+    }
+    if (bestIndex < 0) return false;
+    const drop = drops[bestIndex];
+    const added = addItemPartial(drop.type, Math.max(1, drop.count || 1), drop.durability ?? null, false);
+    if (added <= 0) { setStatus("کیف ابزار جا ندارد؛ ابتدا یک خانه را خالی کن"); return true; }
+    drop.count = Math.max(0, (drop.count || 1) - added);
+    if (drop.count <= 0) drops.splice(bestIndex, 1);
+    renderInventory();
+    Sound.play("pickup");
+    setStatus(`${typeName(drop.type)} جمع شد و وارد کیف ابزار شد`);
+    return true;
+  }
+
   function handleCanvasPointer(event) {
     if (document.body.classList.contains("needs-landscape") || anyPanelOpen() || !player.alive) return;
     pointerWorld = screenToWorld(event);
     const block = blockAtPoint(pointerWorld);
+
+    // A direct tap on a dropped item picks it up; the hotbar never blocks this action.
+    if (event.pointerType !== "mouse" && collectDropAtWorldPoint(pointerWorld)) {
+      event.preventDefault();
+      render();
+      return;
+    }
 
     // Desktop keeps the familiar mouse scheme: hold left to mine/hit, right to use/place.
     if (event.pointerType === "mouse") {
@@ -1061,7 +1131,8 @@
     }
     if (clockElement) {
       const phase = ({ night: "شب", sunrise: "سپیده‌دم", sunset: "غروب", day: "روز" })[clock.phase] || "روز";
-      clockElement.innerHTML = `<span class="clock-icon">${clock.phase === "night" ? "☾" : "☀"}</span><span>${clock.text}</span><small>${phase}</small>`;
+      const dayProgress = Math.max(0, Math.min(100, (clock.minutes / 1440) * 100));
+      clockElement.innerHTML = `<span class="clock-icon">${clock.phase === "night" ? "☾" : "☀"}</span><span class="clock-time">${clock.text}</span><small>${phase}</small><i class="clock-progress" aria-label="پیشرفت زمان روز"><b style="width:${dayProgress}%"></b></i>`;
     }
   }
   function damagePlayer(amount, source = "") {
@@ -1571,7 +1642,6 @@
 
   function render() {
     updateCityPortalAccess();
-    updatePortalDwell();
     const width = gameShell.clientWidth;
     const height = gameShell.clientHeight;
     const minutes = clock.minutes;
@@ -1715,13 +1785,12 @@
         ctx.fillStyle = "#f1fff7"; ctx.textAlign = "center"; ctx.font = "bold 15px NotoGame, Tahoma,Arial,sans-serif";
         ctx.shadowColor = "#073c37"; ctx.shadowBlur = 7;
         ctx.fillText("ورود به نفس شهر", portalX, by - 18);
+        ctx.font = "30px Tahoma"; ctx.fillText(cityPortalAutoEntering ? "🔓" : "🔒", portalX, by + 36);
         ctx.shadowBlur = 0;
-        const opening = portalDwell > 0;
-        ctx.font = "bold 30px Tahoma"; ctx.fillText(opening ? "🔓" : "🔒", portalX, by + 78);
         if (isNearCityPortal()) {
           ctx.fillStyle = "#102c35dd"; ctx.fillRect(portalX - 96, by - 48, 192, 22);
           ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px NotoGame, Tahoma,Arial,sans-serif";
-          ctx.fillText(opening ? `در حال باز شدن… ${new Intl.NumberFormat("fa-IR").format(Math.ceil(PORTAL_WAIT - portalDwell))}` : "داخل دروازه برو و بایست", portalX, by - 33);
+          ctx.fillText("داخل دروازه برو و بمان", portalX, by - 33);
         }
         ctx.restore();
       }
@@ -1872,7 +1941,20 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) { releaseInputs(); saveGame(false); } });
   connectHoldButton(leftButton, "left");
   connectHoldButton(rightButton, "right");
-  jumpButton.addEventListener("pointerdown", event => { event.preventDefault(); jump("touch"); });
+  if (jumpButton) {
+    const doJump = event => { if (event.cancelable) event.preventDefault(); jump("touch"); jumpButton.classList.add("is-pressed"); };
+    const endJump = () => jumpButton.classList.remove("is-pressed");
+    jumpButton.addEventListener("pointerdown", doJump, { passive: false });
+    window.addEventListener("pointerup", endJump, { passive: true });
+    window.addEventListener("pointercancel", endJump, { passive: true });
+    if (!window.PointerEvent) {
+      jumpButton.addEventListener("touchstart", doJump, { passive: false });
+      window.addEventListener("touchend", endJump, { passive: true });
+      window.addEventListener("touchcancel", endJump, { passive: true });
+      jumpButton.addEventListener("mousedown", doJump);
+      window.addEventListener("mouseup", endJump);
+    }
+  }
   connectBreakHold(breakButton);
   connectBreakHold(touchBreakButton);
   if (touchPlaceButton) touchPlaceButton.addEventListener("click", placeBlockNearSelection);
