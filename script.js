@@ -357,15 +357,12 @@
       matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches;
     document.body.classList.toggle("touch-device", touchDevice);
     const portrait = isPortraitViewport();
-    const needsLandscape = touchDevice && portrait;
-    document.body.classList.toggle("needs-landscape", needsLandscape);
+    // اجرای گوشی در هر دو جهت؛ صفحهٔ چرخاندن اجباری دیگر بازی را مسدود نمی‌کند.
+    const needsLandscape = false;
+    document.body.classList.toggle("needs-landscape", false);
     document.body.classList.toggle("phone-landscape", touchDevice && !portrait);
-    if (needsLandscape) {
-      setStatus("برای شروع، گوشی را افقی کنید");
-      releaseInputs();
-    } else {
-      setStatus("بازی آماده است — بلاک‌ها را لمس یا کلیک کن");
-    }
+    document.body.classList.toggle("phone-portrait", touchDevice && portrait);
+    setStatus("بازی آماده است — بلاک‌ها را لمس یا کلیک کن");
     console.log("[DEVICE]", { touchDevice, portrait, needsLandscape, width: innerWidth, height: innerHeight });
   }
 
@@ -1680,30 +1677,44 @@
 
     // Distant pixel-art mountain silhouettes add depth while staying inexpensive to render.
     const mountainDrift = camera.x * .12;
+    // هر لایه یک خط‌الرأس پیوسته می‌سازد؛ چندضلعیِ بسته مانع ایجاد شکاف
+    // در لبهٔ قله‌ها هنگام حرکت دوربین و تغییر عرض صفحه می‌شود.
     for (let layer = 0; layer < 3; layer++) {
       const baseY = height * (.57 + layer * .055);
-      const step = 260 + layer * 95;
+      const step = 250 + layer * 72;
       const offset = ((mountainDrift * (1 + layer * .65)) % step + step) % step;
-      ctx.fillStyle = ["#8bb2bd55", "#587f8e88", "#355e6cbb"][layer];
-      for (let i = -2; i < Math.ceil(width / step) + 3; i++) {
+      const peakColor = ["#e9f5f477", "#d4e6e066", "#b5d2d055"][layer];
+      const ridge = [];
+      for (let i = -2; i <= Math.ceil(width / step) + 3; i++) {
         const mx = i * step - offset;
-        const peak = 95 + ((i * 47 + layer * 31) % 75);
+        const seed = Math.abs((i * 47 + layer * 31) % 75);
+        const peak = 92 + seed;
+        const shoulder = baseY - peak * .30;
+        ridge.push({x:mx - step * .50, y:baseY});
+        ridge.push({x:mx, y:baseY - peak});
+        ridge.push({x:mx + step * .50, y:shoulder});
+      }
+      ctx.beginPath();
+      ctx.moveTo(-step * 2, height + 4);
+      ctx.lineTo(ridge[0].x, ridge[0].y);
+      for (const point of ridge) ctx.lineTo(point.x, point.y);
+      ctx.lineTo(width + step * 2, height + 4);
+      ctx.closePath();
+      ctx.fillStyle = ["#8bb2bd55", "#587f8e88", "#355e6cbb"][layer];
+      ctx.fill();
+      // کلاهک‌های برفی روی قله‌ها، مستقل از چندضلعی اصلی رسم می‌شوند.
+      ctx.fillStyle = peakColor;
+      for (let i = 0; i < ridge.length; i += 3) {
+        const peak = ridge[i + 1];
+        if (!peak || peak.x < -step || peak.x > width + step) continue;
         ctx.beginPath();
-        ctx.moveTo(mx - step * .78, baseY);
-        ctx.lineTo(mx, baseY - peak);
-        ctx.lineTo(mx + step * .78, baseY);
+        ctx.moveTo(peak.x - 31, peak.y + 38);
+        ctx.lineTo(peak.x, peak.y);
+        ctx.lineTo(peak.x + 34, peak.y + 39);
+        ctx.lineTo(peak.x + 10, peak.y + 29);
+        ctx.lineTo(peak.x, peak.y + 43);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = layer === 0 ? "#e9f5f455" : layer === 1 ? "#d4e6e044" : "#b5d2d044";
-        ctx.beginPath();
-        ctx.moveTo(mx - 28, baseY - peak + 35);
-        ctx.lineTo(mx, baseY - peak);
-        ctx.lineTo(mx + 31, baseY - peak + 37);
-        ctx.lineTo(mx + 9, baseY - peak + 28);
-        ctx.lineTo(mx, baseY - peak + 40);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = ["#8bb2bd55", "#587f8e88", "#355e6cbb"][layer];
       }
     }
 

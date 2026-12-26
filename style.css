@@ -1725,3 +1725,32 @@ html,body,button,input,select,textarea{font-family:NotoGame,Tahoma,Arial,sans-se
   #top-hud #clock-hud{order:0!important;min-width:108px!important;width:max-content!important;max-width:46vw!important}
   #top-hud #vitals-hud{order:1!important}
 }
+
+
+/* v50: phone portrait is a supported play mode; keep the scene visible and controls reachable. */
+@media (pointer:coarse), (hover:none), (max-width:760px) {
+  body.phone-portrait #game-shell { width:100vw!important;height:100dvh!important;min-height:100dvh!important;visibility:visible!important;opacity:1!important; }
+  body.phone-portrait #game-canvas { display:block!important;width:100%!important;height:100%!important; }
+  body.phone-portrait #top-hud { top:max(5px,env(safe-area-inset-top))!important;left:5px!important;right:5px!important;gap:4px!important;align-items:flex-start!important; }
+  body.phone-portrait #help { display:none!important; }
+  body.phone-portrait #debug-status { max-width:48vw!important;font-size:9px!important;padding:4px 6px!important; }
+  body.phone-portrait #clock-hud { font-size:10px!important;padding:4px 6px!important; }
+  body.phone-portrait #vitals-hud { transform:scale(.78)!important;transform-origin:top right!important; }
+  body.phone-portrait #quick-tools { top:auto!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important; }
+  body.phone-portrait #quick-tools button { min-width:40px!important;width:40px!important;height:38px!important;padding:3px!important;font-size:12px!important; }
+  body.phone-portrait #touch-controls { display:flex!important;left:8px!important;right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;align-items:flex-end!important;z-index:90!important; }
+  body.phone-portrait #touch-controls .move-controls { gap:7px!important; }
+  body.phone-portrait #touch-controls .action-controls { display:flex!important;gap:5px!important;max-width:48vw!important;flex-wrap:wrap!important;justify-content:flex-end!important; }
+  body.phone-portrait #touch-controls button { min-width:44px!important;width:44px!important;min-height:44px!important;height:44px!important;font-size:17px!important;padding:4px!important; }
+  body.phone-portrait #touch-break-button, body.phone-portrait #touch-place-button { min-width:48px!important;width:48px!important;font-size:10px!important; }
+  body.phone-portrait #hotbar { bottom:calc(58px + env(safe-area-inset-bottom))!important;max-width:94vw!important;gap:2px!important; }
+  body.phone-portrait #hotbar .inventory-slot { width:clamp(25px,8vw,36px)!important;height:34px!important;flex:0 0 clamp(25px,8vw,36px)!important; }
+  body.phone-portrait #block-panel { top:48px!important;right:6px!important;left:auto!important;max-width:45vw!important; }
+  body.phone-portrait #inventory-panel:not([hidden]),body.phone-portrait .system-panel:not([hidden]) { max-width:94vw!important;max-height:68dvh!important;overflow:auto!important; }
+  body.phone-portrait #welcome-guide:not([hidden]),body.phone-portrait #main-menu-panel:not([hidden]) { padding:8px!important; }
+  body.phone-portrait .guide-card { width:min(96vw,520px)!important;max-height:94dvh!important;overflow:auto!important;padding:12px!important; }
+  body.phone-portrait .guide-illustration { aspect-ratio:16/7!important;min-height:90px!important; }
+}
+body.needs-landscape #game-shell { visibility:visible!important;pointer-events:auto!important; }
+body.needs-landscape #rotate-screen { display:none!important; }
+.guide-illustration img { object-fit:contain!important;background:linear-gradient(145deg,#102b40,#244c58)!important; }
