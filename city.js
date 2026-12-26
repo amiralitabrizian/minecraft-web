@@ -173,11 +173,11 @@
         // but clamp it to the viewport on narrow phones so it never opens off-screen.
         const besideLeft = r.right + 8;
         left = besideLeft + width <= viewportWidth - 8 ? besideLeft : Math.max(8, viewportWidth - width - 8);
-        top = Math.max(8, Math.min(viewportHeight - Math.min(maxHeight, 220) - 8, r.top - 82));
+        top = Math.max(8, Math.min(viewportHeight - Math.min(maxHeight, 220) - 8, r.top - 145));
       } else {
         // On desktop, keep the popup centred over the dock and fully inside the window.
         left = Math.max(10, Math.min(viewportWidth - width - 10, r.left + r.width / 2 - width / 2));
-        top = Math.max(8, Math.min(viewportHeight - Math.min(maxHeight, 260) - 8, r.top - maxHeight - 8));
+        top = Math.max(8, Math.min(viewportHeight - Math.min(maxHeight, 260) - 8, r.top - maxHeight - 28));
       }
       advancedBody.style.setProperty('--city-tools-left', `${left}px`);
       advancedBody.style.setProperty('--city-tools-top', `${top}px`);
